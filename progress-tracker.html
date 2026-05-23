@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garden Planner — Progress Tracker</title>
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#f6f2e9;
+    --card:#fffdf8;
+    --ink:#2e2a22;
+    --leaf:#2f6b3f;
+    --leaf-dark:#244f30;
+    --sage:#8aa888;
+    --sage-track:#e7ede1;
+    --terracotta:#c1683f;
+    --bark:#6b5544;
+    --gold:#cf9b34;
+    --line:#e3dccb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 56px;}
+  h1{font-size:1.5rem;margin:0 0 2px;color:var(--leaf-dark);}
+  .sub{color:var(--bark);font-size:.9rem;margin:0 0 20px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  /* overall */
+  .overall{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .pct{font-size:2.8rem;font-weight:700;color:var(--leaf);line-height:1;}
+  .pct-label{color:var(--bark);font-size:.95rem;}
+  .bar{
+    height:16px;border-radius:10px;background:var(--sage-track);
+    overflow:hidden;margin-top:14px;border:1px solid var(--line);
+  }
+  .bar > span{
+    display:block;height:100%;width:0;
+    background:linear-gradient(90deg,var(--sage),var(--leaf));
+    border-radius:10px;transition:width .35s ease;
+  }
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+  .stat{background:var(--paper);border-radius:10px;padding:10px 8px;text-align:center;}
+  .stat .n{font-size:1.35rem;font-weight:700;color:var(--leaf-dark);}
+  .stat .t{font-size:.72rem;color:var(--bark);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+  /* milestones */
+  .miles{display:flex;gap:10px;flex-wrap:wrap;}
+  .mile{
+    flex:1;min-width:170px;border:1px dashed var(--line);border-radius:10px;
+    padding:10px 12px;display:flex;align-items:center;gap:10px;opacity:.55;
+    transition:opacity .3s,border-color .3s,background .3s;
+  }
+  .mile.done{opacity:1;border-style:solid;border-color:var(--gold);background:#fbf4e0;}
+  .mile .dot{
+    width:26px;height:26px;border-radius:50%;flex:0 0 26px;
+    background:var(--sage-track);display:flex;align-items:center;justify-content:center;
+    font-size:.9rem;color:var(--bark);
+  }
+  .mile.done .dot{background:var(--gold);color:#fff;}
+  .mile .mt{font-size:.85rem;font-weight:600;}
+  .mile .ms{font-size:.72rem;color:var(--bark);}
+  /* phases */
+  .phase{margin-bottom:12px;}
+  .phead{
+    display:flex;align-items:center;gap:10px;cursor:pointer;
+    padding:4px 2px;user-select:none;
+  }
+  .pname{font-weight:700;color:var(--leaf-dark);flex:1;font-size:1rem;}
+  .pcount{font-size:.82rem;color:var(--bark);font-variant-numeric:tabular-nums;}
+  .caret{color:var(--bark);font-size:.8rem;transition:transform .2s;}
+  .phase.collapsed .caret{transform:rotate(-90deg);}
+  .pbar{height:7px;border-radius:6px;background:var(--sage-track);overflow:hidden;margin:6px 0 4px;}
+  .pbar > span{display:block;height:100%;width:0;background:var(--leaf);transition:width .35s ease;}
+  .pphase-done .pname{color:var(--leaf);}
+  .sessions{margin-top:8px;}
+  .phase.collapsed .sessions{display:none;}
+  .sess{
+    display:flex;align-items:flex-start;gap:10px;padding:7px 6px;
+    border-radius:8px;cursor:pointer;
+  }
+  .sess:hover{background:var(--paper);}
+  .sess input{
+    appearance:none;-webkit-appearance:none;margin:2px 0 0;
+    width:18px;height:18px;flex:0 0 18px;border:2px solid var(--sage);
+    border-radius:5px;cursor:pointer;position:relative;background:#fff;
+  }
+  .sess input:checked{background:var(--leaf);border-color:var(--leaf);}
+  .sess input:checked::after{
+    content:"";position:absolute;left:4px;top:0px;width:5px;height:10px;
+    border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+  }
+  .sess .sid{font-variant-numeric:tabular-nums;color:var(--bark);font-size:.8rem;flex:0 0 34px;padding-top:1px;}
+  .sess .stext{font-size:.9rem;}
+  .sess.checked .stext{color:var(--bark);text-decoration:line-through;}
+  .milestag{
+    display:inline-block;margin-top:6px;font-size:.74rem;font-weight:600;
+    color:var(--gold);background:#fbf4e0;border-radius:6px;padding:2px 8px;
+  }
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px;flex-wrap:wrap;}
+  .note{font-size:.78rem;color:var(--bark);flex:1;min-width:220px;}
+  button.reset{
+    background:none;border:1px solid var(--line);color:var(--bark);
+    border-radius:8px;padding:7px 12px;font-size:.8rem;cursor:pointer;
+  }
+  button.reset:hover{border-color:var(--terracotta);color:var(--terracotta);}
+  @media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Garden Planner — Progress</h1>
+  <p class="sub">74 sessions across 10 phases. Check off each session as you finish it — your progress is saved automatically.</p>
+
+  <div class="card">
+    <div class="overall">
+      <span class="pct" id="pct">0%</span>
+      <span class="pct-label" id="pctLabel">0 of 74 sessions complete</span>
+    </div>
+    <div class="bar"><span id="overallBar"></span></div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sDone">0</div><div class="t">Done</div></div>
+      <div class="stat"><div class="n" id="sLeft">74</div><div class="t">Remaining</div></div>
+      <div class="stat"><div class="n" id="sPhase">0</div><div class="t">Current phase</div></div>
+      <div class="stat"><div class="n" id="sWeeks">~30</div><div class="t">Weeks left*</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="miles" id="miles"></div>
+  </div>
+
+  <div id="phases"></div>
+
+  <div class="foot">
+    <div class="note">*Rough estimate at 2–3 sessions per week; real calendar time runs longer once you count quiet weeks. Use the <em>Reload</em> button at the top of this view to refresh.</div>
+    <button class="reset" id="reset">Reset progress</button>
+  </div>
+</div>
+
+<script>
+const PHASES = [
+  {n:"Phase 0 — Foundations & setup", s:[
+    "Install Node.js, VS Code & Git; confirm each runs",
+    "Set up Claude Code (optional); create project folder; first Git repo + GitHub",
+    "Create the React frontend skeleton with Vite; run it",
+    "Create the Express backend skeleton; run it",
+    "Connect the two: a 'hello' from server to browser; commit"]},
+  {n:"Phase 1 — The vegetable catalog", s:[
+    "Draft the starter vegetable dataset (16 crops & fields)",
+    "Add cost & space-footprint data to each crop",
+    "Install Prisma; understand the schema file",
+    "Define the Vegetable & User tables; first migration",
+    "Write the seed script; load the catalog into the database",
+    "Add companion-planting relationships (good/avoid pairs)",
+    "Backend endpoint that returns all vegetables",
+    "Frontend page that lists every vegetable; commit"]},
+  {n:"Phase 2 — Seasons, garden profile & frost dates", s:[
+    "Add the Season table to the schema; migrate",
+    "Backend endpoints to create & read a season",
+    "'Create 2026 season' form with default frost dates",
+    "Let the user edit the frost dates",
+    "Add budget-range & garden-size inputs to season setup",
+    "Build the seed inventory: log seed packets you own",
+    "Review, test, commit"]},
+  {n:"Phase 3 — Scheduling engine, calendar & curation", s:[
+    "Plan the engine on paper: inputs, outputs, date math",
+    "Write the core date functions (start, transplant, sow)",
+    "Add harvest-window & fall-frost-deadline logic",
+    "Add the seed-vs-seedling branching",
+    "Add manual date-override handling",
+    "Write automated tests (Vitest) for the engine",
+    "Add 'too late from seed / seedling rescue' logic; test it",
+    "Build the curation step (filter & rank by budget & size)",
+    "Add the running cost estimate",
+    "Generate the shopping list (planned crops minus seeds owned)",
+    "Build the calendar / timeline view",
+    "Wire it together, test end-to-end, commit"]},
+  {n:"Phase 4 — Garden beds & spacing", s:[
+    "Add the GardenBed table; migrate",
+    "Backend endpoints for beds",
+    "Build the add/edit-beds UI",
+    "Let plantings be assigned to beds",
+    "Add spacing guidance (how many plants fit)",
+    "Surface companion-planting hints when assigning crops",
+    "Test, commit"]},
+  {n:"Phase 5 — Tasks, succession & calendar export", s:[
+    "Generate Task records from plantings",
+    "Build task endpoints & the 'done' flag",
+    "Build the 'This Week' to-do list",
+    "Write the succession-planting logic",
+    "Show succession plantings in the UI",
+    "Build the bundled .ics export with reminder times",
+    "Build the harvest log: record date & quantity harvested",
+    "Test, commit"], milestone:"Minimum useful app reached"},
+  {n:"Phase 6 — User accounts & login", s:[
+    "Set up the Supabase project; understand Supabase Auth",
+    "Build the sign-up & login screens",
+    "Connect auth to the backend; verified identity per request",
+    "Scope every record to its owner",
+    "Test one user can never see another's data",
+    "Review, commit"]},
+  {n:"Phase 7 — Weather integration", s:[
+    "Explore the Open-Meteo API; make a test call",
+    "Backend code to fetch & cache weather",
+    "Show current & forecast conditions in the UI",
+    "Let weather refine & flag the recommendations",
+    "Handle an API failure gracefully; test; commit"]},
+  {n:"Phase 8 — Polish, design & deploy (web)", s:[
+    "Apply the earthy-green palette & base styles",
+    "Polish the main screens",
+    "Check colour contrast & readability",
+    "Switch the database to Supabase Postgres",
+    "Build the photo journal: attach photos to plantings",
+    "Build the season-history / journal view",
+    "Deploy the backend to Render",
+    "Deploy the frontend to a static host",
+    "Test the live site end-to-end",
+    "Fix deployment issues; commit"], milestone:"The app is online"},
+  {n:"Phase 9 — Package for the app stores", s:[
+    "Add Capacitor; build the iOS & Android shells",
+    "Test on a phone or emulator",
+    "Create the app icon, name & splash screen",
+    "Set up the Apple & Google developer accounts",
+    "Prepare the store listings (screenshots, description, policy)",
+    "Submit, and respond to the stores' review"], milestone:"Published to the app stores"}
+];
+const MILESTONES = [
+  {at:47, t:"Minimum useful app", s:"Phases 0–5 complete"},
+  {at:68, t:"App online", s:"Phases 0–8 complete"},
+  {at:74, t:"Published", s:"All 10 phases complete"}
+];
+const TOTAL = PHASES.reduce((a,p)=>a+p.s.length,0);
+const KEY = "gardenPlannerProgress.v1";
+const COLLAPSE_KEY = "gardenPlannerCollapsed.v1";
+
+let done = new Set();
+let collapsed = new Set();
+try{ const r=localStorage.getItem(KEY); if(r) done=new Set(JSON.parse(r)); }catch(e){}
+try{ const r=localStorage.getItem(COLLAPSE_KEY); if(r) collapsed=new Set(JSON.parse(r)); }catch(e){}
+
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify([...done])); }catch(e){} }
+function saveCollapse(){ try{ localStorage.setItem(COLLAPSE_KEY,JSON.stringify([...collapsed])); }catch(e){} }
+
+function render(){
+  const phasesEl = document.getElementById("phases");
+  phasesEl.innerHTML = "";
+  let idx = 0;
+  PHASES.forEach((p,pi)=>{
+    const ids = p.s.map((_,si)=>"p"+pi+"s"+si);
+    const pDone = ids.filter(id=>done.has(id)).length;
+    const phaseComplete = pDone===ids.length;
+    const div = document.createElement("div");
+    div.className = "phase" + (collapsed.has(pi)?" collapsed":"") + (phaseComplete?" pphase-done":"");
+    const head = document.createElement("div");
+    head.className = "phead";
+    head.innerHTML = '<span class="caret">▼</span>'+
+      '<span class="pname">'+p.n+(phaseComplete?' ✓':'')+'</span>'+
+      '<span class="pcount">'+pDone+'/'+ids.length+'</span>';
+    head.onclick = ()=>{ if(collapsed.has(pi))collapsed.delete(pi); else collapsed.add(pi); saveCollapse(); render(); };
+    div.appendChild(head);
+    const pbar = document.createElement("div");
+    pbar.className="pbar";
+    pbar.innerHTML='<span style="width:'+(ids.length?Math.round(pDone/ids.length*100):0)+'%"></span>';
+    div.appendChild(pbar);
+    const sess = document.createElement("div");
+    sess.className="sessions";
+    p.s.forEach((label,si)=>{
+      const id = "p"+pi+"s"+si;
+      const isDone = done.has(id);
+      const row = document.createElement("label");
+      row.className="sess"+(isDone?" checked":"");
+      const num = (pi)+"."+(si+1);
+      row.innerHTML='<input type="checkbox" '+(isDone?"checked":"")+'>'+
+        '<span class="sid">'+num+'</span>'+
+        '<span class="stext">'+label+'</span>';
+      row.querySelector("input").addEventListener("change",e=>{
+        if(e.target.checked) done.add(id); else done.delete(id);
+        save(); render();
+      });
+      sess.appendChild(row);
+    });
+    if(p.milestone){
+      const tag=document.createElement("div");
+      tag.className="milestag";
+      tag.textContent="🌱 "+p.milestone;
+      sess.appendChild(tag);
+    }
+    div.appendChild(sess);
+    phasesEl.appendChild(div);
+    idx += ids.length;
+  });
+
+  const nDone = done.size;
+  const pct = Math.round(nDone/TOTAL*100);
+  document.getElementById("pct").textContent = pct+"%";
+  document.getElementById("pctLabel").textContent = nDone+" of "+TOTAL+" sessions complete";
+  document.getElementById("overallBar").style.width = pct+"%";
+  document.getElementById("sDone").textContent = nDone;
+  document.getElementById("sLeft").textContent = TOTAL-nDone;
+  document.getElementById("sWeeks").textContent = nDone===TOTAL ? "0" : "~"+Math.ceil((TOTAL-nDone)/2.5);
+
+  // current phase = first not-fully-complete phase
+  let cur = "Done!";
+  for(let pi=0;pi<PHASES.length;pi++){
+    const ids = PHASES[pi].s.map((_,si)=>"p"+pi+"s"+si);
+    if(ids.some(id=>!done.has(id))){ cur = String(pi); break; }
+  }
+  document.getElementById("sPhase").textContent = cur;
+
+  const milesEl = document.getElementById("miles");
+  milesEl.innerHTML="";
+  MILESTONES.forEach(m=>{
+    const reached = nDone>=m.at;
+    const el=document.createElement("div");
+    el.className="mile"+(reached?" done":"");
+    el.innerHTML='<span class="dot">'+(reached?"✓":"○")+'</span>'+
+      '<span><span class="mt">'+m.t+'</span><br><span class="ms">'+m.s+'</span></span>';
+    milesEl.appendChild(el);
+  });
+}
+
+document.getElementById("reset").addEventListener("click",()=>{
+  if(confirm("Reset all progress? This clears every checkmark.")){
+    done=new Set(); save(); render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
