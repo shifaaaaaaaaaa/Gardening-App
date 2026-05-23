@@ -307,7 +307,7 @@ This grounds Phase 1. The list favours vegetables whose **seeds and seedlings ar
 - *Garden-size input.* The plan proposes a simple choice at season setup — e.g. Containers only / Small (1–2 beds) / Medium (3–5 beds) / Large (6+ beds) — fast enough for curation, with exact bed dimensions added later. Tell me if you'd rather enter an area in square feet.
 - *How firm the curation is.* The plan has the app *recommend and estimate* without ever blocking a choice. Say the word if you'd prefer stronger filtering.
 - *Your personal crop edits.* Section 15 is a sensible default; tell me which crops to add or drop for your actual 2026 garden whenever you like.
-- *App name and branding.* We'll want a name and a simple logo before Phase 9 (the app-store release) — see the name ideas I've sent separately. No rush.
+- *App name and branding.* We'll want a name and a simple logo before Phase 9 (the app-store release) — candidate names are saved in `NAME_IDEAS.md`. No rush.
 - *Design references.* If you find apps or pages whose look you like, share them and we'll match the earthy direction more precisely.
 - *Crop rotation tracking (not included).* We discussed a feature that warns when you'd plant the same vegetable family in a bed it grew in recently; you chose to leave it out for now. It builds cleanly on the multi-season design, so it's an easy add later if you change your mind.
 - *Public launch details.* If/when you publish, app-store listings need screenshots, a description, and a privacy policy — straightforward, handled in Phase 9.
