@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import './App.css';
 import GardensView from './GardensView';
 import CalendarView from './CalendarView';
+import BedDesigner from './BedDesigner';
 import { useUnits } from './UnitsContext';
 import { formatLengthRange } from './units';
 
@@ -56,6 +57,9 @@ function App() {
       <button onClick={() => setView('calendar')} disabled={view === 'calendar'}>
         Calendar
       </button>{' '}
+      <button onClick={() => setView('designer')} disabled={view === 'designer'}>
+        Designer
+      </button>{' '}
       <button onClick={toggle} title="Switch measurement units">
         Units: {system === 'metric' ? 'Metric (cm, °C)' : 'Imperial (in, °F)'}
       </button>
@@ -78,6 +82,16 @@ function App() {
       <div>
         {nav}
         <CalendarView />
+      </div>
+    );
+  }
+
+  // The bed designer is a separate component.
+  if (view === 'designer') {
+    return (
+      <div>
+        {nav}
+        <BedDesigner />
       </div>
     );
   }
