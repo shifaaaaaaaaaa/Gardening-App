@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import './App.css';
+import GardensView from './GardensView';
 
 function App() {
+  const [view, setView] = useState('plants');
   const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
@@ -38,14 +40,44 @@ function App() {
     );
   }
 
+  // The navigation bar appears on every screen.
+  const nav = (
+    <nav style={{ marginBottom: '1rem' }}>
+      <button onClick={() => setView('plants')} disabled={view === 'plants'}>
+        Plants
+      </button>{' '}
+      <button onClick={() => setView('gardens')} disabled={view === 'gardens'}>
+        My Gardens
+      </button>
+    </nav>
+  );
+
+  // The Gardens area is a separate component.
+  if (view === 'gardens') {
+    return (
+      <div>
+        {nav}
+        <GardensView />
+      </div>
+    );
+  }
+
+  // ----- Plants area -----
+
   if (loading) {
-    return <p>Loading the catalog…</p>;
+    return (
+      <div>
+        {nav}
+        <p>Loading the catalog…</p>
+      </div>
+    );
   }
 
   if (selected) {
     const isWished = wishlist.includes(selected.id);
     return (
       <div>
+        {nav}
         <button onClick={() => setSelected(null)}>← Back to the catalog</button>
         <h1>{selected.name}</h1>
         <button onClick={() => toggleWishlist(selected.id)}>
@@ -87,6 +119,7 @@ function App() {
 
   return (
     <div>
+      {nav}
       <h1>Garden Planner</h1>
       <p>
         {plants.length} plants in the catalog · {wishlist.length} on your wishlist

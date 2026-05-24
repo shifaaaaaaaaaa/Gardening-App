@@ -86,6 +86,23 @@ app.post('/api/gardens', async (req, res) => {
   res.status(201).json(garden);
 });
 
+app.patch('/api/gardens/:id', async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) {
+    return res.status(404).json({ error: 'Garden not found' });
+  }
+  const { name, context, zone } = req.body;
+  const updated = await prisma.garden.update({
+    where: { id: garden.id },
+    data: {
+      name: name ?? garden.name,
+      context: context ?? garden.context,
+      zone: zone ?? garden.zone,
+    },
+  });
+  res.json(updated);
+});
+
 // ----- Seasons -----
 
 app.post('/api/gardens/:id/seasons', async (req, res) => {
