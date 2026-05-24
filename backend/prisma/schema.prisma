@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+model Plant {
+  id                                String     @id
+  name                              String
+  category                          String
+  type                              String
+  frostTolerance                    String
+  startMethod                       String
+  startIndoorsWeeksBeforeLastFrost  Int?
+  transplantWeeksFromLastFrost      Int?
+  directSowWeeksFromLastFrost       Int?
+  daysToMaturityMin                 Int?
+  daysToMaturityMax                 Int?
+  spacingCmMin                      Int
+  spacingCmMax                      Int
+  sun                               String
+  succession                        Boolean
+  successionIntervalDays            Int?
+  notes                             String
+  family                            String?
+  taskTypes                         String?
+  seedCost                          Int?
+  seedlingCost                      Int?
+  spaceFootprint                    String?
+  companionGoodWith                 String?
+  companionAvoid                    String?
+  native                            Boolean    @default(false)
+  pollinatorValue                   String?
+  varieties                         Variety[]
+}
+
+model Variety {
+  id              String   @id
+  name            String
+  daysToMaturity  Int?
+  traits          String
+  notes           String
+  plantId         String
+  plant           Plant    @relation(fields: [plantId], references: [id])
+}
