@@ -93,4 +93,25 @@ Project structure now: `Gardening App/` holds the planning documents, a `fronten
 
 ---
 
-*Future sessions (0.5 onward) will be appended here as they happen.*
+### Session 0.5 — Connecting the frontend & backend · ✅ Completed
+
+The Phase 0 finale: the two halves of the app now talk to each other.
+
+- Added the `cors` package to the backend and a JSON API route, `/api/hello`.
+- Rewrote `frontend/src/App.jsx` to fetch `/api/hello` when the page loads (using `useState` and `useEffect`) and display the message.
+- Ran both servers together — the React page successfully showed a message fetched live from the Express backend.
+- Committed and pushed: commit `f0514d7`, "Connect frontend to backend (Phase 0 complete)".
+
+New concepts: CORS (why browsers block cross-address calls), JSON API routes, `fetch`, and the React `useEffect` hook.
+
+---
+
+## 🎉 Phase 0 complete
+
+All five setup sessions (0.1–0.5) are done. The project now has: an installed toolchain, a Git repository backed up on GitHub, a React frontend, an Express backend, and a working connection between them. 5 of 74 sessions complete.
+
+**Next: Phase 1 — the vegetable catalog**, beginning with session 1.1.
+
+---
+
+*Future sessions (1.1 onward) will be appended here as they happen.*

@@ -37,7 +37,6 @@
     padding:18px 20px;
     margin-bottom:16px;
   }
-  /* overall */
   .overall{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
   .pct{font-size:2.8rem;font-weight:700;color:var(--leaf);line-height:1;}
   .pct-label{color:var(--bark);font-size:.95rem;}
@@ -50,12 +49,10 @@
     background:linear-gradient(90deg,var(--sage),var(--leaf));
     border-radius:10px;transition:width .35s ease;
   }
-  /* stats */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
   .stat{background:var(--paper);border-radius:10px;padding:10px 8px;text-align:center;}
   .stat .n{font-size:1.35rem;font-weight:700;color:var(--leaf-dark);}
   .stat .t{font-size:.72rem;color:var(--bark);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
-  /* milestones */
   .miles{display:flex;gap:10px;flex-wrap:wrap;}
   .mile{
     flex:1;min-width:170px;border:1px dashed var(--line);border-radius:10px;
@@ -71,7 +68,6 @@
   .mile.done .dot{background:var(--gold);color:#fff;}
   .mile .mt{font-size:.85rem;font-weight:600;}
   .mile .ms{font-size:.72rem;color:var(--bark);}
-  /* phases */
   .phase{margin-bottom:12px;}
   .phead{
     display:flex;align-items:center;gap:10px;cursor:pointer;
@@ -101,7 +97,7 @@
     content:"";position:absolute;left:4px;top:0px;width:5px;height:10px;
     border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
   }
-  .sess .sid{font-variant-numeric:tabular-nums;color:var(--bark);font-size:.8rem;flex:0 0 34px;padding-top:1px;}
+  .sess .sid{font-variant-numeric:tabular-nums;color:var(--bark);font-size:.8rem;flex:0 0 38px;padding-top:1px;}
   .sess .stext{font-size:.9rem;}
   .sess.checked .stext{color:var(--bark);text-decoration:line-through;}
   .milestag{
@@ -121,19 +117,19 @@
 <body>
 <div class="wrap">
   <h1>Garden Planner — Progress</h1>
-  <p class="sub">74 sessions across 10 phases. Check off each session as you finish it — your progress is saved automatically.</p>
+  <p class="sub">108 sessions across 12 phases. Check off each session as you finish it — completed sessions are saved and kept up to date.</p>
 
   <div class="card">
     <div class="overall">
-      <span class="pct" id="pct">0%</span>
-      <span class="pct-label" id="pctLabel">0 of 74 sessions complete</span>
+      <span class="pct" id="pct">5%</span>
+      <span class="pct-label" id="pctLabel">5 of 108 sessions complete</span>
     </div>
     <div class="bar"><span id="overallBar"></span></div>
     <div class="stats">
-      <div class="stat"><div class="n" id="sDone">0</div><div class="t">Done</div></div>
-      <div class="stat"><div class="n" id="sLeft">74</div><div class="t">Remaining</div></div>
-      <div class="stat"><div class="n" id="sPhase">0</div><div class="t">Current phase</div></div>
-      <div class="stat"><div class="n" id="sWeeks">~30</div><div class="t">Weeks left*</div></div>
+      <div class="stat"><div class="n" id="sDone">5</div><div class="t">Done</div></div>
+      <div class="stat"><div class="n" id="sLeft">103</div><div class="t">Remaining</div></div>
+      <div class="stat"><div class="n" id="sPhase">1</div><div class="t">Current phase</div></div>
+      <div class="stat"><div class="n" id="sWeeks">~41</div><div class="t">Weeks left*</div></div>
     </div>
   </div>
 
@@ -152,100 +148,136 @@
 <script>
 const PHASES = [
   {n:"Phase 0 — Foundations & setup", s:[
-    "Install Node.js, VS Code & Git; confirm each runs",
-    "Set up Claude Code (optional); create project folder; first Git repo + GitHub",
-    "Create the React frontend skeleton with Vite; run it",
-    "Create the Express backend skeleton; run it",
-    "Connect the two: a 'hello' from server to browser; commit"]},
-  {n:"Phase 1 — The vegetable catalog", s:[
-    "Draft the starter vegetable dataset (16 crops & fields)",
-    "Add cost & space-footprint data to each crop",
-    "Install Prisma; understand the schema file",
-    "Define the Vegetable & User tables; first migration",
+    "Install Node.js, VS Code, and Git",
+    "Project repo, GitHub account, and Claude Code",
+    "React frontend skeleton (Vite)",
+    "Express backend skeleton",
+    "Connect the frontend and backend"]},
+  {n:"Phase 1 — Plant catalog & varieties", s:[
+    "Draft the vegetable catalog (core growing fields)",
+    "Draft the herb and flower catalog",
+    "Add botanical family & task types to each plant",
+    "Add care tips to every plant",
+    "Build the varieties dataset (days to maturity, traits)",
+    "Add cost and space-footprint data",
+    "Add companion-planting relationships",
+    "Install Prisma; define Plant & Variety schema; migrate",
     "Write the seed script; load the catalog into the database",
-    "Add companion-planting relationships (good/avoid pairs)",
-    "Backend endpoint that returns all vegetables",
-    "Frontend page that lists every vegetable; commit"]},
-  {n:"Phase 2 — Seasons, garden profile & frost dates", s:[
-    "Add the Season table to the schema; migrate",
-    "Backend endpoints to create & read a season",
-    "'Create 2026 season' form with default frost dates",
-    "Let the user edit the frost dates",
-    "Add budget-range & garden-size inputs to season setup",
-    "Build the seed inventory: log seed packets you own",
+    "Backend endpoints for plants and varieties",
+    "Frontend: browse the plant catalog",
+    "Frontend: plant detail page (care tips, varieties)",
+    "Build the plant wishlist",
+    "Add pollinator value and native-plant data",
+    "Add pest and disease reference data",
+    "Build the pest & disease reference lookup",
     "Review, test, commit"]},
-  {n:"Phase 3 — Scheduling engine, calendar & curation", s:[
-    "Plan the engine on paper: inputs, outputs, date math",
-    "Write the core date functions (start, transplant, sow)",
-    "Add harvest-window & fall-frost-deadline logic",
-    "Add the seed-vs-seedling branching",
-    "Add manual date-override handling",
+  {n:"Phase 2 — Gardens, zones & seasons", s:[
+    "Add hardiness-zone data; zone to default frost dates",
+    "Schema: Garden and Season tables; migrate",
+    "Backend endpoints for gardens and seasons",
+    "Frontend: create a garden (name, scale/context)",
+    "Frontend: set and change the hardiness zone",
+    "Frontend: create a season; edit frost dates",
+    "Add the budget input to season setup",
+    "Build the seed inventory",
+    "Support multiple gardens and switching between them",
+    "Review, test, commit"]},
+  {n:"Phase 3 — The scheduling engine", s:[
+    "Plan the engine on paper",
+    "Core date functions (start, transplant, sow)",
+    "Harvest-window and fall-frost-deadline logic",
+    "Seed-vs-seedling branching",
+    "Manual date overrides",
+    "Variety-aware days-to-maturity",
+    "'Too late from seed / seedling rescue' logic",
     "Write automated tests (Vitest) for the engine",
-    "Add 'too late from seed / seedling rescue' logic; test it",
-    "Build the curation step (filter & rank by budget & size)",
-    "Add the running cost estimate",
-    "Generate the shopping list (planned crops minus seeds owned)",
-    "Build the calendar / timeline view",
-    "Wire it together, test end-to-end, commit"]},
-  {n:"Phase 4 — Garden beds & spacing", s:[
-    "Add the GardenBed table; migrate",
+    "Build the budget-curation step",
+    "Running cost estimate and shopping list",
+    "Crop-rotation check logic",
+    "Wire the engine to the backend; test; commit"]},
+  {n:"Phase 4 — The visual schedule & calendar", s:[
+    "Design the timeline view",
+    "Render plant timelines (seed, bed-prep, transplant, harvest)",
+    "Show succession plantings on the timeline",
+    "Add and select plantings into a season",
+    "Interactivity: adjust dates, switch seed/seedling",
+    "Build the themed garden templates",
+    "Build the apply-a-template flow",
+    "Review, test, commit"]},
+  {n:"Phase 5 — Garden designer & beds", s:[
+    "Schema: GardenBed table; migrate",
     "Backend endpoints for beds",
-    "Build the add/edit-beds UI",
-    "Let plantings be assigned to beds",
-    "Add spacing guidance (how many plants fit)",
-    "Surface companion-planting hints when assigning crops",
-    "Test, commit"]},
-  {n:"Phase 5 — Tasks, succession & calendar export", s:[
+    "Choose and set up the drag-and-drop library",
+    "Build the bed/plot design canvas (to scale)",
+    "Place plants on beds via drag and drop",
+    "Add spacing guidance",
+    "Add square-foot gardening mode",
+    "Companion-planting hints in the designer",
+    "Crop-rotation warnings in the designer",
+    "Review, test, commit"]},
+  {n:"Phase 6 — Tasks & reminders", s:[
     "Generate Task records from plantings",
-    "Build task endpoints & the 'done' flag",
-    "Build the 'This Week' to-do list",
-    "Write the succession-planting logic",
-    "Show succession plantings in the UI",
-    "Build the bundled .ics export with reminder times",
-    "Build the harvest log: record date & quantity harvested",
-    "Test, commit"], milestone:"Minimum useful app reached"},
-  {n:"Phase 6 — User accounts & login", s:[
+    "Add pruning, reshaping, and cuttings tasks",
+    "Backend task endpoints and the done flag",
+    "Build the 'This Week' list",
+    "Bundled .ics export with reminder times",
+    "Generate fertilizing & feeding-schedule tasks",
+    "Build the PDF garden-plan export",
+    "Review, test, commit"]},
+  {n:"Phase 7 — Tracking & journal", s:[
+    "Schema: JournalEntry table; migrate",
+    "Build the harvest log",
+    "Build the spray/pesticide application log",
+    "Add first-bloom records",
+    "Build the photo journal (photo uploads)",
+    "Build the season-history view",
+    "Build soil-test tracking (pH & nutrient log)",
+    "Build the fertilizer calculator",
+    "Review, test, commit"], milestone:"Usable single-user app reached"},
+  {n:"Phase 8 — User accounts & login", s:[
     "Set up the Supabase project; understand Supabase Auth",
-    "Build the sign-up & login screens",
+    "Build the sign-up and login screens",
     "Connect auth to the backend; verified identity per request",
     "Scope every record to its owner",
-    "Test one user can never see another's data",
+    "Test that users can't see each other's data",
     "Review, commit"]},
-  {n:"Phase 7 — Weather integration", s:[
-    "Explore the Open-Meteo API; make a test call",
-    "Backend code to fetch & cache weather",
-    "Show current & forecast conditions in the UI",
-    "Let weather refine & flag the recommendations",
-    "Handle an API failure gracefully; test; commit"]},
-  {n:"Phase 8 — Polish, design & deploy (web)", s:[
-    "Apply the earthy-green palette & base styles",
+  {n:"Phase 9 — Weather intelligence", s:[
+    "Explore the Open-Meteo API; test calls",
+    "Backend: fetch and cache weather",
+    "Show current and forecast conditions",
+    "Add frost alerts",
+    "Build weather-aware watering guidance",
+    "Enrich plants via the Perenual API",
+    "Handle API failures gracefully; test; commit"]},
+  {n:"Phase 10 — Polish, design & deploy (web)", s:[
+    "Apply the earthy-green palette and base styles",
     "Polish the main screens",
-    "Check colour contrast & readability",
+    "Colour contrast and readability pass",
     "Switch the database to Supabase Postgres",
-    "Build the photo journal: attach photos to plantings",
-    "Build the season-history / journal view",
     "Deploy the backend to Render",
     "Deploy the frontend to a static host",
     "Test the live site end-to-end",
+    "Add offline mode: caching and local data",
+    "Add offline mode: sync when reconnected",
     "Fix deployment issues; commit"], milestone:"The app is online"},
-  {n:"Phase 9 — Package for the app stores", s:[
-    "Add Capacitor; build the iOS & Android shells",
+  {n:"Phase 11 — Package for the app stores", s:[
+    "Add Capacitor; build the iOS and Android shells",
     "Test on a phone or emulator",
-    "Create the app icon, name & splash screen",
-    "Set up the Apple & Google developer accounts",
-    "Prepare the store listings (screenshots, description, policy)",
-    "Submit, and respond to the stores' review"], milestone:"Published to the app stores"}
+    "Create the app icon, name, and splash screen",
+    "Set up the Apple and Google developer accounts",
+    "Prepare the store listings",
+    "Submit and respond to the stores' review"], milestone:"Published to the app stores"}
 ];
 const MILESTONES = [
-  {at:47, t:"Minimum useful app", s:"Phases 0–5 complete"},
-  {at:68, t:"App online", s:"Phases 0–8 complete"},
-  {at:74, t:"Published", s:"All 10 phases complete"}
+  {at:79, t:"Usable app", s:"Phases 0–7 complete"},
+  {at:102, t:"App online", s:"Phases 0–10 complete"},
+  {at:108, t:"Published", s:"All 12 phases complete"}
 ];
+const COMPLETED = ["p0s0","p0s1","p0s2","p0s3","p0s4"];
 const TOTAL = PHASES.reduce((a,p)=>a+p.s.length,0);
-const KEY = "gardenPlannerProgress.v1";
-const COLLAPSE_KEY = "gardenPlannerCollapsed.v1";
+const KEY = "gardenPlannerProgress.v2";
+const COLLAPSE_KEY = "gardenPlannerCollapsed.v2";
 
-const COMPLETED = ["p0s0","p0s1","p0s2","p0s3"];
 let done = new Set(COMPLETED);
 let collapsed = new Set();
 try{ const r=localStorage.getItem(KEY); if(r) JSON.parse(r).forEach(function(id){done.add(id);}); }catch(e){}
@@ -257,7 +289,6 @@ function saveCollapse(){ try{ localStorage.setItem(COLLAPSE_KEY,JSON.stringify([
 function render(){
   const phasesEl = document.getElementById("phases");
   phasesEl.innerHTML = "";
-  let idx = 0;
   PHASES.forEach((p,pi)=>{
     const ids = p.s.map((_,si)=>"p"+pi+"s"+si);
     const pDone = ids.filter(id=>done.has(id)).length;
@@ -300,7 +331,6 @@ function render(){
     }
     div.appendChild(sess);
     phasesEl.appendChild(div);
-    idx += ids.length;
   });
 
   const nDone = done.size;
@@ -312,7 +342,6 @@ function render(){
   document.getElementById("sLeft").textContent = TOTAL-nDone;
   document.getElementById("sWeeks").textContent = nDone===TOTAL ? "0" : "~"+Math.ceil((TOTAL-nDone)/2.5);
 
-  // current phase = first not-fully-complete phase
   let cur = "Done!";
   for(let pi=0;pi<PHASES.length;pi++){
     const ids = PHASES[pi].s.map((_,si)=>"p"+pi+"s"+si);
@@ -333,8 +362,8 @@ function render(){
 }
 
 document.getElementById("reset").addEventListener("click",()=>{
-  if(confirm("Reset all progress? This clears every checkmark.")){
-    done=new Set(); save(); render();
+  if(confirm("Reset progress to the baseline (Phase 0 complete)? This clears any sessions you checked beyond that.")){
+    done=new Set(COMPLETED); save(); render();
   }
 });
 
