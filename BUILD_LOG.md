@@ -288,4 +288,50 @@ All twelve Phase 3 sessions are done. The app can now compute a full planting sc
 
 ---
 
-*Future sessions (4.1 onward) will be appended here as they happen.*
+## Phase 4 — The visual schedule & calendar
+
+Phase 4 turned the Phase 3 engine's output into something a gardener can see and interact with: a horizontal timeline of every plant in a season.
+
+### Session 4.1 — Design the timeline view · ✅ Completed
+
+Wrote `CALENDAR_VIEW.md`, following the wireframe: a month strip, one row per plant, coloured bands. The core idea — a `dateToPercent` helper turns any date into a left/width percentage; the screen knows nothing about gardening, it just draws the engine's answer.
+
+### Session 4.2 — Render the timeline · ✅ Completed
+
+Built `CalendarView.jsx` and a Calendar tab. It fetches schedules from `/api/schedule` and draws the month strip plus plant rows, with `eventsToSegments` converting engine events into start-indoors / in-the-ground / harvest bands.
+
+### Session 4.3 — Succession crops · ✅ Completed
+
+Added `buildSuccession` to the engine — for a direct-sown succession crop it returns an array of batch schedules. The calendar draws every batch's bands on the same row.
+
+### Session 4.4 — Plantings · ✅ Completed
+
+Added a `Planting` table (a plant chosen for a season) with create/delete endpoints. The calendar now shows the gardener's chosen plants, added and removed from the screen itself.
+
+### Session 4.5 — Interactivity · ✅ Completed
+
+Added an `overrides` column to `Planting`, a `PATCH` endpoint, and a per-planting schedule endpoint. Each calendar row expands to a panel: switch the growing method, and hand-adjust any anchor date (the engine's overrides reaching the screen).
+
+### Variety fix (mid-phase correction)
+
+The gardener spotted that variety selection was not reaching the calendar. Added a `varietyId` column to `Planting`; the schedule endpoint now feeds the chosen variety's days-to-maturity to the engine, and the adjust panel has a variety dropdown. A fast vs. slow variety now draws genuinely different harvest dates.
+
+### Sessions 4.6–4.7 — Themed templates · ✅ Completed
+
+Built `templates.json` (six curated plans — salad, herb, pollinator, cut-flower, beginner, Three Sisters), a `GET /api/templates` endpoint, and an `apply-template` endpoint. The calendar has a template picker that populates a whole season at once.
+
+### Session 4.8 — Phase 4 review · ✅ Completed
+
+Smoke-tested the calendar end to end and wrote this summary.
+
+---
+
+## 🎉 Phase 4 complete
+
+All eight Phase 4 sessions are done. The app now has a working visual planting calendar: pick plants (or apply a theme), see each one's timeline, switch methods and varieties, hand-adjust dates, and watch succession crops repeat across the season. 49 of 108 sessions complete.
+
+**Next: Phase 5 — the garden designer & beds.**
+
+---
+
+*Future sessions (5.1 onward) will be appended here as they happen.*
