@@ -1,10 +1,8 @@
 // ============================================================
-// The Budget-Curation Step (session 3.9)
+// The Budget Engine
 // ------------------------------------------------------------
-// Totals the cost of a season's chosen plantings and reports how
-// that total sits against the gardener's budget range.
-// Session 3.10 turns this into an itemized shopping list that also
-// subtracts seeds the gardener already owns.
+//   Session 3.9  — budget-curation: total cost vs. budget range
+//   Session 3.10 — running cost estimate + shopping list
 // ============================================================
 
 // The cost of growing one plant, depending on how it is started.
@@ -18,14 +16,28 @@ function plantCost(plant, method) {
   return plant.seedCost != null ? plant.seedCost : 0;
 }
 
-// Curate a season's plantings against its budget.
-//   plantings — a list of { plant, method }
-//   season    — has budgetMin and budgetMax (either may be null)
-// Returns the line items, the total, and a status:
+// Judge a total against a season's budget range.
+// Returns { status, overBy, underBy }:
 //   'within'    — the total sits inside the budget range
 //   'over'      — the total exceeds budgetMax
 //   'under'     — the total is below budgetMin (room for more)
 //   'no-budget' — the gardener has not set a budget
+function judgeBudget(total, season) {
+  const budgetMin = season.budgetMin;
+  const budgetMax = season.budgetMax;
+  if (budgetMax == null) return { status: 'no-budget', overBy: 0, underBy: 0 };
+  if (total > budgetMax) {
+    return { status: 'over', overBy: total - budgetMax, underBy: 0 };
+  }
+  if (budgetMin != null && total < budgetMin) {
+    return { status: 'under', overBy: 0, underBy: budgetMin - total };
+  }
+  return { status: 'within', overBy: 0, underBy: 0 };
+}
+
+// ----- Session 3.9: budget curation -----
+// Total the cost of every chosen planting and judge it against the
+// budget. `plantings` is a list of { plant, method }.
 function curateBudget(plantings, season) {
   const items = plantings.map((p) => ({
     name: p.plant.name,
@@ -33,29 +45,53 @@ function curateBudget(plantings, season) {
     cost: plantCost(p.plant, p.method),
   }));
   const total = items.reduce((sum, item) => sum + item.cost, 0);
-
-  const budgetMin = season.budgetMin;
-  const budgetMax = season.budgetMax;
-  let status = 'no-budget';
-  let overBy = 0;
-  let underBy = 0;
-
-  if (budgetMax != null) {
-    if (total > budgetMax) {
-      status = 'over';
-      overBy = total - budgetMax;
-    } else if (budgetMin != null && total < budgetMin) {
-      status = 'under';
-      underBy = budgetMin - total;
-    } else {
-      status = 'within';
-    }
-  }
-
-  return { items, total, budgetMin, budgetMax, status, overBy, underBy };
+  const judged = judgeBudget(total, season);
+  return { items, total, budgetMin: season.budgetMin, budgetMax: season.budgetMax, ...judged };
 }
 
-module.exports = { plantCost, curateBudget };
+// ----- Session 3.10: the shopping list -----
+// The running cost estimate is the cost of what the gardener still
+// needs to BUY — which is the curated list minus seeds they already
+// own. `seedInventory` is the garden's seed-inventory entries from
+// Phase 2 (each has a plantId).
+//
+// Owned seed only helps when sowing from seed: if the gardener chose
+// to buy a seedling, owning the seed doesn't remove that purchase.
+function buildShoppingList(plantings, season, seedInventory = []) {
+  const ownedPlantIds = new Set(seedInventory.map((entry) => entry.plantId));
+
+  const toBuy = [];
+  const alreadyHave = [];
+
+  plantings.forEach((p) => {
+    const coveredBySeed =
+      p.method !== 'seedling' && ownedPlantIds.has(p.plant.id);
+    if (coveredBySeed) {
+      alreadyHave.push({ name: p.plant.name, method: p.method });
+    } else {
+      toBuy.push({
+        name: p.plant.name,
+        method: p.method,
+        cost: plantCost(p.plant, p.method),
+      });
+    }
+  });
+
+  // The "running cost estimate" — what the gardener will actually spend.
+  const buyTotal = toBuy.reduce((sum, item) => sum + item.cost, 0);
+  const judged = judgeBudget(buyTotal, season);
+
+  return {
+    toBuy,
+    alreadyHave,
+    buyTotal,
+    budgetMin: season.budgetMin,
+    budgetMax: season.budgetMax,
+    ...judged,
+  };
+}
+
+module.exports = { plantCost, judgeBudget, curateBudget, buildShoppingList };
 
 // ----- Demo -----
 // Runs ONLY when you run this file directly with `node budget.js`.
@@ -64,53 +100,34 @@ if (require.main === module) {
 
   // Stand-in catalog (real costs come from plant-growing-details.json).
   const catalog = {
-    tomato:      { name: 'Tomato',       seedCost: 4, seedlingCost: 5 },
-    basil:       { name: 'Basil',        seedCost: 4, seedlingCost: 5 },
-    radish:      { name: 'Radish',       seedCost: 4, seedlingCost: null },
-    lettuce:     { name: 'Lettuce',      seedCost: 4, seedlingCost: null },
-    sweetPepper: { name: 'Sweet pepper', seedCost: 4, seedlingCost: 5 },
-    cucumber:    { name: 'Cucumber',     seedCost: 4, seedlingCost: 5 },
-    zucchini:    { name: 'Zucchini',     seedCost: 4, seedlingCost: 5 },
-    carrot:      { name: 'Carrot',       seedCost: 4, seedlingCost: null },
-    kale:        { name: 'Kale',         seedCost: 4, seedlingCost: 5 },
-    pea:         { name: 'Pea',          seedCost: 4, seedlingCost: null },
+    tomato:      { id: 'tomato',       name: 'Tomato',       seedCost: 4, seedlingCost: 5 },
+    basil:       { id: 'basil',        name: 'Basil',        seedCost: 4, seedlingCost: 5 },
+    radish:      { id: 'radish',       name: 'Radish',       seedCost: 4, seedlingCost: null },
+    lettuce:     { id: 'lettuce',      name: 'Lettuce',      seedCost: 4, seedlingCost: null },
+    sweetPepper: { id: 'sweet-pepper', name: 'Sweet pepper', seedCost: 4, seedlingCost: 5 },
   };
 
-  function report(label, plantings) {
-    const r = curateBudget(plantings, season);
-    console.log(label);
-    r.items.forEach((i) => console.log(`  ${i.name} (${i.method}): $${i.cost}`));
-    console.log(
-      `  Total: $${r.total}   Budget: $${r.budgetMin}-$${r.budgetMax}   -> ${r.status}`
-    );
-    if (r.status === 'over') console.log(`  Over budget by $${r.overBy} — trim the list.`);
-    if (r.status === 'under') console.log(`  $${r.underBy} unspent — room for more plants.`);
-    console.log('');
-  }
-
-  report('A small plot:', [
+  const plot = [
     { plant: catalog.tomato, method: 'seedling' },
     { plant: catalog.basil, method: 'seedling' },
     { plant: catalog.radish, method: 'direct' },
     { plant: catalog.lettuce, method: 'direct' },
     { plant: catalog.sweetPepper, method: 'seedling' },
-  ]);
+  ];
 
-  report('An ambitious plot:', [
-    { plant: catalog.tomato, method: 'seedling' },
-    { plant: catalog.basil, method: 'seedling' },
-    { plant: catalog.radish, method: 'direct' },
-    { plant: catalog.lettuce, method: 'direct' },
-    { plant: catalog.sweetPepper, method: 'seedling' },
-    { plant: catalog.cucumber, method: 'seedling' },
-    { plant: catalog.zucchini, method: 'seedling' },
-    { plant: catalog.carrot, method: 'direct' },
-    { plant: catalog.kale, method: 'seedling' },
-    { plant: catalog.pea, method: 'direct' },
-  ]);
+  // Session 3.9 — curate the whole plot against the budget.
+  const curated = curateBudget(plot, season);
+  console.log('Budget curation (full cost of the plot):');
+  curated.items.forEach((i) => console.log(`  ${i.name} (${i.method}): $${i.cost}`));
+  console.log(`  Total: $${curated.total}   Budget: $${curated.budgetMin}-$${curated.budgetMax}   -> ${curated.status}`);
+  console.log('');
 
-  report('Just a couple of herbs from seed:', [
-    { plant: catalog.tomato, method: 'direct' },
-    { plant: catalog.basil, method: 'direct' },
-  ]);
+  // Session 3.10 — the gardener already owns radish and lettuce seed.
+  const seedInventory = [{ plantId: 'radish' }, { plantId: 'lettuce' }];
+  const list = buildShoppingList(plot, season, seedInventory);
+
+  console.log('Shopping list (what still needs buying):');
+  list.toBuy.forEach((i) => console.log(`  BUY  ${i.name} (${i.method}): $${i.cost}`));
+  list.alreadyHave.forEach((i) => console.log(`  HAVE ${i.name} — seed already in inventory`));
+  console.log(`  Running cost estimate: $${list.buyTotal}   Budget: $${list.budgetMin}-$${list.budgetMax}   -> ${list.status}`);
 }
