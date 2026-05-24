@@ -245,9 +245,10 @@ const TOTAL = PHASES.reduce((a,p)=>a+p.s.length,0);
 const KEY = "gardenPlannerProgress.v1";
 const COLLAPSE_KEY = "gardenPlannerCollapsed.v1";
 
-let done = new Set();
+const COMPLETED = ["p0s0","p0s1","p0s2","p0s3"];
+let done = new Set(COMPLETED);
 let collapsed = new Set();
-try{ const r=localStorage.getItem(KEY); if(r) done=new Set(JSON.parse(r)); }catch(e){}
+try{ const r=localStorage.getItem(KEY); if(r) JSON.parse(r).forEach(function(id){done.add(id);}); }catch(e){}
 try{ const r=localStorage.getItem(COLLAPSE_KEY); if(r) collapsed=new Set(JSON.parse(r)); }catch(e){}
 
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify([...done])); }catch(e){} }

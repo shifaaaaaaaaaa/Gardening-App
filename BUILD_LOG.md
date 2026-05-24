@@ -59,4 +59,38 @@ Follow-up: files created after the first push (`wireframe.html`, `NAME_IDEAS.md`
 
 ---
 
-*Future sessions (0.3 onward) will be appended here as they happen.*
+### Session 0.3 — React frontend skeleton · ✅ Completed
+
+Created the first real piece of the app: the React frontend.
+
+- Updated Node.js to a current LTS — the build tool Vite (v8) requires Node 20.19+, and the machine was on 20.14.
+- Scaffolded a React app with Vite into the `frontend/` subfolder. The reliable command, with the template locked in: `npm create vite@latest frontend -- --template react`.
+- Ran the dev server with `npm run dev`; the app appeared at http://localhost:5173.
+- Edited `src/App.jsx` — changed the heading to "Garden Planner" — and saw hot reload update the browser.
+- Committed and pushed: commit `a4e99eb`, "Add React frontend skeleton (Vite)".
+
+Bumps along the way (all resolved): the Vanilla template was scaffolded by mistake before React; a project folder was created in the wrong location and moved into place; commands were run from the home folder a couple of times.
+
+Lessons: every new Terminal window opens in the home folder (`~`) — always `cd` into the project first, and check the prompt. The dev server is a live process — `localhost:5173` only works while `npm run dev` is running.
+
+Project structure now: `Gardening App/` holds the planning documents plus a `frontend/` folder containing the React app.
+
+---
+
+### Session 0.4 — Express backend skeleton · ✅ Completed
+
+Created the server-side half of the app.
+
+- Made a `backend/` folder in the project root and initialized it with `npm init -y`.
+- Installed Express with `npm install express`.
+- Created `backend/server.js` — a minimal Express server that replies at the `/` route and listens on port 3001.
+- Ran it with `node server.js` and confirmed the message at http://localhost:3001.
+- Committed and pushed the backend skeleton, together with the build-log and progress-tracker updates.
+
+Bump along the way: the server code was first pasted into the Terminal instead of into a file. Lesson: the Terminal *runs commands*; code lives *inside files* created in the editor.
+
+Project structure now: `Gardening App/` holds the planning documents, a `frontend/` folder (React app), and a `backend/` folder (Express server).
+
+---
+
+*Future sessions (0.5 onward) will be appended here as they happen.*
