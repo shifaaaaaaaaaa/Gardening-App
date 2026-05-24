@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 import GardensView from './GardensView';
+import CalendarView from './CalendarView';
 
 function App() {
   const [view, setView] = useState('plants');
@@ -48,6 +49,9 @@ function App() {
       </button>{' '}
       <button onClick={() => setView('gardens')} disabled={view === 'gardens'}>
         My Gardens
+      </button>{' '}
+      <button onClick={() => setView('calendar')} disabled={view === 'calendar'}>
+        Calendar
       </button>
     </nav>
   );
@@ -58,6 +62,16 @@ function App() {
       <div>
         {nav}
         <GardensView />
+      </div>
+    );
+  }
+
+  // The Calendar area is a separate component.
+  if (view === 'calendar') {
+    return (
+      <div>
+        {nav}
+        <CalendarView />
       </div>
     );
   }
