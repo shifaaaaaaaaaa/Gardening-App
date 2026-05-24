@@ -46,6 +46,7 @@ It supports **multiple users**, because the goal is to publish it for gardeners 
 23. **Pollinator & native-plant data** — each plant's pollinator and wildlife value, with a native-plant filter.
 24. **Offline mode** — full use of the app without an internet connection.
 25. **Mobile app (later)** — once the web app is complete and tested, it is packaged for the App Store and Google Play.
+26. **Seed-saving guide** — for each plant, shows whether it is a good candidate for saving seed (open-pollinated and heirloom varieties come true from saved seed; F1 hybrids do not), and gives step-by-step guidance on how to harvest, clean, dry, and store the seed for the next year. Saved seed then flows into the seed inventory, closing the loop with the budget and shopping list.
 
 *Deliberately out of scope (your decision): photo plant identification and photo disease/pest diagnosis — these belong to a different category of app and are best treated as a separate project later.*
 
