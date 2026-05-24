@@ -114,4 +114,76 @@ All five setup sessions (0.1–0.5) are done. The project now has: an installed 
 
 ---
 
-*Future sessions (1.1 onward) will be appended here as they happen.*
+## Phase 1 — Plant catalog & varieties
+
+Phase 1 turned the app from an empty shell into something with real content: a large, fact-checked plant catalog, a database to hold it, an API to serve it, and three frontend screens to browse it.
+
+### Sessions 1.1–1.2 — Building the catalog · ✅ Completed
+
+Started a vegetable catalog and then, at the user's request, expanded the scope well beyond the original 16 crops. After a survey of competitor apps and plant data sources, the catalog grew in stages (16 → 75 → 200 → **237 plants**): 75 vegetables, 45 herbs, 80 flowers, and 37 North American natives. Each plant carries core growing fields — frost tolerance, start method, sowing/transplant timing, days to maturity, spacing, sun, succession info, and notes. Numeric fields use `{min, max}` ranges rather than single numbers, since real growing figures are ranges.
+
+### Session 1.3 — Botanical family & task types · ✅ Completed
+
+Added `plant-classification.json`: a botanical family and a list of relevant task types (pruning, staking, deadheading, etc.) for every plant. Family data later powers crop-rotation logic.
+
+### Session 1.4 — Care tips · ⏸️ Deferred to Phase 9
+
+Hand-writing care tips for 237 plants is large and error-prone. Decision: source care tips from the Perenual API in Phase 9 instead.
+
+### Session 1.5 — Varieties dataset · ✅ Completed
+
+Built `varieties.json`: 98 named varieties (e.g. tomato types) linked to their parent plant, each with days-to-maturity and trait notes.
+
+### Sessions 1.6–1.7 — Cost, space & companions · ✅ Completed
+
+Added `plant-growing-details.json` (seed cost, seedling cost, space footprint) and `companions.json` (50 entries of "good with" / "avoid" relationships). Companion data will drive planting hints later.
+
+### Session 1.8 — Prisma & the database schema · ✅ Completed
+
+Installed Prisma and set up a local SQLite database. Defined two tables — `Plant` and `Variety` — with a one-to-many relation. Bump along the way: Prisma 7 had breaking changes, so we pinned to Prisma 6 (`prisma@6`, `@prisma/client@6`). New concepts: ORM, schema, migration.
+
+### Session 1.9 — The seed script · ✅ Completed
+
+Wrote `backend/prisma/seed.js`: it reads the six JSON data files, merges the depth data by plant id, flattens range objects into `Min`/`Max` columns, and loads everything into the database. Result: 237 plants and 98 varieties in `dev.db`.
+
+### Session 1.10 — Backend endpoints · ✅ Completed
+
+Added API routes to `server.js`: `GET /api/plants` (the whole catalog) and `GET /api/plants/:id` (one plant with its varieties, 404 if not found). A `formatPlant()` helper turns JSON-text columns back into real arrays.
+
+### Session 1.11 — Browse the catalog · ✅ Completed
+
+Rebuilt `frontend/src/App.jsx` to fetch `/api/plants` on load and render the catalog as a list. New concepts: list rendering with `.map()` and `key` props.
+
+### Session 1.12 — Plant detail page · ✅ Completed
+
+Added conditional rendering: a loading state, a list state, and a detail state. Clicking a plant fetches `/api/plants/:id` and shows its facts and varieties, with a "back to catalog" button.
+
+### Session 1.13 — Plant wishlist · ✅ Completed
+
+Added a wishlist: star plants to save them, with a filter to view only starred plants. Stars persist across reloads via `localStorage`. New concepts: lazy initial state, a `useEffect` that saves on change, deriving a filtered view instead of duplicating data, and immutable array updates.
+
+### Session 1.14 — Pollinator value & native status · ✅ Completed
+
+Built `plant-ecology.json` (native true/false and pollinator value for all 237 plants). This was completed earlier as part of the catalog data work.
+
+### Sessions 1.15–1.16 — Pest & disease reference · ⏸️ Deferred to Phase 9
+
+Like care tips, pest and disease information will come from the Perenual API rather than being hand-curated. The reference lookup screen will be built then.
+
+### Session 1.17 — Phase 1 review · ✅ Completed
+
+Reviewed and smoke-tested everything Phase 1 built: the database seeds cleanly, both API endpoints respond, and the three frontend screens (catalog, detail, wishlist) all work. Wrote this Phase 1 summary into the build log and committed.
+
+Data quality note: all 237 plants were verified against extension-service sources (Virginia Tech, University of Georgia, Colorado State, Penn State). Only two corrections were needed (tomato days-to-maturity and calendula frost tolerance), so the catalog is sound.
+
+---
+
+## 🎉 Phase 1 complete (working sessions)
+
+All Phase 1 build sessions are done; sessions 1.4, 1.15 and 1.16 are intentionally deferred to Phase 9 (Perenual API). The app now has a 237-plant catalog in a real database, an API serving it, and three working screens. 18 of 108 sessions complete.
+
+**Next: Phase 2 — Gardens, zones & seasons.**
+
+---
+
+*Future sessions (2.1 onward) will be appended here as they happen.*
