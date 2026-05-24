@@ -48,6 +48,7 @@ It supports **multiple users**, because the goal is to publish it for gardeners 
 25. **Mobile app (later)** — once the web app is complete and tested, it is packaged for the App Store and Google Play.
 26. **Seed-saving guide** — for each plant, shows whether it is a good candidate for saving seed (open-pollinated and heirloom varieties come true from saved seed; F1 hybrids do not), and gives step-by-step guidance on how to harvest, clean, dry, and store the seed for the next year. Saved seed then flows into the seed inventory, closing the loop with the budget and shopping list.
 27. **Units & measurement localization** — all measurements are stored internally in one canonical metric system (centimetres, °C) but displayed in the gardener's preferred units: metric (cm, °C) or imperial (inches/feet, °F). The default is inferred from the device's locale and can be changed in settings. The preference applies everywhere measurements appear — plant spacing, bed and garden dimensions, hardiness-zone temperatures, and weather.
+28. **Freeform bed shapes** (future enhancement) — beyond rectangular beds, support irregular plot shapes such as L-shaped, triangular, or curved-border beds with shape-drawing tools, so a gardener with an oddly shaped plot can represent it exactly rather than approximating it with several rectangles.
 
 *Deliberately out of scope (your decision): photo plant identification and photo disease/pest diagnosis — these belong to a different category of app and are best treated as a separate project later.*
 

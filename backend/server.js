@@ -80,7 +80,10 @@ app.get('/api/gardens', async (req, res) => {
         },
       },
       seedInventory: { include: { plant: true } },
-      beds: { orderBy: { createdAt: 'asc' } },
+      beds: {
+        orderBy: { createdAt: 'asc' },
+        include: { placements: { include: { plant: true } } },
+      },
     },
     orderBy: { createdAt: 'asc' },
   });
@@ -103,7 +106,10 @@ app.get('/api/gardens/:id', async (req, res) => {
         },
       },
       seedInventory: { include: { plant: true } },
-      beds: { orderBy: { createdAt: 'asc' } },
+      beds: {
+        orderBy: { createdAt: 'asc' },
+        include: { placements: { include: { plant: true } } },
+      },
     },
   });
   if (!garden) {
@@ -186,6 +192,48 @@ app.delete('/api/beds/:id', async (req, res) => {
     return res.status(404).json({ error: 'Bed not found' });
   }
   await prisma.gardenBed.delete({ where: { id: bed.id } });
+  res.json({ ok: true });
+});
+
+// ----- Placements (plants placed on a bed) -----
+
+app.post('/api/beds/:id/placements', async (req, res) => {
+  const bed = await prisma.gardenBed.findUnique({ where: { id: req.params.id } });
+  if (!bed) {
+    return res.status(404).json({ error: 'Bed not found' });
+  }
+  const { plantId } = req.body;
+  if (!plantId) {
+    return res.status(400).json({ error: 'A placement needs a plant.' });
+  }
+  const plant = await prisma.plant.findUnique({ where: { id: plantId } });
+  if (!plant) {
+    return res.status(404).json({ error: 'Plant not found' });
+  }
+  // If this plant is already on the bed, add one more; otherwise create.
+  const existing = await prisma.placement.findFirst({
+    where: { bedId: bed.id, plantId },
+  });
+  let placement;
+  if (existing) {
+    placement = await prisma.placement.update({
+      where: { id: existing.id },
+      data: { quantity: existing.quantity + 1 },
+    });
+  } else {
+    placement = await prisma.placement.create({
+      data: { bedId: bed.id, plantId },
+    });
+  }
+  res.status(201).json(placement);
+});
+
+app.delete('/api/placements/:id', async (req, res) => {
+  const placement = await prisma.placement.findUnique({ where: { id: req.params.id } });
+  if (!placement) {
+    return res.status(404).json({ error: 'Placement not found' });
+  }
+  await prisma.placement.delete({ where: { id: placement.id } });
   res.json({ ok: true });
 });
 

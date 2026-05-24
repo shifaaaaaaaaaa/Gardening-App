@@ -1,0 +1,10 @@
+-- CreateTable
+CREATE TABLE "Placement" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "quantity" INTEGER NOT NULL DEFAULT 1,
+    "bedId" TEXT NOT NULL,
+    "plantId" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "Placement_bedId_fkey" FOREIGN KEY ("bedId") REFERENCES "GardenBed" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "Placement_plantId_fkey" FOREIGN KEY ("plantId") REFERENCES "Plant" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);

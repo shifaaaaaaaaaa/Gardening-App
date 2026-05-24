@@ -70,3 +70,34 @@ export function fromCm(cm, system) {
     ? Math.round((cm / 2.54) * 10) / 10
     : Math.round(cm);
 }
+
+// ----- Larger units, for beds and plots -----
+// A bed measured in centimetres is unwieldy on a homestead, so the
+// designer lets the gardener enter in metres or feet as well.
+
+const UNIT_TO_CM = { cm: 1, m: 100, in: 2.54, ft: 30.48 };
+
+// The length units a gardener can choose from, by system.
+export function lengthUnitsFor(system) {
+  return system === 'imperial' ? ['in', 'ft'] : ['cm', 'm'];
+}
+
+// The natural default unit for something big like a bed.
+export function defaultBedUnit(system) {
+  return system === 'imperial' ? 'ft' : 'm';
+}
+
+// Convert a value typed in `unit` into centimetres for storage.
+export function unitToCm(value, unit) {
+  const n = Number(value);
+  if (Number.isNaN(n)) return null;
+  return n * (UNIT_TO_CM[unit] || 1);
+}
+
+// Convert stored centimetres into `unit`, for showing in an input box.
+export function cmToUnit(cm, unit) {
+  if (cm == null) return '';
+  const value = cm / (UNIT_TO_CM[unit] || 1);
+  // Whole numbers for centimetres; two decimals for the larger units.
+  return unit === 'cm' ? Math.round(value) : Math.round(value * 100) / 100;
+}
