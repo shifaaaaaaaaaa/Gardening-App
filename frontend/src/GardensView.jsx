@@ -16,6 +16,7 @@ const API = 'http://localhost:3001';
 function GardensView() {
   const [gardens, setGardens] = useState([]);
   const [zones, setZones] = useState([]);
+  const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
 
@@ -24,17 +25,26 @@ function GardensView() {
   const [context, setContext] = useState('small-plot');
   const [zone, setZone] = useState('');
 
-  // Field for the "add a season" form.
+  // Fields for the "add a season" form.
   const [seasonYear, setSeasonYear] = useState(new Date().getFullYear());
+  const [budgetMin, setBudgetMin] = useState('');
+  const [budgetMax, setBudgetMax] = useState('');
 
-  // Load the gardens and the zone reference list once, when the view opens.
+  // Fields for the "add a seed packet" form.
+  const [seedPlantId, setSeedPlantId] = useState('');
+  const [seedPackets, setSeedPackets] = useState(1);
+  const [seedNotes, setSeedNotes] = useState('');
+
+  // Load gardens, the zone list, and the plant catalog once, when the view opens.
   useEffect(() => {
     Promise.all([
       fetch(`${API}/api/gardens`).then((r) => r.json()),
       fetch(`${API}/api/zones`).then((r) => r.json()),
-    ]).then(([gardenData, zoneData]) => {
+      fetch(`${API}/api/plants`).then((r) => r.json()),
+    ]).then(([gardenData, zoneData, plantData]) => {
       setGardens(gardenData);
       setZones(zoneData);
+      setPlants(plantData);
       setLoading(false);
     });
   }, []);
@@ -83,13 +93,20 @@ function GardensView() {
         year: Number(seasonYear),
         lastSpringFrost: zoneInfo ? zoneInfo.lastSpringFrost : null,
         firstFallFrost: zoneInfo ? zoneInfo.firstFallFrost : null,
+        budgetMin: budgetMin || null,
+        budgetMax: budgetMax || null,
       }),
     })
       .then((r) => r.json())
-      .then(reloadGardens);
+      .then(() => {
+        setBudgetMin('');
+        setBudgetMax('');
+        reloadGardens();
+      });
   }
 
-  function updateSeasonFrost(season, field, value) {
+  // One function handles every editable field on a season.
+  function updateSeasonField(season, field, value) {
     fetch(`${API}/api/seasons/${season.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -97,6 +114,30 @@ function GardensView() {
     })
       .then((r) => r.json())
       .then(reloadGardens);
+  }
+
+  function addSeed(garden) {
+    if (!seedPlantId) return;
+    fetch(`${API}/api/gardens/${garden.id}/seeds`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plantId: seedPlantId,
+        packets: Number(seedPackets) || 1,
+        notes: seedNotes,
+      }),
+    })
+      .then((r) => r.json())
+      .then(() => {
+        setSeedPlantId('');
+        setSeedPackets(1);
+        setSeedNotes('');
+        reloadGardens();
+      });
+  }
+
+  function removeSeed(entry) {
+    fetch(`${API}/api/seeds/${entry.id}`, { method: 'DELETE' }).then(reloadGardens);
   }
 
   if (loading) {
@@ -143,33 +184,114 @@ function GardensView() {
           <ul>
             {selected.seasons.map((s) => (
               <li key={s.id}>
-                <strong>{s.year}</strong> — last spring frost:{' '}
-                <input
-                  defaultValue={s.lastSpringFrost || ''}
-                  placeholder="MM-DD"
-                  size={6}
-                  onBlur={(e) => updateSeasonFrost(s, 'lastSpringFrost', e.target.value)}
-                />{' '}
-                first fall frost:{' '}
-                <input
-                  defaultValue={s.firstFallFrost || ''}
-                  placeholder="MM-DD"
-                  size={6}
-                  onBlur={(e) => updateSeasonFrost(s, 'firstFallFrost', e.target.value)}
-                />
+                <strong>{s.year}</strong>
+                <div>
+                  Last spring frost:{' '}
+                  <input
+                    defaultValue={s.lastSpringFrost || ''}
+                    placeholder="MM-DD"
+                    size={6}
+                    onBlur={(e) => updateSeasonField(s, 'lastSpringFrost', e.target.value)}
+                  />{' '}
+                  First fall frost:{' '}
+                  <input
+                    defaultValue={s.firstFallFrost || ''}
+                    placeholder="MM-DD"
+                    size={6}
+                    onBlur={(e) => updateSeasonField(s, 'firstFallFrost', e.target.value)}
+                  />
+                </div>
+                <div>
+                  Budget: $
+                  <input
+                    type="number"
+                    defaultValue={s.budgetMin ?? ''}
+                    placeholder="min"
+                    size={5}
+                    onBlur={(e) => updateSeasonField(s, 'budgetMin', e.target.value)}
+                  />{' '}
+                  – $
+                  <input
+                    type="number"
+                    defaultValue={s.budgetMax ?? ''}
+                    placeholder="max"
+                    size={5}
+                    onBlur={(e) => updateSeasonField(s, 'budgetMax', e.target.value)}
+                  />
+                </div>
               </li>
             ))}
           </ul>
         )}
 
         <div>
+          <label>
+            Add a season — year:{' '}
+            <input
+              type="number"
+              value={seasonYear}
+              onChange={(e) => setSeasonYear(e.target.value)}
+              size={6}
+            />
+          </label>{' '}
+          <label>
+            budget $
+            <input
+              type="number"
+              value={budgetMin}
+              onChange={(e) => setBudgetMin(e.target.value)}
+              placeholder="min"
+              size={5}
+            />
+            {' – $'}
+            <input
+              type="number"
+              value={budgetMax}
+              onChange={(e) => setBudgetMax(e.target.value)}
+              placeholder="max"
+              size={5}
+            />
+          </label>{' '}
+          <button onClick={() => addSeason(selected)}>Add this season</button>
+        </div>
+
+        <h3>Seed inventory</h3>
+        {selected.seedInventory.length === 0 ? (
+          <p>No seed packets recorded yet.</p>
+        ) : (
+          <ul>
+            {selected.seedInventory.map((entry) => (
+              <li key={entry.id}>
+                <strong>{entry.plant ? entry.plant.name : entry.plantId}</strong> —{' '}
+                {entry.packets} packet(s)
+                {entry.notes ? ` · ${entry.notes}` : ''}{' '}
+                <button onClick={() => removeSeed(entry)}>Remove</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div>
+          <select value={seedPlantId} onChange={(e) => setSeedPlantId(e.target.value)}>
+            <option value="">— choose a plant —</option>
+            {plants.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>{' '}
           <input
             type="number"
-            value={seasonYear}
-            onChange={(e) => setSeasonYear(e.target.value)}
-            size={6}
+            value={seedPackets}
+            onChange={(e) => setSeedPackets(e.target.value)}
+            size={4}
           />{' '}
-          <button onClick={() => addSeason(selected)}>Add this season</button>
+          packet(s){' '}
+          <input
+            value={seedNotes}
+            onChange={(e) => setSeedNotes(e.target.value)}
+            placeholder="notes (optional)"
+          />{' '}
+          <button onClick={() => addSeed(selected)}>Add seeds</button>
         </div>
       </div>
     );
@@ -187,7 +309,8 @@ function GardensView() {
             <li key={g.id}>
               <button onClick={() => setSelectedId(g.id)}>{g.name}</button>{' '}
               — {CONTEXTS.find((c) => c.value === g.context)?.label || g.context}
-              {g.zone ? `, zone ${g.zone}` : ''} · {g.seasons.length} season(s)
+              {g.zone ? `, zone ${g.zone}` : ''} · {g.seasons.length} season(s) ·{' '}
+              {g.seedInventory.length} seed entry(ies)
             </li>
           ))}
         </ul>

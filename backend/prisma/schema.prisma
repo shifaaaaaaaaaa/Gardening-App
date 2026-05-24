@@ -39,6 +39,7 @@ model Plant {
   native                            Boolean    @default(false)
   pollinatorValue                   String?
   varieties                         Variety[]
+  seedInventory                     SeedInventory[]
 }
 
 model Variety {
@@ -52,12 +53,13 @@ model Variety {
 }
 
 model Garden {
-  id        String   @id @default(cuid())
-  name      String
-  context   String
-  zone      String?
-  createdAt DateTime @default(now())
-  seasons   Season[]
+  id            String          @id @default(cuid())
+  name          String
+  context       String
+  zone          String?
+  createdAt     DateTime        @default(now())
+  seasons       Season[]
+  seedInventory SeedInventory[]
 }
 
 model Season {
@@ -65,7 +67,20 @@ model Season {
   year             Int
   lastSpringFrost  String?
   firstFallFrost   String?
+  budgetMin        Int?
+  budgetMax        Int?
   gardenId         String
   garden           Garden   @relation(fields: [gardenId], references: [id])
   createdAt        DateTime @default(now())
+}
+
+model SeedInventory {
+  id        String   @id @default(cuid())
+  packets   Int      @default(1)
+  notes     String   @default("")
+  gardenId  String
+  garden    Garden   @relation(fields: [gardenId], references: [id])
+  plantId   String
+  plant     Plant    @relation(fields: [plantId], references: [id])
+  createdAt DateTime @default(now())
 }

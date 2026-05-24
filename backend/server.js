@@ -58,7 +58,10 @@ app.get('/api/zones', (req, res) => {
 
 app.get('/api/gardens', async (req, res) => {
   const gardens = await prisma.garden.findMany({
-    include: { seasons: true },
+    include: {
+      seasons: { orderBy: { year: 'desc' } },
+      seedInventory: { include: { plant: true } },
+    },
     orderBy: { createdAt: 'asc' },
   });
   res.json(gardens);
@@ -67,7 +70,10 @@ app.get('/api/gardens', async (req, res) => {
 app.get('/api/gardens/:id', async (req, res) => {
   const garden = await prisma.garden.findUnique({
     where: { id: req.params.id },
-    include: { seasons: { orderBy: { year: 'desc' } } },
+    include: {
+      seasons: { orderBy: { year: 'desc' } },
+      seedInventory: { include: { plant: true } },
+    },
   });
   if (!garden) {
     return res.status(404).json({ error: 'Garden not found' });
@@ -110,7 +116,7 @@ app.post('/api/gardens/:id/seasons', async (req, res) => {
   if (!garden) {
     return res.status(404).json({ error: 'Garden not found' });
   }
-  const { year, lastSpringFrost, firstFallFrost } = req.body;
+  const { year, lastSpringFrost, firstFallFrost, budgetMin, budgetMax } = req.body;
   if (!year) {
     return res.status(400).json({ error: 'A season needs a year.' });
   }
@@ -119,6 +125,8 @@ app.post('/api/gardens/:id/seasons', async (req, res) => {
       year: Number(year),
       lastSpringFrost: lastSpringFrost || null,
       firstFallFrost: firstFallFrost || null,
+      budgetMin: budgetMin ? Number(budgetMin) : null,
+      budgetMax: budgetMax ? Number(budgetMax) : null,
       gardenId: garden.id,
     },
   });
@@ -130,15 +138,46 @@ app.patch('/api/seasons/:id', async (req, res) => {
   if (!season) {
     return res.status(404).json({ error: 'Season not found' });
   }
-  const { lastSpringFrost, firstFallFrost } = req.body;
-  const updated = await prisma.season.update({
-    where: { id: season.id },
+  const { lastSpringFrost, firstFallFrost, budgetMin, budgetMax } = req.body;
+  // Only change the fields that were actually sent in the request.
+  const data = {};
+  if (lastSpringFrost !== undefined) data.lastSpringFrost = lastSpringFrost || null;
+  if (firstFallFrost !== undefined) data.firstFallFrost = firstFallFrost || null;
+  if (budgetMin !== undefined) data.budgetMin = budgetMin ? Number(budgetMin) : null;
+  if (budgetMax !== undefined) data.budgetMax = budgetMax ? Number(budgetMax) : null;
+  const updated = await prisma.season.update({ where: { id: season.id }, data });
+  res.json(updated);
+});
+
+// ----- Seed inventory -----
+
+app.post('/api/gardens/:id/seeds', async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) {
+    return res.status(404).json({ error: 'Garden not found' });
+  }
+  const { plantId, packets, notes } = req.body;
+  if (!plantId) {
+    return res.status(400).json({ error: 'A seed entry needs a plant.' });
+  }
+  const entry = await prisma.seedInventory.create({
     data: {
-      lastSpringFrost: lastSpringFrost ?? season.lastSpringFrost,
-      firstFallFrost: firstFallFrost ?? season.firstFallFrost,
+      gardenId: garden.id,
+      plantId,
+      packets: packets ? Number(packets) : 1,
+      notes: notes || '',
     },
   });
-  res.json(updated);
+  res.status(201).json(entry);
+});
+
+app.delete('/api/seeds/:id', async (req, res) => {
+  const entry = await prisma.seedInventory.findUnique({ where: { id: req.params.id } });
+  if (!entry) {
+    return res.status(404).json({ error: 'Seed entry not found' });
+  }
+  await prisma.seedInventory.delete({ where: { id: entry.id } });
+  res.json({ ok: true });
 });
 
 app.listen(PORT, () => {
