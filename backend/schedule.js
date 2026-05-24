@@ -69,6 +69,37 @@ function directSowDate(plant, lastFrost) {
   return addWeeks(lastFrost, plant.directSowWeeksFromLastFrost);
 }
 
+// ----- Harvest window -----
+// Days-to-maturity is counted from when the plant starts actively
+// growing in the garden: the transplant date for an indoor-started
+// plant, or the direct-sow date for a direct-sown one. The caller
+// passes in whichever applies as `growthStart`.
+// Returns { from, to } — the earliest and latest expected harvest.
+function harvestWindow(plant, growthStart) {
+  if (growthStart == null || plant.daysToMaturityMin == null) return null;
+  // If only one maturity figure exists, use it for both ends.
+  const minDays = plant.daysToMaturityMin;
+  const maxDays =
+    plant.daysToMaturityMax != null ? plant.daysToMaturityMax : minDays;
+  return {
+    from: addDays(growthStart, minDays),
+    to: addDays(growthStart, maxDays),
+  };
+}
+
+// ----- Fall-frost deadline check -----
+// Compares a harvest window against the season's first fall frost.
+// Returns one of three statuses:
+//   'in-season'    — the whole harvest finishes before frost      ✅
+//   'tail-at-risk' — harvest starts in time, but the tail does not ⚠️
+//   'too-late'     — it cannot mature before frost at all          ❌
+function fallFrostCheck(harvest, firstFallFrost) {
+  if (!harvest || !firstFallFrost) return null;
+  if (harvest.to <= firstFallFrost) return 'in-season';
+  if (harvest.from <= firstFallFrost) return 'tail-at-risk';
+  return 'too-late';
+}
+
 // Make these functions available to other files (server.js, tests).
 module.exports = {
   addDays,
@@ -78,6 +109,8 @@ module.exports = {
   sowIndoorsDate,
   transplantDate,
   directSowDate,
+  harvestWindow,
+  fallFrostCheck,
 };
 
 // ----- Demo -----
@@ -86,7 +119,11 @@ module.exports = {
 // skipped. It lets us eyeball the numbers against SCHEDULING_ENGINE.md.
 if (require.main === module) {
   const lastFrost = parseFrostDate('04-15', 2026); // Toronto, zone 6b
-  console.log('Season: last spring frost is', formatDate(lastFrost));
+  const fallFrost = parseFrostDate('10-22', 2026);
+  console.log(
+    'Season: last spring frost', formatDate(lastFrost) +
+    ', first fall frost', formatDate(fallFrost)
+  );
   console.log('');
 
   const tomato = {
@@ -94,10 +131,16 @@ if (require.main === module) {
     startIndoorsWeeksBeforeLastFrost: 6,
     transplantWeeksFromLastFrost: 1,
     directSowWeeksFromLastFrost: null,
+    daysToMaturityMin: 70,
+    daysToMaturityMax: 90,
   };
+  const tomatoTransplant = transplantDate(tomato, lastFrost);
+  const tomatoHarvest = harvestWindow(tomato, tomatoTransplant);
   console.log('Tomato (started indoors):');
   console.log('  Sow indoors:', formatDate(sowIndoorsDate(tomato, lastFrost)));
-  console.log('  Transplant: ', formatDate(transplantDate(tomato, lastFrost)));
+  console.log('  Transplant: ', formatDate(tomatoTransplant));
+  console.log('  Harvest:    ', formatDate(tomatoHarvest.from), '-', formatDate(tomatoHarvest.to));
+  console.log('  Fall-frost: ', fallFrostCheck(tomatoHarvest, fallFrost));
   console.log('');
 
   const radish = {
@@ -105,7 +148,30 @@ if (require.main === module) {
     startIndoorsWeeksBeforeLastFrost: null,
     transplantWeeksFromLastFrost: null,
     directSowWeeksFromLastFrost: -3,
+    daysToMaturityMin: 25,
+    daysToMaturityMax: 30,
   };
+  const radishSow = directSowDate(radish, lastFrost);
+  const radishHarvest = harvestWindow(radish, radishSow);
   console.log('Radish (direct-sown):');
-  console.log('  Direct sow: ', formatDate(directSowDate(radish, lastFrost)));
+  console.log('  Direct sow: ', formatDate(radishSow));
+  console.log('  Harvest:    ', formatDate(radishHarvest.from), '-', formatDate(radishHarvest.to));
+  console.log('  Fall-frost: ', fallFrostCheck(radishHarvest, fallFrost));
+  console.log('');
+
+  // Two deliberately late sowings, to show the check catching them.
+  const lateCrop = { daysToMaturityMin: 60, daysToMaturityMax: 70 };
+
+  const augustSow = parseFrostDate('08-20', 2026);
+  const augustHarvest = harvestWindow(lateCrop, augustSow);
+  console.log('A 60-70 day crop sown August 20:');
+  console.log('  Harvest:    ', formatDate(augustHarvest.from), '-', formatDate(augustHarvest.to));
+  console.log('  Fall-frost: ', fallFrostCheck(augustHarvest, fallFrost));
+  console.log('');
+
+  const septemberSow = parseFrostDate('09-01', 2026);
+  const septemberHarvest = harvestWindow(lateCrop, septemberSow);
+  console.log('A 60-70 day crop sown September 1:');
+  console.log('  Harvest:    ', formatDate(septemberHarvest.from), '-', formatDate(septemberHarvest.to));
+  console.log('  Fall-frost: ', fallFrostCheck(septemberHarvest, fallFrost));
 }
