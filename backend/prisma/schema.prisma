@@ -50,3 +50,22 @@ model Variety {
   plantId         String
   plant           Plant    @relation(fields: [plantId], references: [id])
 }
+
+model Garden {
+  id        String   @id @default(cuid())
+  name      String
+  context   String
+  zone      String?
+  createdAt DateTime @default(now())
+  seasons   Season[]
+}
+
+model Season {
+  id               String   @id @default(cuid())
+  year             Int
+  lastSpringFrost  String?
+  firstFallFrost   String?
+  gardenId         String
+  garden           Garden   @relation(fields: [gardenId], references: [id])
+  createdAt        DateTime @default(now())
+}

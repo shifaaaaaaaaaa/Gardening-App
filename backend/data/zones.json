@@ -1,0 +1,20 @@
+[
+  { "zone": "2a", "minTempC": [-46, -43], "minTempF": [-50, -45], "lastSpringFrost": "06-01", "firstFallFrost": "08-31", "growingDays": 91 },
+  { "zone": "2b", "minTempC": [-43, -40], "minTempF": [-45, -40], "lastSpringFrost": "05-28", "firstFallFrost": "09-06", "growingDays": 101 },
+  { "zone": "3a", "minTempC": [-40, -37], "minTempF": [-40, -35], "lastSpringFrost": "05-22", "firstFallFrost": "09-12", "growingDays": 113 },
+  { "zone": "3b", "minTempC": [-37, -34], "minTempF": [-35, -30], "lastSpringFrost": "05-18", "firstFallFrost": "09-17", "growingDays": 122 },
+  { "zone": "4a", "minTempC": [-34, -32], "minTempF": [-30, -25], "lastSpringFrost": "05-12", "firstFallFrost": "09-21", "growingDays": 132 },
+  { "zone": "4b", "minTempC": [-32, -29], "minTempF": [-25, -20], "lastSpringFrost": "05-08", "firstFallFrost": "09-28", "growingDays": 143 },
+  { "zone": "5a", "minTempC": [-29, -26], "minTempF": [-20, -15], "lastSpringFrost": "05-01", "firstFallFrost": "10-05", "growingDays": 157 },
+  { "zone": "5b", "minTempC": [-26, -23], "minTempF": [-15, -10], "lastSpringFrost": "04-26", "firstFallFrost": "10-10", "growingDays": 167 },
+  { "zone": "6a", "minTempC": [-23, -21], "minTempF": [-10, -5], "lastSpringFrost": "04-21", "firstFallFrost": "10-17", "growingDays": 179 },
+  { "zone": "6b", "minTempC": [-21, -18], "minTempF": [-5, 0], "lastSpringFrost": "04-15", "firstFallFrost": "10-22", "growingDays": 190 },
+  { "zone": "7a", "minTempC": [-18, -15], "minTempF": [0, 5], "lastSpringFrost": "04-07", "firstFallFrost": "10-30", "growingDays": 206 },
+  { "zone": "7b", "minTempC": [-15, -12], "minTempF": [5, 10], "lastSpringFrost": "03-31", "firstFallFrost": "11-07", "growingDays": 221 },
+  { "zone": "8a", "minTempC": [-12, -9], "minTempF": [10, 15], "lastSpringFrost": "03-17", "firstFallFrost": "11-17", "growingDays": 245 },
+  { "zone": "8b", "minTempC": [-9, -7], "minTempF": [15, 20], "lastSpringFrost": "03-05", "firstFallFrost": "11-28", "growingDays": 268 },
+  { "zone": "9a", "minTempC": [-7, -4], "minTempF": [20, 25], "lastSpringFrost": "02-18", "firstFallFrost": "12-08", "growingDays": 293 },
+  { "zone": "9b", "minTempC": [-4, -1], "minTempF": [25, 30], "lastSpringFrost": "02-05", "firstFallFrost": "12-18", "growingDays": 316 },
+  { "zone": "10a", "minTempC": [-1, 2], "minTempF": [30, 35], "lastSpringFrost": "01-20", "firstFallFrost": "12-30", "growingDays": 344 },
+  { "zone": "10b", "minTempC": [2, 4], "minTempF": [35, 40], "lastSpringFrost": null, "firstFallFrost": null, "growingDays": 365 }
+]
