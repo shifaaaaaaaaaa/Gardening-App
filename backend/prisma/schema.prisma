@@ -62,6 +62,19 @@ model Garden {
   createdAt     DateTime        @default(now())
   seasons       Season[]
   seedInventory SeedInventory[]
+  beds          GardenBed[]
+}
+
+model GardenBed {
+  id        String   @id @default(cuid())
+  name      String
+  bedType   String   @default("raised")
+  sun       String   @default("full")
+  lengthCm  Int
+  widthCm   Int
+  gardenId  String
+  garden    Garden   @relation(fields: [gardenId], references: [id])
+  createdAt DateTime @default(now())
 }
 
 model Season {

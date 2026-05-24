@@ -80,6 +80,7 @@ app.get('/api/gardens', async (req, res) => {
         },
       },
       seedInventory: { include: { plant: true } },
+      beds: { orderBy: { createdAt: 'asc' } },
     },
     orderBy: { createdAt: 'asc' },
   });
@@ -102,6 +103,7 @@ app.get('/api/gardens/:id', async (req, res) => {
         },
       },
       seedInventory: { include: { plant: true } },
+      beds: { orderBy: { createdAt: 'asc' } },
     },
   });
   if (!garden) {
@@ -136,6 +138,55 @@ app.patch('/api/gardens/:id', async (req, res) => {
     },
   });
   res.json(updated);
+});
+
+// ----- Garden beds -----
+
+app.post('/api/gardens/:id/beds', async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) {
+    return res.status(404).json({ error: 'Garden not found' });
+  }
+  const { name, bedType, sun, lengthCm, widthCm } = req.body;
+  if (!name || !lengthCm || !widthCm) {
+    return res.status(400).json({ error: 'A bed needs a name, a length, and a width.' });
+  }
+  const bed = await prisma.gardenBed.create({
+    data: {
+      name,
+      bedType: bedType || 'raised',
+      sun: sun || 'full',
+      lengthCm: Number(lengthCm),
+      widthCm: Number(widthCm),
+      gardenId: garden.id,
+    },
+  });
+  res.status(201).json(bed);
+});
+
+app.patch('/api/beds/:id', async (req, res) => {
+  const bed = await prisma.gardenBed.findUnique({ where: { id: req.params.id } });
+  if (!bed) {
+    return res.status(404).json({ error: 'Bed not found' });
+  }
+  const { name, bedType, sun, lengthCm, widthCm } = req.body;
+  const data = {};
+  if (name !== undefined) data.name = name;
+  if (bedType !== undefined) data.bedType = bedType;
+  if (sun !== undefined) data.sun = sun;
+  if (lengthCm !== undefined) data.lengthCm = Number(lengthCm);
+  if (widthCm !== undefined) data.widthCm = Number(widthCm);
+  const updated = await prisma.gardenBed.update({ where: { id: bed.id }, data });
+  res.json(updated);
+});
+
+app.delete('/api/beds/:id', async (req, res) => {
+  const bed = await prisma.gardenBed.findUnique({ where: { id: req.params.id } });
+  if (!bed) {
+    return res.status(404).json({ error: 'Bed not found' });
+  }
+  await prisma.gardenBed.delete({ where: { id: bed.id } });
+  res.json({ ok: true });
 });
 
 // ----- Seasons -----
