@@ -44,13 +44,14 @@ model Plant {
 }
 
 model Variety {
-  id              String   @id
+  id              String     @id
   name            String
   daysToMaturity  Int?
   traits          String
   notes           String
   plantId         String
-  plant           Plant    @relation(fields: [plantId], references: [id])
+  plant           Plant      @relation(fields: [plantId], references: [id])
+  plantings       Planting[]
 }
 
 model Garden {
@@ -84,6 +85,8 @@ model Planting {
   season    Season   @relation(fields: [seasonId], references: [id])
   plantId   String
   plant     Plant    @relation(fields: [plantId], references: [id])
+  varietyId String?
+  variety   Variety? @relation(fields: [varietyId], references: [id])
   createdAt DateTime @default(now())
 }
 

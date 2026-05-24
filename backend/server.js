@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
 const zones = require('./data/zones.json');
+const templates = require('./data/templates.json');
 const { buildSuccession } = require('./schedule');
 
 const app = express();
@@ -55,6 +56,13 @@ app.get('/api/zones', (req, res) => {
   res.json(zones);
 });
 
+// ----- Themed garden templates -----
+// Static curated starting plans, served straight from the JSON file.
+
+app.get('/api/templates', (req, res) => {
+  res.json(templates);
+});
+
 // ----- Gardens -----
 
 app.get('/api/gardens', async (req, res) => {
@@ -62,7 +70,14 @@ app.get('/api/gardens', async (req, res) => {
     include: {
       seasons: {
         orderBy: { year: 'desc' },
-        include: { plantings: { include: { plant: true } } },
+        include: {
+          plantings: {
+            include: {
+              plant: { include: { varieties: true } },
+              variety: true,
+            },
+          },
+        },
       },
       seedInventory: { include: { plant: true } },
     },
@@ -77,7 +92,14 @@ app.get('/api/gardens/:id', async (req, res) => {
     include: {
       seasons: {
         orderBy: { year: 'desc' },
-        include: { plantings: { include: { plant: true } } },
+        include: {
+          plantings: {
+            include: {
+              plant: { include: { varieties: true } },
+              variety: true,
+            },
+          },
+        },
       },
       seedInventory: { include: { plant: true } },
     },
@@ -225,9 +247,10 @@ app.patch('/api/plantings/:id', async (req, res) => {
   if (!planting) {
     return res.status(404).json({ error: 'Planting not found' });
   }
-  const { method, overrides } = req.body;
+  const { method, overrides, varietyId } = req.body;
   const data = {};
   if (method !== undefined) data.method = method || null;
+  if (varietyId !== undefined) data.varietyId = varietyId || null;
   if (overrides !== undefined) {
     // Store the overrides object as JSON text; an empty object means none.
     data.overrides =
@@ -262,11 +285,46 @@ app.get('/api/plantings/:id/schedule', async (req, res) => {
     return res.status(400).json({ error: 'This season has no frost dates set yet.' });
   }
   const overrides = planting.overrides ? JSON.parse(planting.overrides) : {};
+
+  // If the gardener picked a specific variety, use its days-to-maturity.
+  let variety = null;
+  if (planting.varietyId) {
+    const v = await prisma.variety.findUnique({ where: { id: planting.varietyId } });
+    if (v) variety = { name: v.name, daysToMaturity: v.daysToMaturity };
+  }
+
   const batches = buildSuccession(plant, season, {
     method: planting.method || undefined,
     overrides,
+    variety,
   });
   res.json(batches);
+});
+
+// Apply a themed template: add each of its plants to the season as a
+// planting, skipping any that are already there.
+app.post('/api/seasons/:id/apply-template', async (req, res) => {
+  const season = await prisma.season.findUnique({
+    where: { id: req.params.id },
+    include: { plantings: true },
+  });
+  if (!season) {
+    return res.status(404).json({ error: 'Season not found' });
+  }
+  const template = templates.find((t) => t.id === req.body.templateId);
+  if (!template) {
+    return res.status(404).json({ error: 'Template not found' });
+  }
+  const already = new Set(season.plantings.map((p) => p.plantId));
+  let added = 0;
+  for (const plantId of template.plantIds) {
+    if (already.has(plantId)) continue;
+    const plant = await prisma.plant.findUnique({ where: { id: plantId } });
+    if (!plant) continue;
+    await prisma.planting.create({ data: { seasonId: season.id, plantId } });
+    added += 1;
+  }
+  res.json({ added, template: template.name });
 });
 
 // ----- The scheduling engine -----

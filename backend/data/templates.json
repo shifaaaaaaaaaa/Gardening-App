@@ -1,0 +1,38 @@
+[
+  {
+    "id": "salad-garden",
+    "name": "Salad garden",
+    "description": "Fast, cut-and-come-again greens and crunchy roots for a steady supply of salads.",
+    "plantIds": ["lettuce", "arugula", "spinach", "radish", "carrot", "cucumber", "swiss-chard"]
+  },
+  {
+    "id": "herb-garden",
+    "name": "Herb garden",
+    "description": "A culinary herb collection for the kitchen — leafy annuals and woody perennials.",
+    "plantIds": ["basil", "parsley", "cilantro", "dill", "chives", "mint", "thyme", "oregano", "rosemary", "sage"]
+  },
+  {
+    "id": "pollinator-garden",
+    "name": "Pollinator garden",
+    "description": "Nectar- and pollen-rich plants that draw bees, butterflies, and other beneficial insects.",
+    "plantIds": ["bee-balm", "borage", "marigold", "nasturtium", "sunflower", "lavender", "calendula", "zinnia"]
+  },
+  {
+    "id": "cut-flower-bed",
+    "name": "Cut-flower bed",
+    "description": "Long-stemmed, long-lasting blooms chosen for filling vases all season.",
+    "plantIds": ["sunflower", "zinnia", "cosmos", "dahlia", "snapdragon", "sweet-pea", "calendula"]
+  },
+  {
+    "id": "beginner-vegetable-plot",
+    "name": "Beginner's vegetable plot",
+    "description": "A forgiving starter mix of reliable, high-reward vegetables and one herb.",
+    "plantIds": ["tomato", "lettuce", "radish", "bush-beans", "zucchini", "basil"]
+  },
+  {
+    "id": "three-sisters",
+    "name": "Three Sisters",
+    "description": "The traditional Indigenous companion planting of corn, climbing beans, and squash grown together.",
+    "plantIds": ["sweet-corn", "pole-beans", "winter-squash"]
+  }
+]

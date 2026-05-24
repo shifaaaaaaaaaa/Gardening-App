@@ -43,14 +43,12 @@ function eventsToSegments(schedule) {
   return segments;
 }
 
-// Which methods make sense for a plant, given how it can be started.
 function methodOptions(startMethod) {
   if (startMethod === 'direct') return ['direct'];
   if (startMethod === 'indoors') return ['indoors', 'seedling'];
   return ['indoors', 'direct', 'seedling']; // 'either'
 }
 
-// Format any date value as the "YYYY-MM-DD" an <input type="date"> wants.
 function toInputDate(value) {
   const d = new Date(value);
   const pad = (n) => String(n).padStart(2, '0');
@@ -61,12 +59,13 @@ function CalendarView() {
   const [season, setSeason] = useState(null);
   const [rows, setRows] = useState([]);
   const [catalog, setCatalog] = useState([]);
+  const [templates, setTemplates] = useState([]);
   const [addPlantId, setAddPlantId] = useState('');
+  const [applyTemplateId, setApplyTemplateId] = useState('');
   const [expandedId, setExpandedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch a schedule for every planting in the season.
   function loadSchedules(foundSeason) {
     const plantings = foundSeason.plantings || [];
     return Promise.all(
@@ -79,6 +78,8 @@ function CalendarView() {
             plantName: pl.plant ? pl.plant.name : pl.plantId,
             method: pl.method || '',
             overrides: pl.overrides ? JSON.parse(pl.overrides) : {},
+            varietyId: pl.varietyId || '',
+            varieties: pl.plant && pl.plant.varieties ? pl.plant.varieties : [],
             batches: Array.isArray(batchList) ? batchList : [],
           }))
       )
@@ -110,6 +111,7 @@ function CalendarView() {
     Promise.all([
       load(),
       fetch(`${API}/api/plants`).then((r) => r.json()).then(setCatalog),
+      fetch(`${API}/api/templates`).then((r) => r.json()).then(setTemplates),
     ]).then(() => setLoading(false));
   }, []);
 
@@ -125,12 +127,22 @@ function CalendarView() {
     });
   }
 
+  function applyTemplate() {
+    if (!applyTemplateId || !season) return;
+    fetch(`${API}/api/seasons/${season.id}/apply-template`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ templateId: applyTemplateId }),
+    }).then(() => {
+      setApplyTemplateId('');
+      load();
+    });
+  }
+
   function removePlanting(plantingId) {
     fetch(`${API}/api/plantings/${plantingId}`, { method: 'DELETE' }).then(load);
   }
 
-  // Change a planting's method or overrides, then reload so the
-  // calendar recomputes around the change.
   function updatePlanting(plantingId, changes) {
     fetch(`${API}/api/plantings/${plantingId}`, {
       method: 'PATCH',
@@ -151,17 +163,35 @@ function CalendarView() {
 
   const LABEL_WIDTH = 150;
 
-  const addControl = (
+  const controls = (
     <div style={{ marginTop: '16px' }}>
-      <select value={addPlantId} onChange={(e) => setAddPlantId(e.target.value)}>
-        <option value="">— choose a plant —</option>
-        {catalog.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>{' '}
-      <button onClick={addPlanting}>Add to this season</button>
+      <div>
+        <select value={addPlantId} onChange={(e) => setAddPlantId(e.target.value)}>
+          <option value="">— choose a plant —</option>
+          {catalog.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>{' '}
+        <button onClick={addPlanting}>Add to this season</button>
+      </div>
+      <div style={{ marginTop: '8px' }}>
+        <select value={applyTemplateId} onChange={(e) => setApplyTemplateId(e.target.value)}>
+          <option value="">— a themed template —</option>
+          {templates.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>{' '}
+        <button onClick={applyTemplate}>Apply template</button>
+        {applyTemplateId && (
+          <p style={{ fontSize: '12px', color: '#888', margin: '4px 0 0' }}>
+            {templates.find((t) => t.id === applyTemplateId)?.description}
+          </p>
+        )}
+      </div>
     </div>
   );
 
@@ -169,8 +199,8 @@ function CalendarView() {
     return (
       <div>
         <h2>Planting calendar — {season.year}</h2>
-        <p>No plants in this season yet. Add one to see its schedule.</p>
-        {addControl}
+        <p>No plants in this season yet. Add one, or apply a themed template.</p>
+        {controls}
       </div>
     );
   }
@@ -316,6 +346,29 @@ function CalendarView() {
                     </select>
                   </label>
                 </div>
+
+                {row.varieties.length > 0 && (
+                  <div style={{ marginBottom: '8px' }}>
+                    <label>
+                      Variety:{' '}
+                      <select
+                        value={row.varietyId}
+                        onChange={(e) =>
+                          updatePlanting(row.plantingId, { varietyId: e.target.value })
+                        }
+                      >
+                        <option value="">Generic (catalog range)</option>
+                        {row.varieties.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name}
+                            {v.daysToMaturity ? ` — ${v.daysToMaturity} days` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
+
                 <div>
                   <strong>Adjust dates:</strong>
                   {anchorEvents.length === 0 && <span> none for this method.</span>}
@@ -327,9 +380,7 @@ function CalendarView() {
                         value={toInputDate(e.date)}
                         onChange={(ev) => setOverride(row, e.key, ev.target.value)}
                       />
-                      {e.overridden && (
-                        <span style={{ color: '#a06a2c' }}> (adjusted)</span>
-                      )}
+                      {e.overridden && <span style={{ color: '#a06a2c' }}> (adjusted)</span>}
                     </div>
                   ))}
                 </div>
@@ -367,7 +418,7 @@ function CalendarView() {
         ))}
       </div>
 
-      {addControl}
+      {controls}
     </div>
   );
 }
