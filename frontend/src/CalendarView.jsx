@@ -40,7 +40,7 @@ function eventsToSegments(schedule) {
 
 function CalendarView() {
   const [season, setSeason] = useState(null);
-  const [schedules, setSchedules] = useState([]);
+  const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -68,7 +68,11 @@ function CalendarView() {
             fetch(`${API}/api/schedule?plantId=${id}&seasonId=${found.id}`).then((r) => r.json())
           )
         ).then((results) => {
-          setSchedules(results.filter((r) => r && r.events));
+          // Each result is an ARRAY of batch-schedules for one plant.
+          const built = results
+            .filter((list) => Array.isArray(list) && list.length > 0 && list[0].events)
+            .map((list) => ({ plant: list[0].plant, batches: list }));
+          setRows(built);
           setLoading(false);
         });
       });
@@ -76,10 +80,10 @@ function CalendarView() {
 
   if (loading) return <p>Loading the calendar…</p>;
   if (error) return <p>{error}</p>;
-  if (schedules.length === 0) return <p>No schedules to show yet.</p>;
+  if (rows.length === 0) return <p>No schedules to show yet.</p>;
 
-  // ----- Work out the visible date range from all the segments -----
-  const allSegments = schedules.flatMap(eventsToSegments);
+  // ----- Work out the visible date range from every segment -----
+  const allSegments = rows.flatMap((row) => row.batches.flatMap(eventsToSegments));
   const allTimes = allSegments.flatMap((s) => [
     new Date(s.start).getTime(),
     new Date(s.end).getTime(),
@@ -134,13 +138,20 @@ function CalendarView() {
         ))}
       </div>
 
-      {/* One row per plant */}
-      {schedules.map((schedule) => (
+      {/* One row per plant; a row draws the segments of every batch */}
+      {rows.map((row) => (
         <div
-          key={schedule.plant}
+          key={row.plant}
           style={{ display: 'flex', alignItems: 'center', margin: '6px 0' }}
         >
-          <div style={{ width: LABEL_WIDTH, fontSize: '14px' }}>{schedule.plant}</div>
+          <div style={{ width: LABEL_WIDTH, fontSize: '14px' }}>
+            {row.plant}
+            {row.batches.length > 1 && (
+              <span style={{ color: '#888', fontSize: '11px' }}>
+                {' '}×{row.batches.length}
+              </span>
+            )}
+          </div>
           <div
             style={{
               position: 'relative',
@@ -150,20 +161,22 @@ function CalendarView() {
               borderRadius: '4px',
             }}
           >
-            {eventsToSegments(schedule).map((seg, i) => (
-              <div
-                key={i}
-                title={SEGMENT_STYLE[seg.type].label}
-                style={{
-                  position: 'absolute',
-                  left: `${dateToPercent(seg.start)}%`,
-                  width: `${dateToPercent(seg.end) - dateToPercent(seg.start)}%`,
-                  height: '100%',
-                  background: SEGMENT_STYLE[seg.type].background,
-                  borderRadius: '4px',
-                }}
-              />
-            ))}
+            {row.batches.flatMap((batch, bi) =>
+              eventsToSegments(batch).map((seg, i) => (
+                <div
+                  key={`${bi}-${i}`}
+                  title={SEGMENT_STYLE[seg.type].label}
+                  style={{
+                    position: 'absolute',
+                    left: `${dateToPercent(seg.start)}%`,
+                    width: `${dateToPercent(seg.end) - dateToPercent(seg.start)}%`,
+                    height: '100%',
+                    background: SEGMENT_STYLE[seg.type].background,
+                    borderRadius: '4px',
+                  }}
+                />
+              ))
+            )}
           </div>
         </div>
       ))}
@@ -187,6 +200,9 @@ function CalendarView() {
           </span>
         ))}
       </div>
+      <p style={{ fontSize: '12px', color: '#888', marginTop: '10px' }}>
+        Succession crops (lettuce, radish) show a band for each re-sown batch.
+      </p>
     </div>
   );
 }

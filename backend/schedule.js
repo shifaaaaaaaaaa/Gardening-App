@@ -248,6 +248,36 @@ function buildSchedule(plant, season, choices = {}) {
   return result;
 }
 
+// ----- buildSuccession (session 4.3) -----
+// A succession crop is re-sown in batches through the season. This
+// returns an ARRAY of schedules — one per batch — each sown
+// `successionIntervalDays` after the last, stopping once a new batch
+// could no longer mature before the first fall frost.
+// Non-succession plants simply return a one-element array.
+function buildSuccession(plant, season, choices = {}) {
+  const main = buildSchedule(plant, season, choices);
+  const batches = [main];
+
+  // Extra batches only apply to direct-sown succession crops.
+  if (!plant.succession || !plant.successionIntervalDays) return batches;
+  if (main.method !== 'direct') return batches;
+
+  const firstSow = main.events.find((e) => e.key === 'direct-sow');
+  if (!firstSow) return batches;
+
+  for (let n = 1; n < 30; n++) {
+    const nextSow = addDays(firstSow.date, n * plant.successionIntervalDays);
+    const batch = buildSchedule(plant, season, {
+      ...choices,
+      overrides: { ...(choices.overrides || {}), 'direct-sow': nextSow },
+    });
+    // Stop once a batch can no longer finish before fall frost.
+    if (batch.fallFrostStatus === 'too-late') break;
+    batches.push(batch);
+  }
+  return batches;
+}
+
 // Make these functions available to other files (server.js, tests).
 module.exports = {
   addDays,
@@ -264,6 +294,7 @@ module.exports = {
   defaultMethod,
   rescueAdvice,
   buildSchedule,
+  buildSuccession,
 };
 
 // ----- Demo -----

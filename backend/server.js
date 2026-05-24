@@ -3,7 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
 const zones = require('./data/zones.json');
-const { buildSchedule } = require('./schedule');
+const { buildSuccession } = require('./schedule');
 
 const app = express();
 const prisma = new PrismaClient();
@@ -214,8 +214,10 @@ app.get('/api/schedule', async (req, res) => {
     return res.status(400).json({ error: 'This season has no frost dates set yet.' });
   }
 
-  const result = buildSchedule(plant, season, { method });
-  res.json(result);
+  // buildSuccession returns an array: one schedule for a normal plant,
+  // several (one per re-sown batch) for a direct-sown succession crop.
+  const batches = buildSuccession(plant, season, { method });
+  res.json(batches);
 });
 
 app.listen(PORT, () => {
