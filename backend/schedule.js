@@ -7,6 +7,7 @@
 //   Session 3.2 — date arithmetic + core date functions
 //   Session 3.3 — harvest window + fall-frost check
 //   Session 3.4 — buildSchedule: the seed-vs-seedling branching
+//   Session 3.5 — manual date overrides
 // ============================================================
 
 // ----- Date arithmetic helpers -----
@@ -26,13 +27,25 @@ function addWeeks(date, weeks) {
   return addDays(date, weeks * 7);
 }
 
-// ----- Reading a frost date -----
+// ----- Reading dates from text -----
+
 // A season stores its frost dates as "MM-DD" text (e.g. "04-15")
 // plus a separate year. This turns those two into a real Date.
 function parseFrostDate(monthDay, year) {
   if (!monthDay) return null;
   const [month, day] = monthDay.split('-').map(Number);
   // JavaScript months are 0-based: January is 0, so we subtract 1.
+  return new Date(year, month - 1, day);
+}
+
+// Parse a full "YYYY-MM-DD" date (used for the gardener's overrides).
+// We split it ourselves rather than `new Date(string)` because the
+// built-in parser reads "2026-04-30" as UTC, which can land on the
+// wrong day once it's shown in a local time zone.
+function parseDate(value) {
+  if (!value) return null;
+  if (value instanceof Date) return value;
+  const [year, month, day] = value.split('-').map(Number);
   return new Date(year, month - 1, day);
 }
 
@@ -86,7 +99,6 @@ function harvestWindow(plant, growthStart) {
 }
 
 // ----- Fall-frost deadline check -----
-// Compares a harvest window against the season's first fall frost.
 //   'in-season'    — the whole harvest finishes before frost      ✅
 //   'tail-at-risk' — harvest starts in time, but the tail does not ⚠️
 //   'too-late'     — it cannot mature before frost at all          ❌
@@ -98,15 +110,12 @@ function fallFrostCheck(harvest, firstFallFrost) {
 }
 
 // ----- Hardening off -----
-// How many days of hardening a plant needs, based on how tender it
-// is. Tender plants need the full ~10 days; hardier plants acclimate
-// faster, so ~7 is enough.
+// Tender plants need the full ~10 days; hardier plants ~7.
 function hardeningDays(plant) {
   return plant.frostTolerance === 'tender' ? 10 : 7;
 }
 
 // ----- The default method -----
-// Which calendar a plant uses if the gardener hasn't chosen one.
 //   'indoors'  — start from seed indoors
 //   'direct'   — sow straight into the ground
 //   'seedling' — buy a transplant
@@ -117,49 +126,68 @@ function defaultMethod(plant) {
   return plant.directSowWeeksFromLastFrost != null ? 'direct' : 'indoors';
 }
 
-// ----- buildSchedule: the branching -----
-// The heart of session 3.4. Takes a plant, a season, and the
-// gardener's choices, and returns one complete, ordered schedule.
-// `choices.method` is 'indoors', 'seedling', or 'direct'; if omitted,
-// the plant's natural method is used.
+// ----- buildSchedule: branching + overrides -----
+// Takes a plant, a season, and the gardener's choices, and returns
+// one complete, ordered schedule.
+//   choices.method    — 'indoors' | 'seedling' | 'direct' (optional)
+//   choices.overrides — { <eventKey>: "YYYY-MM-DD" } hand-set dates
+//
+// An override replaces the engine's computed date for that step.
+// Crucially, dependent dates still flow FROM the override: if the
+// gardener moves the transplant date, the harvest moves with it.
+// Only the overridden date itself is pinned.
 function buildSchedule(plant, season, choices = {}) {
   const lastFrost = parseFrostDate(season.lastSpringFrost, season.year);
   const fallFrost = parseFrostDate(season.firstFallFrost, season.year);
   const method = choices.method || defaultMethod(plant);
+  const overrides = choices.overrides || {};
+
+  // Use the gardener's override for this step if one exists,
+  // otherwise the engine's computed date.
+  function resolve(key, computed) {
+    if (overrides[key]) {
+      return { date: parseDate(overrides[key]), overridden: true };
+    }
+    return { date: computed, overridden: false };
+  }
 
   const events = [];
   let growthStart = null;
 
   if (method === 'indoors') {
     // Path A — started indoors from seed.
-    const sow = sowIndoorsDate(plant, lastFrost);
-    const transplant = transplantDate(plant, lastFrost);
-    if (sow) events.push({ label: 'Sow seeds indoors', date: sow });
-    if (transplant) {
-      const hardenStart = addDays(transplant, -hardeningDays(plant));
-      events.push({ label: 'Harden off', date: hardenStart, endDate: transplant });
-      events.push({ label: 'Transplant outside', date: transplant });
+    const sow = resolve('sow-indoors', sowIndoorsDate(plant, lastFrost));
+    const transplant = resolve('transplant', transplantDate(plant, lastFrost));
+    if (sow.date) {
+      events.push({ key: 'sow-indoors', label: 'Sow seeds indoors', date: sow.date, overridden: sow.overridden });
     }
-    growthStart = transplant;
+    if (transplant.date) {
+      const hardenStart = addDays(transplant.date, -hardeningDays(plant));
+      events.push({ key: 'harden-off', label: 'Harden off', date: hardenStart, endDate: transplant.date, overridden: false });
+      events.push({ key: 'transplant', label: 'Transplant outside', date: transplant.date, overridden: transplant.overridden });
+    }
+    growthStart = transplant.date;
   } else if (method === 'seedling') {
     // Path C — bought as a seedling: no indoor sowing, but still harden.
-    const transplant = transplantDate(plant, lastFrost);
-    if (transplant) {
-      const hardenStart = addDays(transplant, -hardeningDays(plant));
-      events.push({ label: 'Harden off the seedling', date: hardenStart, endDate: transplant });
-      events.push({ label: 'Transplant outside', date: transplant });
+    const transplant = resolve('transplant', transplantDate(plant, lastFrost));
+    if (transplant.date) {
+      const hardenStart = addDays(transplant.date, -hardeningDays(plant));
+      events.push({ key: 'harden-off', label: 'Harden off the seedling', date: hardenStart, endDate: transplant.date, overridden: false });
+      events.push({ key: 'transplant', label: 'Transplant outside', date: transplant.date, overridden: transplant.overridden });
     }
-    growthStart = transplant;
+    growthStart = transplant.date;
   } else {
     // Path B — direct-sown from seed: no transplant, no hardening.
-    const sow = directSowDate(plant, lastFrost);
-    if (sow) events.push({ label: 'Sow seeds outdoors', date: sow });
-    growthStart = sow;
+    const sow = resolve('direct-sow', directSowDate(plant, lastFrost));
+    if (sow.date) {
+      events.push({ key: 'direct-sow', label: 'Sow seeds outdoors', date: sow.date, overridden: sow.overridden });
+    }
+    growthStart = sow.date;
   }
 
   const harvest = harvestWindow(plant, growthStart);
   if (harvest) {
-    events.push({ label: 'Harvest', date: harvest.from, endDate: harvest.to });
+    events.push({ key: 'harvest', label: 'Harvest', date: harvest.from, endDate: harvest.to, overridden: false });
   }
 
   return {
@@ -176,6 +204,7 @@ module.exports = {
   addDays,
   addWeeks,
   parseFrostDate,
+  parseDate,
   formatDate,
   sowIndoorsDate,
   transplantDate,
@@ -220,7 +249,8 @@ if (require.main === module) {
       const when = e.endDate
         ? `${formatDate(e.date)} – ${formatDate(e.endDate)}`
         : formatDate(e.date);
-      console.log(`  ${e.label}: ${when}`);
+      const tag = e.overridden ? '  (adjusted by gardener)' : '';
+      console.log(`  ${e.label}: ${when}${tag}`);
     });
     console.log(`  Fall-frost check: ${s.fallFrostStatus}`);
     console.log('');
@@ -228,10 +258,16 @@ if (require.main === module) {
 
   console.log('Season: Toronto 2026 (zone 6b), frost April 15 – October 22');
   console.log('');
-  // Default method (tomato is naturally "indoors").
+
+  // The engine's own schedule.
   printSchedule(buildSchedule(tomato, season));
-  // Same plant, but the gardener buys a seedling instead.
-  printSchedule(buildSchedule(tomato, season, { method: 'seedling' }));
-  // Radish is direct-sown.
+
+  // The gardener transplanted late — override that one date.
+  // Watch the harvest move with it; only the transplant is pinned.
+  printSchedule(
+    buildSchedule(tomato, season, { overrides: { transplant: '2026-04-30' } })
+  );
+
+  // Radish, direct-sown, no overrides.
   printSchedule(buildSchedule(radish, season));
 }
