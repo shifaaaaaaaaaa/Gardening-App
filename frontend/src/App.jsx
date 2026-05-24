@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import './App.css';
 import GardensView from './GardensView';
 import CalendarView from './CalendarView';
+import { useUnits } from './UnitsContext';
+import { formatLengthRange } from './units';
 
 function App() {
   const [view, setView] = useState('plants');
@@ -13,6 +15,7 @@ function App() {
     return saved ? JSON.parse(saved) : [];
   });
   const [showWishlistOnly, setShowWishlistOnly] = useState(false);
+  const { system, toggle } = useUnits();
 
   useEffect(() => {
     fetch('http://localhost:3001/api/plants')
@@ -52,6 +55,9 @@ function App() {
       </button>{' '}
       <button onClick={() => setView('calendar')} disabled={view === 'calendar'}>
         Calendar
+      </button>{' '}
+      <button onClick={toggle} title="Switch measurement units">
+        Units: {system === 'metric' ? 'Metric (cm, °C)' : 'Imperial (in, °F)'}
       </button>
     </nav>
   );
@@ -100,7 +106,7 @@ function App() {
         <p>{selected.category} · {selected.type} · {selected.frostTolerance}</p>
         <ul>
           <li>Sun: {selected.sun}</li>
-          <li>Spacing: {selected.spacingCmMin}–{selected.spacingCmMax} cm</li>
+          <li>Spacing: {formatLengthRange(selected.spacingCmMin, selected.spacingCmMax, system)}</li>
           {selected.daysToMaturityMin && (
             <li>Days to maturity: {selected.daysToMaturityMin}–{selected.daysToMaturityMax}</li>
           )}
