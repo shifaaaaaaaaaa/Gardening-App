@@ -46,14 +46,14 @@ Steps and commands:
 3. **Initialize the repository**: `cd` into the "Gardening App" folder, then `git init`.
 4. **Create `.gitignore`** containing: `node_modules/`, `dist/`, `build/`, `.env`, `.DS_Store`.
 5. **First commit**: `git add .` then `git commit -m "Initial commit: project plans and setup"`.
-6. **Publish to GitHub**: via VS Code's Source Control panel → "Publish Branch" → private repository named `garden-planner`.
+6. **Publish to GitHub**: via VS Code's Source Control panel → "Publish Branch" → private repository named `Gardening-App`.
 7. **Install Claude Code**: `curl -fsSL https://claude.ai/install.sh | sh`
    - Installed: Claude Code v2.1.150 at `~/.local/bin/claude`.
    - PATH fix required (installer's folder was not on PATH):
      `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc`
    - Then `claude --version` to verify, and `claude` to sign in via browser.
 
-Status: complete. The project folder is now a Git repository, published to a private GitHub repository (`garden-planner`), and Claude Code v2.1.150 is installed and signed in.
+Status: complete. The project folder is now a Git repository, published to GitHub at github.com/shifaaaaaaaaaa/Gardening-App, and Claude Code v2.1.150 is installed and signed in.
 
 Follow-up: files created after the first push (`wireframe.html`, `NAME_IDEAS.md`, `BUILD_LOG.md`, and an updated `PROJECT_PLAN.md`) were committed and pushed so GitHub matches the local folder — using the everyday Git loop: `git status` → `git add .` → `git commit -m "..."` → `git push`.
 
