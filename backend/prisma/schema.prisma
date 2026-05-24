@@ -79,6 +79,7 @@ model Season {
 model Planting {
   id        String   @id @default(cuid())
   method    String?
+  overrides String?
   seasonId  String
   season    Season   @relation(fields: [seasonId], references: [id])
   plantId   String

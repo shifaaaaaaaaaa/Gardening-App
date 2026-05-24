@@ -15,6 +15,15 @@ const SEGMENT_STYLE = {
   harvest: { background: '#e0b15c', label: 'Harvest' },
 };
 
+const METHOD_LABELS = {
+  indoors: 'Start from seed indoors',
+  direct: 'Direct sow outdoors',
+  seedling: 'Buy a seedling',
+};
+
+// The anchor dates a gardener may hand-adjust.
+const EDITABLE_KEYS = ['sow-indoors', 'transplant', 'direct-sow'];
+
 // Turn one schedule's events into positioned segments (CALENDAR_VIEW.md §4).
 function eventsToSegments(schedule) {
   const ev = {};
@@ -34,11 +43,26 @@ function eventsToSegments(schedule) {
   return segments;
 }
 
+// Which methods make sense for a plant, given how it can be started.
+function methodOptions(startMethod) {
+  if (startMethod === 'direct') return ['direct'];
+  if (startMethod === 'indoors') return ['indoors', 'seedling'];
+  return ['indoors', 'direct', 'seedling']; // 'either'
+}
+
+// Format any date value as the "YYYY-MM-DD" an <input type="date"> wants.
+function toInputDate(value) {
+  const d = new Date(value);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 function CalendarView() {
   const [season, setSeason] = useState(null);
-  const [rows, setRows] = useState([]); // [{ plantingId, plant, batches }]
+  const [rows, setRows] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [addPlantId, setAddPlantId] = useState('');
+  const [expandedId, setExpandedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -46,22 +70,21 @@ function CalendarView() {
   function loadSchedules(foundSeason) {
     const plantings = foundSeason.plantings || [];
     return Promise.all(
-      plantings.map((pl) => {
-        const methodParam = pl.method ? `&method=${pl.method}` : '';
-        return fetch(
-          `${API}/api/schedule?plantId=${pl.plantId}&seasonId=${foundSeason.id}${methodParam}`
-        )
+      plantings.map((pl) =>
+        fetch(`${API}/api/plantings/${pl.id}/schedule`)
           .then((r) => r.json())
           .then((batchList) => ({
             plantingId: pl.id,
-            plant: pl.plant ? pl.plant.name : pl.plantId,
+            plantId: pl.plantId,
+            plantName: pl.plant ? pl.plant.name : pl.plantId,
+            method: pl.method || '',
+            overrides: pl.overrides ? JSON.parse(pl.overrides) : {},
             batches: Array.isArray(batchList) ? batchList : [],
-          }));
-      })
+          }))
+      )
     ).then(setRows);
   }
 
-  // Load the season (with its plantings) and all its schedules.
   function load() {
     return fetch(`${API}/api/gardens`)
       .then((r) => r.json())
@@ -106,12 +129,28 @@ function CalendarView() {
     fetch(`${API}/api/plantings/${plantingId}`, { method: 'DELETE' }).then(load);
   }
 
+  // Change a planting's method or overrides, then reload so the
+  // calendar recomputes around the change.
+  function updatePlanting(plantingId, changes) {
+    fetch(`${API}/api/plantings/${plantingId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(changes),
+    }).then(load);
+  }
+
+  function setOverride(row, key, value) {
+    const next = { ...row.overrides };
+    if (value) next[key] = value;
+    else delete next[key];
+    updatePlanting(row.plantingId, { overrides: next });
+  }
+
   if (loading) return <p>Loading the calendar…</p>;
   if (error) return <p>{error}</p>;
 
-  const LABEL_WIDTH = 130;
+  const LABEL_WIDTH = 150;
 
-  // The add-a-plant control sits below the timeline and always shows.
   const addControl = (
     <div style={{ marginTop: '16px' }}>
       <select value={addPlantId} onChange={(e) => setAddPlantId(e.target.value)}>
@@ -136,7 +175,7 @@ function CalendarView() {
     );
   }
 
-  // ----- Work out the visible date range from every segment -----
+  // ----- Visible date range from every segment -----
   const allSegments = rows.flatMap((row) => row.batches.flatMap(eventsToSegments));
   const allTimes = allSegments.flatMap((s) => [
     new Date(s.start).getTime(),
@@ -148,7 +187,6 @@ function CalendarView() {
   const rangeEnd = new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0);
   const span = rangeEnd.getTime() - rangeStart.getTime();
 
-  // The one trick: a date becomes a percentage across the range.
   function dateToPercent(date) {
     return ((new Date(date).getTime() - rangeStart.getTime()) / span) * 100;
   }
@@ -188,53 +226,126 @@ function CalendarView() {
         ))}
       </div>
 
-      {/* One row per planting */}
-      {rows.map((row) => (
-        <div
-          key={row.plantingId}
-          style={{ display: 'flex', alignItems: 'center', margin: '6px 0' }}
-        >
-          <div style={{ width: LABEL_WIDTH, fontSize: '14px' }}>
-            <button
-              onClick={() => removePlanting(row.plantingId)}
-              title="Remove from this season"
-              style={{ marginRight: '6px' }}
-            >
-              ✕
-            </button>
-            {row.plant}
-            {row.batches.length > 1 && (
-              <span style={{ color: '#888', fontSize: '11px' }}> ×{row.batches.length}</span>
+      {/* One row per planting, with an expandable adjust panel */}
+      {rows.map((row) => {
+        const cat = catalog.find((c) => c.id === row.plantId);
+        const options = cat ? methodOptions(cat.startMethod) : ['indoors', 'direct', 'seedling'];
+        const isOpen = expandedId === row.plantingId;
+        const anchorEvents = row.batches[0]
+          ? row.batches[0].events.filter((e) => EDITABLE_KEYS.includes(e.key))
+          : [];
+
+        return (
+          <div key={row.plantingId}>
+            <div style={{ display: 'flex', alignItems: 'center', margin: '6px 0' }}>
+              <div style={{ width: LABEL_WIDTH, fontSize: '14px' }}>
+                <button
+                  onClick={() => removePlanting(row.plantingId)}
+                  title="Remove from this season"
+                  style={{ marginRight: '6px' }}
+                >
+                  ✕
+                </button>
+                <span
+                  onClick={() => setExpandedId(isOpen ? null : row.plantingId)}
+                  style={{ cursor: 'pointer' }}
+                  title="Adjust this planting"
+                >
+                  {row.plantName}
+                  {row.batches.length > 1 && (
+                    <span style={{ color: '#888', fontSize: '11px' }}>
+                      {' '}×{row.batches.length}
+                    </span>
+                  )}{' '}
+                  {isOpen ? '▾' : '▸'}
+                </span>
+              </div>
+              <div
+                style={{
+                  position: 'relative',
+                  flex: 1,
+                  height: '22px',
+                  background: '#f0efe9',
+                  borderRadius: '4px',
+                }}
+              >
+                {row.batches.flatMap((batch, bi) =>
+                  eventsToSegments(batch).map((seg, i) => (
+                    <div
+                      key={`${bi}-${i}`}
+                      title={SEGMENT_STYLE[seg.type].label}
+                      style={{
+                        position: 'absolute',
+                        left: `${dateToPercent(seg.start)}%`,
+                        width: `${dateToPercent(seg.end) - dateToPercent(seg.start)}%`,
+                        height: '100%',
+                        background: SEGMENT_STYLE[seg.type].background,
+                        borderRadius: '4px',
+                      }}
+                    />
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* The adjust panel */}
+            {isOpen && (
+              <div
+                style={{
+                  marginLeft: LABEL_WIDTH,
+                  marginBottom: '10px',
+                  padding: '10px',
+                  background: '#f6f4ee',
+                  borderRadius: '6px',
+                  fontSize: '13px',
+                }}
+              >
+                <div style={{ marginBottom: '8px' }}>
+                  <label>
+                    How it's grown:{' '}
+                    <select
+                      value={row.method}
+                      onChange={(e) => updatePlanting(row.plantingId, { method: e.target.value })}
+                    >
+                      <option value="">Engine default</option>
+                      {options.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {METHOD_LABELS[opt]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div>
+                  <strong>Adjust dates:</strong>
+                  {anchorEvents.length === 0 && <span> none for this method.</span>}
+                  {anchorEvents.map((e) => (
+                    <div key={e.key} style={{ marginTop: '4px' }}>
+                      {e.label}:{' '}
+                      <input
+                        type="date"
+                        value={toInputDate(e.date)}
+                        onChange={(ev) => setOverride(row, e.key, ev.target.value)}
+                      />
+                      {e.overridden && (
+                        <span style={{ color: '#a06a2c' }}> (adjusted)</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {Object.keys(row.overrides).length > 0 && (
+                  <button
+                    style={{ marginTop: '8px' }}
+                    onClick={() => updatePlanting(row.plantingId, { overrides: {} })}
+                  >
+                    Clear adjustments
+                  </button>
+                )}
+              </div>
             )}
           </div>
-          <div
-            style={{
-              position: 'relative',
-              flex: 1,
-              height: '22px',
-              background: '#f0efe9',
-              borderRadius: '4px',
-            }}
-          >
-            {row.batches.flatMap((batch, bi) =>
-              eventsToSegments(batch).map((seg, i) => (
-                <div
-                  key={`${bi}-${i}`}
-                  title={SEGMENT_STYLE[seg.type].label}
-                  style={{
-                    position: 'absolute',
-                    left: `${dateToPercent(seg.start)}%`,
-                    width: `${dateToPercent(seg.end) - dateToPercent(seg.start)}%`,
-                    height: '100%',
-                    background: SEGMENT_STYLE[seg.type].background,
-                    borderRadius: '4px',
-                  }}
-                />
-              ))
-            )}
-          </div>
-        </div>
-      ))}
+        );
+      })}
 
       {/* Legend */}
       <div style={{ marginTop: '14px', fontSize: '12px', display: 'flex', gap: '16px' }}>

@@ -220,6 +220,23 @@ app.post('/api/seasons/:id/plantings', async (req, res) => {
   res.status(201).json(planting);
 });
 
+app.patch('/api/plantings/:id', async (req, res) => {
+  const planting = await prisma.planting.findUnique({ where: { id: req.params.id } });
+  if (!planting) {
+    return res.status(404).json({ error: 'Planting not found' });
+  }
+  const { method, overrides } = req.body;
+  const data = {};
+  if (method !== undefined) data.method = method || null;
+  if (overrides !== undefined) {
+    // Store the overrides object as JSON text; an empty object means none.
+    data.overrides =
+      overrides && Object.keys(overrides).length ? JSON.stringify(overrides) : null;
+  }
+  const updated = await prisma.planting.update({ where: { id: planting.id }, data });
+  res.json(updated);
+});
+
 app.delete('/api/plantings/:id', async (req, res) => {
   const planting = await prisma.planting.findUnique({ where: { id: req.params.id } });
   if (!planting) {
@@ -227,6 +244,29 @@ app.delete('/api/plantings/:id', async (req, res) => {
   }
   await prisma.planting.delete({ where: { id: planting.id } });
   res.json({ ok: true });
+});
+
+// A planting's schedule, built with that planting's own method and
+// any date overrides the gardener has set.
+app.get('/api/plantings/:id/schedule', async (req, res) => {
+  const planting = await prisma.planting.findUnique({ where: { id: req.params.id } });
+  if (!planting) {
+    return res.status(404).json({ error: 'Planting not found' });
+  }
+  const plant = await prisma.plant.findUnique({ where: { id: planting.plantId } });
+  const season = await prisma.season.findUnique({ where: { id: planting.seasonId } });
+  if (!plant || !season) {
+    return res.status(404).json({ error: 'Plant or season not found' });
+  }
+  if (!season.lastSpringFrost) {
+    return res.status(400).json({ error: 'This season has no frost dates set yet.' });
+  }
+  const overrides = planting.overrides ? JSON.parse(planting.overrides) : {};
+  const batches = buildSuccession(plant, season, {
+    method: planting.method || undefined,
+    overrides,
+  });
+  res.json(batches);
 });
 
 // ----- The scheduling engine -----
