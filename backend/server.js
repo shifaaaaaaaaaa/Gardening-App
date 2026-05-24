@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
 const zones = require('./data/zones.json');
+const { buildSchedule } = require('./schedule');
 
 const app = express();
 const prisma = new PrismaClient();
@@ -187,6 +188,34 @@ app.delete('/api/seeds/:id', async (req, res) => {
   }
   await prisma.seedInventory.delete({ where: { id: entry.id } });
   res.json({ ok: true });
+});
+
+// ----- The scheduling engine -----
+// Wire the engine to the backend: given a plant and a season (both
+// from the database), run buildSchedule and return the result.
+//   GET /api/schedule?plantId=tomato&seasonId=...&method=seedling
+// `method` is optional ('indoors' | 'seedling' | 'direct').
+app.get('/api/schedule', async (req, res) => {
+  const { plantId, seasonId, method } = req.query;
+  if (!plantId || !seasonId) {
+    return res.status(400).json({ error: 'plantId and seasonId are both required.' });
+  }
+
+  const plant = await prisma.plant.findUnique({ where: { id: plantId } });
+  if (!plant) {
+    return res.status(404).json({ error: 'Plant not found' });
+  }
+
+  const season = await prisma.season.findUnique({ where: { id: seasonId } });
+  if (!season) {
+    return res.status(404).json({ error: 'Season not found' });
+  }
+  if (!season.lastSpringFrost) {
+    return res.status(400).json({ error: 'This season has no frost dates set yet.' });
+  }
+
+  const result = buildSchedule(plant, season, { method });
+  res.json(result);
 });
 
 app.listen(PORT, () => {

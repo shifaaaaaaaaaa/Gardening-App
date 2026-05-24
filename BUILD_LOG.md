@@ -230,4 +230,62 @@ All ten Phase 2 sessions are done. The app now models gardens, climate zones, se
 
 ---
 
-*Future sessions (3.1 onward) will be appended here as they happen.*
+## Phase 3 — The scheduling engine
+
+Phase 3 built the brain of the app: the code that turns a plant plus a season into real dates, costs, and warnings. Most of it lives in three pure-logic modules in `backend/` — `schedule.js`, `budget.js`, and `rotation.js` — kept deliberately separate from the server and database so they are easy to reason about and test.
+
+### Session 3.1 — Plan the engine on paper · ✅ Completed
+
+Wrote `SCHEDULING_ENGINE.md` before any code: the inputs, the three calendars (from seed indoors, direct-sown, bought seedling), the harvest window, the fall-frost check, succession sowing, hardening off, and worked examples. Refined it twice on the gardener's feedback — adding the hardening-off window for bought seedlings and clarifying how the engine connects to the catalog.
+
+### Session 3.2 — Core date functions · ✅ Completed
+
+Started `schedule.js`: `addDays` / `addWeeks` (the whole toolkit — every date is the last frost plus or minus some days), `parseFrostDate`, and the three core functions `sowIndoorsDate`, `transplantDate`, `directSowDate`.
+
+### Session 3.3 — Harvest window & fall-frost check · ✅ Completed
+
+Added `harvestWindow` (days-to-maturity counted from the growth-start date) and `fallFrostCheck`, which returns `in-season`, `tail-at-risk`, or `too-late`.
+
+### Session 3.4 — Seed-vs-seedling branching · ✅ Completed
+
+Added `buildSchedule` — the heart of the engine. It branches on the method (`indoors` / `seedling` / `direct`), assembles an ordered list of dated events including hardening off, and returns a complete schedule object.
+
+### Session 3.5 — Manual date overrides · ✅ Completed
+
+`buildSchedule` now accepts `choices.overrides`. An overridden date is pinned, but dependent dates still flow from it — move the transplant and the harvest moves with it. Added `parseDate` to avoid the UTC off-by-one bug.
+
+### Session 3.6 — Variety-aware maturity · ✅ Completed
+
+A chosen variety's days-to-maturity overrides the plant's range, so a fast cherry tomato harvests sooner than a slow beefsteak.
+
+### Session 3.7 — "Too late" / rescue advice · ✅ Completed
+
+Added `rescueAdvice`: compares the schedule against today and the fall frost, and returns concrete suggestions — most notably "too late to start from seed indoors; buy a transplant instead."
+
+### Session 3.8 — Automated tests · ✅ Completed
+
+Added Vitest, `vitest.config.js`, and `schedule.test.js` — around 25 checks covering every engine function. `npm test` now guards the date arithmetic against future regressions.
+
+### Sessions 3.9–3.10 — Budget & shopping list · ✅ Completed
+
+Built `budget.js`: `curateBudget` totals a plot's cost and judges it against the season's budget range; `buildShoppingList` produces the running cost estimate — the curated list minus seeds the gardener already owns in their Phase 2 inventory.
+
+### Session 3.11 — Crop-rotation check · ✅ Completed
+
+Built `rotation.js`: `rotationCheck` warns when a plant's botanical family would return to a spot within a 3-year rotation window. The logic is ready; session 5.9 surfaces it in the bed designer.
+
+### Session 3.12 — Wiring the engine to the backend · ✅ Completed
+
+Added `GET /api/schedule?plantId=...&seasonId=...&method=...` to `server.js`: it loads a plant and a season from the database and runs `buildSchedule` on them, so the engine is now reachable over the API. Phase 4 will draw the result as a visual calendar.
+
+---
+
+## 🎉 Phase 3 complete
+
+All twelve Phase 3 sessions are done. The app can now compute a full planting schedule — sow, harden, transplant, harvest — with fall-frost checks, manual overrides, variety awareness, rescue advice, a budget and shopping list, and crop-rotation warnings, all covered by automated tests. 41 of 108 sessions complete.
+
+**Next: Phase 4 — the visual schedule & calendar.**
+
+---
+
+*Future sessions (4.1 onward) will be appended here as they happen.*
