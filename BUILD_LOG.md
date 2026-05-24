@@ -186,4 +186,48 @@ All Phase 1 build sessions are done; sessions 1.4, 1.15 and 1.16 are intentional
 
 ---
 
-*Future sessions (2.1 onward) will be appended here as they happen.*
+## Phase 2 — Gardens, zones & seasons
+
+Phase 2 gave the app a sense of place and time: a gardener can now describe their actual garden, its climate zone, and the seasons they are planning — with a budget and a seed inventory.
+
+### Session 2.1 — Hardiness-zone data · ✅ Completed
+
+Built `backend/data/zones.json`: 18 USDA zones (2a–10b), each with a minimum-temperature range and *default* last-spring / first-fall frost dates. Important nuance learned: a hardiness zone only rates winter cold-hardiness — it does not truly define frost timing — so these frost dates are editable defaults, not facts. Toronto sits around zone 6b.
+
+### Session 2.2 — Garden and Season tables · ✅ Completed
+
+Added two models to `schema.prisma`: `Garden` (name, context, zone) and `Season` (year, frost dates), with a one-to-many relation. New ids use `@default(cuid())` because gardens are user-created. Migration: `add_garden_and_season`.
+
+### Session 2.3 — Garden and season endpoints · ✅ Completed
+
+Added API routes: `GET /api/zones`, plus create/list/get for gardens and create/update for seasons. Introduced `express.json()` middleware (reading POST/PATCH request bodies) and request validation (returning a `400` error instead of crashing).
+
+### Sessions 2.4–2.6 — The gardens frontend · ✅ Completed
+
+Split the app into components: a new `GardensView.jsx`, with `App.jsx` reduced to a two-button nav. Built a create-a-garden form (controlled inputs, `onSubmit` + `preventDefault`), a zone selector that `PATCH`es the garden, and a seasons section that creates seasons and edits frost dates (`defaultValue` + `onBlur`, saving only when you click away). Concepts: components in their own files, controlled vs. uncontrolled inputs, the POST/PATCH-then-reload pattern.
+
+### Sessions 2.7–2.8 — Budget and seed inventory · ✅ Completed
+
+Added `budgetMin` / `budgetMax` columns to `Season` (a budget *range*) and a new `SeedInventory` table — the first record that references two other tables at once (a garden and a plant). The season update route became a *partial update* (only changing the fields actually sent). The seed list uses the HTTP `DELETE` method. Migration: `add_budget_and_seed_inventory`.
+
+### Session 2.9 — Multiple gardens · ✅ Completed
+
+Satisfied by the `GardensView` design itself: the view lists every garden and lets the gardener click freely between them, with a back button. No extra work was needed.
+
+### Session 2.10 — Phase 2 review · ✅ Completed
+
+Smoke-tested the whole gardens flow — creating gardens, switching zones, adding seasons with budgets, recording and removing seed packets — and confirmed the plant catalog still works alongside it. Wrote this Phase 2 summary and committed.
+
+Debugging note: a corrupt `node_modules` (a half-installed `effect` package left over from the earlier "no space left on device" error) blocked Prisma entirely. Fixed with a clean reinstall (`rm -rf node_modules package-lock.json && npm install`). Lesson reinforced: `node server.js` is a long-running process — it must have its own terminal tab, and running another command in that tab stops the server.
+
+---
+
+## 🎉 Phase 2 complete
+
+All ten Phase 2 sessions are done. The app now models gardens, climate zones, seasons, budgets, and a seed inventory, on top of the Phase 1 plant catalog. 29 of 108 sessions complete.
+
+**Next: Phase 3 — the scheduling engine.**
+
+---
+
+*Future sessions (3.1 onward) will be appended here as they happen.*
