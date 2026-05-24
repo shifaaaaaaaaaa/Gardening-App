@@ -60,7 +60,10 @@ app.get('/api/zones', (req, res) => {
 app.get('/api/gardens', async (req, res) => {
   const gardens = await prisma.garden.findMany({
     include: {
-      seasons: { orderBy: { year: 'desc' } },
+      seasons: {
+        orderBy: { year: 'desc' },
+        include: { plantings: { include: { plant: true } } },
+      },
       seedInventory: { include: { plant: true } },
     },
     orderBy: { createdAt: 'asc' },
@@ -72,7 +75,10 @@ app.get('/api/gardens/:id', async (req, res) => {
   const garden = await prisma.garden.findUnique({
     where: { id: req.params.id },
     include: {
-      seasons: { orderBy: { year: 'desc' } },
+      seasons: {
+        orderBy: { year: 'desc' },
+        include: { plantings: { include: { plant: true } } },
+      },
       seedInventory: { include: { plant: true } },
     },
   });
@@ -187,6 +193,39 @@ app.delete('/api/seeds/:id', async (req, res) => {
     return res.status(404).json({ error: 'Seed entry not found' });
   }
   await prisma.seedInventory.delete({ where: { id: entry.id } });
+  res.json({ ok: true });
+});
+
+// ----- Plantings -----
+// A planting is one plant chosen for one season. `method` is optional
+// ('indoors' | 'direct' | 'seedling'); null means "let the engine decide".
+
+app.post('/api/seasons/:id/plantings', async (req, res) => {
+  const season = await prisma.season.findUnique({ where: { id: req.params.id } });
+  if (!season) {
+    return res.status(404).json({ error: 'Season not found' });
+  }
+  const { plantId, method } = req.body;
+  if (!plantId) {
+    return res.status(400).json({ error: 'A planting needs a plant.' });
+  }
+  const plant = await prisma.plant.findUnique({ where: { id: plantId } });
+  if (!plant) {
+    return res.status(404).json({ error: 'Plant not found' });
+  }
+  const planting = await prisma.planting.create({
+    data: { seasonId: season.id, plantId, method: method || null },
+    include: { plant: true },
+  });
+  res.status(201).json(planting);
+});
+
+app.delete('/api/plantings/:id', async (req, res) => {
+  const planting = await prisma.planting.findUnique({ where: { id: req.params.id } });
+  if (!planting) {
+    return res.status(404).json({ error: 'Planting not found' });
+  }
+  await prisma.planting.delete({ where: { id: planting.id } });
   res.json({ ok: true });
 });
 

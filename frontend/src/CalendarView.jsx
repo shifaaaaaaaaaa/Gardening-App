@@ -3,10 +3,6 @@ import { useState, useEffect } from 'react';
 // See CALENDAR_VIEW.md for the design behind this screen.
 const API = 'http://localhost:3001';
 
-// Until session 4.4 lets the gardener pick plantings, the calendar
-// shows a small fixed set so we can prove the rendering works.
-const DEMO_PLANTS = ['tomato', 'lettuce', 'radish'];
-
 const MONTH_NAMES = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -40,15 +36,36 @@ function eventsToSegments(schedule) {
 
 function CalendarView() {
   const [season, setSeason] = useState(null);
-  const [rows, setRows] = useState([]);
+  const [rows, setRows] = useState([]); // [{ plantingId, plant, batches }]
+  const [catalog, setCatalog] = useState([]);
+  const [addPlantId, setAddPlantId] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetch(`${API}/api/gardens`)
+  // Fetch a schedule for every planting in the season.
+  function loadSchedules(foundSeason) {
+    const plantings = foundSeason.plantings || [];
+    return Promise.all(
+      plantings.map((pl) => {
+        const methodParam = pl.method ? `&method=${pl.method}` : '';
+        return fetch(
+          `${API}/api/schedule?plantId=${pl.plantId}&seasonId=${foundSeason.id}${methodParam}`
+        )
+          .then((r) => r.json())
+          .then((batchList) => ({
+            plantingId: pl.id,
+            plant: pl.plant ? pl.plant.name : pl.plantId,
+            batches: Array.isArray(batchList) ? batchList : [],
+          }));
+      })
+    ).then(setRows);
+  }
+
+  // Load the season (with its plantings) and all its schedules.
+  function load() {
+    return fetch(`${API}/api/gardens`)
       .then((r) => r.json())
       .then((gardens) => {
-        // Find the first season anywhere that has frost dates set.
         let found = null;
         for (const g of gardens) {
           const s = g.seasons.find((se) => se.lastSpringFrost);
@@ -59,28 +76,65 @@ function CalendarView() {
         }
         if (!found) {
           setError('Add a season with frost dates first (in My Gardens).');
-          setLoading(false);
           return;
         }
         setSeason(found);
-        return Promise.all(
-          DEMO_PLANTS.map((id) =>
-            fetch(`${API}/api/schedule?plantId=${id}&seasonId=${found.id}`).then((r) => r.json())
-          )
-        ).then((results) => {
-          // Each result is an ARRAY of batch-schedules for one plant.
-          const built = results
-            .filter((list) => Array.isArray(list) && list.length > 0 && list[0].events)
-            .map((list) => ({ plant: list[0].plant, batches: list }));
-          setRows(built);
-          setLoading(false);
-        });
+        return loadSchedules(found);
       });
+  }
+
+  useEffect(() => {
+    Promise.all([
+      load(),
+      fetch(`${API}/api/plants`).then((r) => r.json()).then(setCatalog),
+    ]).then(() => setLoading(false));
   }, []);
+
+  function addPlanting() {
+    if (!addPlantId || !season) return;
+    fetch(`${API}/api/seasons/${season.id}/plantings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plantId: addPlantId }),
+    }).then(() => {
+      setAddPlantId('');
+      load();
+    });
+  }
+
+  function removePlanting(plantingId) {
+    fetch(`${API}/api/plantings/${plantingId}`, { method: 'DELETE' }).then(load);
+  }
 
   if (loading) return <p>Loading the calendar…</p>;
   if (error) return <p>{error}</p>;
-  if (rows.length === 0) return <p>No schedules to show yet.</p>;
+
+  const LABEL_WIDTH = 130;
+
+  // The add-a-plant control sits below the timeline and always shows.
+  const addControl = (
+    <div style={{ marginTop: '16px' }}>
+      <select value={addPlantId} onChange={(e) => setAddPlantId(e.target.value)}>
+        <option value="">— choose a plant —</option>
+        {catalog.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
+      </select>{' '}
+      <button onClick={addPlanting}>Add to this season</button>
+    </div>
+  );
+
+  if (rows.length === 0) {
+    return (
+      <div>
+        <h2>Planting calendar — {season.year}</h2>
+        <p>No plants in this season yet. Add one to see its schedule.</p>
+        {addControl}
+      </div>
+    );
+  }
 
   // ----- Work out the visible date range from every segment -----
   const allSegments = rows.flatMap((row) => row.batches.flatMap(eventsToSegments));
@@ -90,7 +144,6 @@ function CalendarView() {
   ]);
   const minDate = new Date(Math.min(...allTimes));
   const maxDate = new Date(Math.max(...allTimes));
-  // Round out to whole months.
   const rangeStart = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
   const rangeEnd = new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0);
   const span = rangeEnd.getTime() - rangeStart.getTime();
@@ -100,7 +153,6 @@ function CalendarView() {
     return ((new Date(date).getTime() - rangeStart.getTime()) / span) * 100;
   }
 
-  // Build the list of months in the range.
   const months = [];
   let m = new Date(rangeStart);
   while (m <= rangeEnd) {
@@ -108,13 +160,11 @@ function CalendarView() {
     m = new Date(m.getFullYear(), m.getMonth() + 1, 1);
   }
 
-  const LABEL_WIDTH = 90;
-
   return (
     <div>
       <h2>Planting calendar — {season.year}</h2>
 
-      {/* Month strip, offset to sit above the tracks */}
+      {/* Month strip */}
       <div
         style={{
           position: 'relative',
@@ -138,18 +188,23 @@ function CalendarView() {
         ))}
       </div>
 
-      {/* One row per plant; a row draws the segments of every batch */}
+      {/* One row per planting */}
       {rows.map((row) => (
         <div
-          key={row.plant}
+          key={row.plantingId}
           style={{ display: 'flex', alignItems: 'center', margin: '6px 0' }}
         >
           <div style={{ width: LABEL_WIDTH, fontSize: '14px' }}>
+            <button
+              onClick={() => removePlanting(row.plantingId)}
+              title="Remove from this season"
+              style={{ marginRight: '6px' }}
+            >
+              ✕
+            </button>
             {row.plant}
             {row.batches.length > 1 && (
-              <span style={{ color: '#888', fontSize: '11px' }}>
-                {' '}×{row.batches.length}
-              </span>
+              <span style={{ color: '#888', fontSize: '11px' }}> ×{row.batches.length}</span>
             )}
           </div>
           <div
@@ -200,9 +255,8 @@ function CalendarView() {
           </span>
         ))}
       </div>
-      <p style={{ fontSize: '12px', color: '#888', marginTop: '10px' }}>
-        Succession crops (lettuce, radish) show a band for each re-sown batch.
-      </p>
+
+      {addControl}
     </div>
   );
 }

@@ -40,6 +40,7 @@ model Plant {
   pollinatorValue                   String?
   varieties                         Variety[]
   seedInventory                     SeedInventory[]
+  plantings                         Planting[]
 }
 
 model Variety {
@@ -63,15 +64,26 @@ model Garden {
 }
 
 model Season {
-  id               String   @id @default(cuid())
+  id               String     @id @default(cuid())
   year             Int
   lastSpringFrost  String?
   firstFallFrost   String?
   budgetMin        Int?
   budgetMax        Int?
   gardenId         String
-  garden           Garden   @relation(fields: [gardenId], references: [id])
-  createdAt        DateTime @default(now())
+  garden           Garden     @relation(fields: [gardenId], references: [id])
+  plantings        Planting[]
+  createdAt        DateTime   @default(now())
+}
+
+model Planting {
+  id        String   @id @default(cuid())
+  method    String?
+  seasonId  String
+  season    Season   @relation(fields: [seasonId], references: [id])
+  plantId   String
+  plant     Plant    @relation(fields: [plantId], references: [id])
+  createdAt DateTime @default(now())
 }
 
 model SeedInventory {
