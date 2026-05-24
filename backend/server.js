@@ -149,6 +149,15 @@ app.patch('/api/seasons/:id', async (req, res) => {
   res.json(updated);
 });
 
+app.delete('/api/seasons/:id', async (req, res) => {
+  const season = await prisma.season.findUnique({ where: { id: req.params.id } });
+  if (!season) {
+    return res.status(404).json({ error: 'Season not found' });
+  }
+  await prisma.season.delete({ where: { id: season.id } });
+  res.json({ ok: true });
+});
+
 // ----- Seed inventory -----
 
 app.post('/api/gardens/:id/seeds', async (req, res) => {

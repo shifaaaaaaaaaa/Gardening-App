@@ -116,6 +116,12 @@ function GardensView() {
       .then(reloadGardens);
   }
 
+  function removeSeason(season) {
+    // A season is a bigger thing to delete than a seed packet, so confirm first.
+    if (!window.confirm(`Remove the ${season.year} season?`)) return;
+    fetch(`${API}/api/seasons/${season.id}`, { method: 'DELETE' }).then(reloadGardens);
+  }
+
   function addSeed(garden) {
     if (!seedPlantId) return;
     fetch(`${API}/api/gardens/${garden.id}/seeds`, {
@@ -184,7 +190,8 @@ function GardensView() {
           <ul>
             {selected.seasons.map((s) => (
               <li key={s.id}>
-                <strong>{s.year}</strong>
+                <strong>{s.year}</strong>{' '}
+                <button onClick={() => removeSeason(s)}>Remove season</button>
                 <div>
                   Last spring frost:{' '}
                   <input
