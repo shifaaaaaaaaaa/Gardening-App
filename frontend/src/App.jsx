@@ -5,6 +5,11 @@ function App() {
   const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [wishlist, setWishlist] = useState(() => {
+    const saved = localStorage.getItem('wishlist');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [showWishlistOnly, setShowWishlistOnly] = useState(false);
 
   useEffect(() => {
     fetch('http://localhost:3001/api/plants')
@@ -15,10 +20,22 @@ function App() {
       });
   }, []);
 
+  useEffect(() => {
+    localStorage.setItem('wishlist', JSON.stringify(wishlist));
+  }, [wishlist]);
+
   function openPlant(id) {
     fetch(`http://localhost:3001/api/plants/${id}`)
       .then((r) => r.json())
       .then((data) => setSelected(data));
+  }
+
+  function toggleWishlist(id) {
+    setWishlist((current) =>
+      current.includes(id)
+        ? current.filter((plantId) => plantId !== id)
+        : [...current, id]
+    );
   }
 
   if (loading) {
@@ -26,10 +43,14 @@ function App() {
   }
 
   if (selected) {
+    const isWished = wishlist.includes(selected.id);
     return (
       <div>
         <button onClick={() => setSelected(null)}>← Back to the catalog</button>
         <h1>{selected.name}</h1>
+        <button onClick={() => toggleWishlist(selected.id)}>
+          {isWished ? '★ On your wishlist' : '☆ Add to wishlist'}
+        </button>
         <p>{selected.category} · {selected.type} · {selected.frostTolerance}</p>
         <ul>
           <li>Sun: {selected.sun}</li>
@@ -60,18 +81,35 @@ function App() {
     );
   }
 
+  const visiblePlants = showWishlistOnly
+    ? plants.filter((plant) => wishlist.includes(plant.id))
+    : plants;
+
   return (
     <div>
       <h1>Garden Planner</h1>
-      <p>{plants.length} plants in the catalog</p>
-      <ul>
-        {plants.map((plant) => (
-          <li key={plant.id}>
-            <button onClick={() => openPlant(plant.id)}>{plant.name}</button>
-            {' '}— {plant.category}, {plant.type}
-          </li>
-        ))}
-      </ul>
+      <p>
+        {plants.length} plants in the catalog · {wishlist.length} on your wishlist
+      </p>
+      <button onClick={() => setShowWishlistOnly((v) => !v)}>
+        {showWishlistOnly ? 'Show all plants' : 'Show my wishlist only'}
+      </button>
+      {visiblePlants.length === 0 ? (
+        <p>Your wishlist is empty. Tap ☆ next to a plant to add it.</p>
+      ) : (
+        <ul>
+          {visiblePlants.map((plant) => (
+            <li key={plant.id}>
+              <button onClick={() => toggleWishlist(plant.id)}>
+                {wishlist.includes(plant.id) ? '★' : '☆'}
+              </button>
+              {' '}
+              <button onClick={() => openPlant(plant.id)}>{plant.name}</button>
+              {' '}— {plant.category}, {plant.type}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
