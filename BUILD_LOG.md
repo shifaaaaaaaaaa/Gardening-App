@@ -388,4 +388,50 @@ The garden designer is done: scaled beds, drag-and-drop planting, spacing and sq
 
 ---
 
-*Future sessions (6.1 onward) will be appended here as they happen.*
+## Phase 6 — Tasks & reminders
+
+Phase 6 turned the schedule into an actionable to-do list, with calendar export and a printable plan.
+
+### Session 6.1 — Generate tasks from plantings · ✅ Completed
+
+Added the `Task` table and a `generate-tasks` endpoint that runs the engine over every planting and turns each schedule event into a dated, tickable task.
+
+### Session 6.2 — Care tasks · ✅ Completed
+
+Generation also reads each plant's care `taskTypes` — prune, stake, pinch, deadhead, take cuttings, thin, hill, divide, cure — and dates them sensibly within the growth window.
+
+### Session 6.3 — Task endpoints · ✅ Completed
+
+`GET /api/seasons/:id/tasks` lists a season's tasks; `PATCH /api/tasks/:id` toggles the done flag.
+
+### Session 6.4 — The "This Week" list · ✅ Completed
+
+A new Tasks tab: generate tasks, see them grouped into Overdue / This week / Later, tick them off. On the gardener's request, finished tasks collect in their own collapsible "Completed" section.
+
+### Session 6.5 — .ics calendar export · ✅ Completed
+
+`ics.js` builds an iCalendar file of a season's tasks, each an all-day event with a reminder alarm — 9am on weekends, 5pm on weekdays. A "Download calendar (.ics)" link on the Tasks tab.
+
+### Session 6.6 — Fertilizing tasks · ✅ Completed
+
+Task generation also adds feeding reminders every three weeks through each planting's growth window.
+
+### Session 6.7 — Printable garden plan · ✅ Completed
+
+A "Print garden plan" button opens a print-friendly page — garden name, every bed with its plants and dimensions, and a combined plant list — which the gardener saves as a PDF from the browser's print dialog (no extra dependency needed).
+
+### Session 6.8 — Phase 6 review · ✅ Completed
+
+Smoke-tested the task flow and wrote this summary.
+
+---
+
+## 🎉 Phase 6 complete
+
+The app now generates a full task list from the plan — sowing, transplanting, care, and feeding — groups it into This Week, exports it to any calendar app, and prints a garden plan. 67 of 108 sessions complete.
+
+**Next: Phase 7 — tracking & journal.**
+
+---
+
+*Future sessions (7.1 onward) will be appended here as they happen.*

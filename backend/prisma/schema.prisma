@@ -43,6 +43,7 @@ model Plant {
   plantings                         Planting[]
   placements                        Placement[]
   bedHistory                        BedHistory[]
+  journalEntries                    JournalEntry[]
 }
 
 model Variety {
@@ -65,6 +66,21 @@ model Garden {
   seasons       Season[]
   seedInventory SeedInventory[]
   beds          GardenBed[]
+  journal       JournalEntry[]
+}
+
+model JournalEntry {
+  id        String   @id @default(cuid())
+  type      String
+  date      DateTime
+  notes     String   @default("")
+  amount    String?
+  photoUrl  String?
+  gardenId  String
+  garden    Garden   @relation(fields: [gardenId], references: [id])
+  plantId   String?
+  plant     Plant?   @relation(fields: [plantId], references: [id])
+  createdAt DateTime @default(now())
 }
 
 model GardenBed {
@@ -124,7 +140,19 @@ model Planting {
   plant     Plant    @relation(fields: [plantId], references: [id])
   varietyId String?
   variety   Variety? @relation(fields: [varietyId], references: [id])
+  tasks     Task[]
   createdAt DateTime @default(now())
+}
+
+model Task {
+  id         String   @id @default(cuid())
+  type       String
+  label      String
+  dueDate    DateTime
+  done       Boolean  @default(false)
+  plantingId String
+  planting   Planting @relation(fields: [plantingId], references: [id])
+  createdAt  DateTime @default(now())
 }
 
 model SeedInventory {

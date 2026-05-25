@@ -15,6 +15,14 @@ const API = 'http://localhost:3001';
 const BED_TYPES = ['raised', 'in-ground', 'container'];
 const SUN_LEVELS = ['full', 'part', 'shade'];
 
+// Escape text before putting it into the printable HTML page.
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 // The plain look of a plant chip — used for the palette chip and for
 // the floating copy that follows the cursor while dragging.
 function ChipVisual({ name, dragging }) {
@@ -212,6 +220,68 @@ function BedDesigner() {
     fetch(`${API}/api/bed-history/${id}`, { method: 'DELETE' }).then(load);
   }
 
+  // Session 6.7: open a print-friendly garden plan in a new window.
+  // The gardener saves it as a PDF from the browser's print dialog.
+  function printPlan() {
+    const g = gardens.find((gg) => gg.id === selectedGardenId);
+    if (!g) return;
+    const win = window.open('', '_blank');
+    if (!win) return;
+
+    const bedsHtml = g.beds
+      .map((bed) => {
+        const plants =
+          bed.placements.length === 0
+            ? 'no plants placed yet'
+            : bed.placements
+                .map((pl) => `${escapeHtml(pl.plant.name)} ×${pl.quantity}`)
+                .join(', ');
+        return `<div class="bed">
+          <h3>${escapeHtml(bed.name)}</h3>
+          <p>${cmToUnit(bed.lengthCm, bedUnit)} × ${cmToUnit(bed.widthCm, bedUnit)} ${bedUnit}
+             · ${escapeHtml(bed.bedType)}, ${escapeHtml(bed.sun)} sun</p>
+          <p><strong>Plants:</strong> ${plants}</p>
+        </div>`;
+      })
+      .join('');
+
+    // A combined plant list across every bed.
+    const counts = {};
+    g.beds.forEach((bed) => {
+      bed.placements.forEach((pl) => {
+        counts[pl.plant.name] = (counts[pl.plant.name] || 0) + pl.quantity;
+      });
+    });
+    const listHtml =
+      Object.keys(counts).length === 0
+        ? '<li>No plants placed yet.</li>'
+        : Object.keys(counts)
+            .sort()
+            .map((n) => `<li>${escapeHtml(n)} — ${counts[n]}</li>`)
+            .join('');
+
+    win.document.write(`<!doctype html><html><head>
+      <title>${escapeHtml(g.name)} — Garden Plan</title>
+      <style>
+        body { font-family: -apple-system, sans-serif; padding: 28px; color: #2e2a22; }
+        h1 { color: #244f30; margin-bottom: 2px; }
+        .meta { color: #888; font-size: 13px; margin-bottom: 18px; }
+        .bed { border: 1px solid #ccc; border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+        .bed h3 { margin: 0 0 4px; }
+        .bed p { margin: 2px 0; font-size: 14px; }
+      </style></head><body>
+      <h1>${escapeHtml(g.name)} — Garden Plan</h1>
+      <div class="meta">Printed ${new Date().toLocaleDateString()}</div>
+      <h2>Beds</h2>
+      ${bedsHtml || '<p>No beds yet.</p>'}
+      <h2>Plant list</h2>
+      <ul>${listHtml}</ul>
+    </body></html>`);
+    win.document.close();
+    win.focus();
+    win.print();
+  }
+
   // Copy a bed's current plants into its history under this year.
   function archiveBed(bedId) {
     const year = new Date().getFullYear();
@@ -295,7 +365,10 @@ function BedDesigner() {
               </option>
             ))}
           </select>
-        </label>
+        </label>{' '}
+        <button onClick={printPlan} title="Open a print-friendly garden plan">
+          Print garden plan
+        </button>
       </div>
 
       <h3>Plant palette</h3>

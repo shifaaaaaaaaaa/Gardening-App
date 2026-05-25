@@ -3,6 +3,7 @@ import './App.css';
 import GardensView from './GardensView';
 import CalendarView from './CalendarView';
 import BedDesigner from './BedDesigner';
+import TasksView from './TasksView';
 import { useUnits } from './UnitsContext';
 import { formatLengthRange } from './units';
 
@@ -60,6 +61,9 @@ function App() {
       <button onClick={() => setView('designer')} disabled={view === 'designer'}>
         Designer
       </button>{' '}
+      <button onClick={() => setView('tasks')} disabled={view === 'tasks'}>
+        Tasks
+      </button>{' '}
       <button onClick={toggle} title="Switch measurement units">
         Units: {system === 'metric' ? 'Metric (cm, °C)' : 'Imperial (in, °F)'}
       </button>
@@ -92,6 +96,16 @@ function App() {
       <div>
         {nav}
         <BedDesigner />
+      </div>
+    );
+  }
+
+  // The tasks list is a separate component.
+  if (view === 'tasks') {
+    return (
+      <div>
+        {nav}
+        <TasksView />
       </div>
     );
   }

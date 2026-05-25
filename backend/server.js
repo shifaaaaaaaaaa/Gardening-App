@@ -5,6 +5,7 @@ const { PrismaClient } = require('@prisma/client');
 const zones = require('./data/zones.json');
 const templates = require('./data/templates.json');
 const { buildSuccession } = require('./schedule');
+const { buildICS } = require('./ics');
 
 const app = express();
 const prisma = new PrismaClient();
@@ -75,6 +76,7 @@ app.get('/api/gardens', async (req, res) => {
             include: {
               plant: { include: { varieties: true } },
               variety: true,
+              tasks: { orderBy: { dueDate: 'asc' } },
             },
           },
         },
@@ -104,6 +106,7 @@ app.get('/api/gardens/:id', async (req, res) => {
             include: {
               plant: { include: { varieties: true } },
               variety: true,
+              tasks: { orderBy: { dueDate: 'asc' } },
             },
           },
         },
@@ -426,6 +429,8 @@ app.delete('/api/plantings/:id', async (req, res) => {
   if (!planting) {
     return res.status(404).json({ error: 'Planting not found' });
   }
+  // Remove the planting's tasks first so nothing is left orphaned.
+  await prisma.task.deleteMany({ where: { plantingId: planting.id } });
   await prisma.planting.delete({ where: { id: planting.id } });
   res.json({ ok: true });
 });
@@ -486,6 +491,199 @@ app.post('/api/seasons/:id/apply-template', async (req, res) => {
     added += 1;
   }
   res.json({ added, template: template.name });
+});
+
+// Friendly labels for the care task types stored on each plant.
+const CARE_LABELS = {
+  stake: 'Stake',
+  prune: 'Prune',
+  pinch: 'Pinch back',
+  deadhead: 'Deadhead',
+  thin: 'Thin seedlings',
+  hill: 'Hill up soil',
+  divide: 'Divide',
+  cure: 'Cure after harvest',
+  'take-cuttings': 'Take cuttings',
+};
+
+// ----- Task generation -----
+// Turn every planting's schedule into dated Task records the gardener
+// can tick off — schedule events plus care tasks (prune, stake...).
+// Re-running it rebuilds the tasks from scratch.
+app.post('/api/seasons/:id/generate-tasks', async (req, res) => {
+  const season = await prisma.season.findUnique({
+    where: { id: req.params.id },
+    include: { plantings: true },
+  });
+  if (!season) {
+    return res.status(404).json({ error: 'Season not found' });
+  }
+  if (!season.lastSpringFrost) {
+    return res.status(400).json({ error: 'This season has no frost dates set yet.' });
+  }
+
+  let created = 0;
+  for (const planting of season.plantings) {
+    // Clear this planting's old tasks, then rebuild from its schedule.
+    await prisma.task.deleteMany({ where: { plantingId: planting.id } });
+
+    const plant = await prisma.plant.findUnique({ where: { id: planting.plantId } });
+    if (!plant) continue;
+
+    let variety = null;
+    if (planting.varietyId) {
+      const v = await prisma.variety.findUnique({ where: { id: planting.varietyId } });
+      if (v) variety = { name: v.name, daysToMaturity: v.daysToMaturity };
+    }
+    const overrides = planting.overrides ? JSON.parse(planting.overrides) : {};
+    const batches = buildSuccession(plant, season, {
+      method: planting.method || undefined,
+      overrides,
+      variety,
+    });
+
+    for (const batch of batches) {
+      for (const event of batch.events) {
+        await prisma.task.create({
+          data: {
+            plantingId: planting.id,
+            type: event.key,
+            label: `${event.label} — ${plant.name}`,
+            dueDate: new Date(event.date),
+          },
+        });
+        created += 1;
+      }
+    }
+
+    // Session 6.2: care tasks (prune, stake, thin, cuttings...) from the
+    // plant's taskTypes — added once, for the main planting.
+    const main = batches[0];
+    const careTypes = (plant.taskTypes ? JSON.parse(plant.taskTypes) : []).filter(
+      (t) => t !== 'harden-off' // already a scheduled event
+    );
+    if (main && careTypes.length) {
+      const ev = {};
+      main.events.forEach((e) => {
+        ev[e.key] = e;
+      });
+      const inGround = ev['transplant'] || ev['direct-sow'];
+      const harvest = ev['harvest'];
+      if (inGround) {
+        const inG = new Date(inGround.date).getTime();
+        const DAY = 86400000;
+        for (const ct of careTypes) {
+          let due;
+          if (ct === 'cure' && harvest) {
+            due = new Date(harvest.date); // curing happens at harvest
+          } else if (ct === 'thin') {
+            due = new Date(inG + 14 * DAY); // thinning happens early
+          } else if (harvest) {
+            // most care happens about a third of the way through growth
+            due = new Date(inG + (new Date(harvest.date).getTime() - inG) * 0.33);
+          } else {
+            due = new Date(inG + 21 * DAY);
+          }
+          await prisma.task.create({
+            data: {
+              plantingId: planting.id,
+              type: `care-${ct}`,
+              label: `${CARE_LABELS[ct] || ct} — ${plant.name}`,
+              dueDate: due,
+            },
+          });
+          created += 1;
+        }
+      }
+    }
+
+    // Session 6.6: fertilizing reminders every 3 weeks through growth.
+    if (main) {
+      const fEv = {};
+      main.events.forEach((e) => {
+        fEv[e.key] = e;
+      });
+      const fStart = fEv['transplant'] || fEv['direct-sow'];
+      const fHarvest = fEv['harvest'];
+      if (fStart && fHarvest) {
+        const DAY = 86400000;
+        const endMs = new Date(fHarvest.date).getTime();
+        let feedMs = new Date(fStart.date).getTime() + 21 * DAY;
+        let n = 1;
+        while (feedMs < endMs && n <= 8) {
+          await prisma.task.create({
+            data: {
+              plantingId: planting.id,
+              type: 'fertilize',
+              label: `Feed / fertilize — ${plant.name}`,
+              dueDate: new Date(feedMs),
+            },
+          });
+          created += 1;
+          feedMs += 21 * DAY;
+          n += 1;
+        }
+      }
+    }
+  }
+  res.json({ created });
+});
+
+// ----- Task endpoints (session 6.3) -----
+
+// Every task for a season, across all its plantings, soonest first.
+app.get('/api/seasons/:id/tasks', async (req, res) => {
+  const season = await prisma.season.findUnique({
+    where: { id: req.params.id },
+    include: { plantings: true },
+  });
+  if (!season) {
+    return res.status(404).json({ error: 'Season not found' });
+  }
+  const plantingIds = season.plantings.map((p) => p.id);
+  const tasks = await prisma.task.findMany({
+    where: { plantingId: { in: plantingIds } },
+    orderBy: { dueDate: 'asc' },
+  });
+  res.json(tasks);
+});
+
+// Download a season's tasks as an .ics calendar file (session 6.5).
+app.get('/api/seasons/:id/tasks.ics', async (req, res) => {
+  const season = await prisma.season.findUnique({
+    where: { id: req.params.id },
+    include: { plantings: true },
+  });
+  if (!season) {
+    return res.status(404).json({ error: 'Season not found' });
+  }
+  const plantingIds = season.plantings.map((p) => p.id);
+  const tasks = await prisma.task.findMany({
+    where: { plantingId: { in: plantingIds } },
+    orderBy: { dueDate: 'asc' },
+  });
+  res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="garden-tasks.ics"');
+  res.send(
+    buildICS(tasks, {
+      weekdayTime: req.query.weekday,
+      weekendTime: req.query.weekend,
+    })
+  );
+});
+
+// Toggle (or explicitly set) a task's done flag.
+app.patch('/api/tasks/:id', async (req, res) => {
+  const task = await prisma.task.findUnique({ where: { id: req.params.id } });
+  if (!task) {
+    return res.status(404).json({ error: 'Task not found' });
+  }
+  const done = req.body.done !== undefined ? !!req.body.done : !task.done;
+  const updated = await prisma.task.update({
+    where: { id: task.id },
+    data: { done },
+  });
+  res.json(updated);
 });
 
 // ----- The scheduling engine -----
