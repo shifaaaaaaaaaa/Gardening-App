@@ -334,4 +334,58 @@ All eight Phase 4 sessions are done. The app now has a working visual planting c
 
 ---
 
-*Future sessions (5.1 onward) will be appended here as they happen.*
+## Phase 5 — The garden designer & beds
+
+Phase 5 built a visual garden designer: beds drawn to scale, plants dragged onto them, with spacing, square-foot, companion, and crop-rotation guidance.
+
+### Sessions 5.1–5.2 — Beds: table and endpoints · ✅ Completed
+
+Added the `GardenBed` model (name, type, sun, real dimensions in cm) and create/update/delete endpoints.
+
+### Session 5.3 — Drag-and-drop library · ✅ Completed
+
+Chose and installed `@dnd-kit/core` — the modern, touch-friendly React drag-and-drop library, picked over native HTML5 DnD for its mobile support.
+
+### Units foundation (mid-phase addition)
+
+At the gardener's request, built a units system: `units.js` (cm⇄in, °C⇄°F, m and ft conversions), a `UnitsContext` so any screen can read the preference, a metric/imperial toggle in the nav, and a locale-based default. Data stays canonical metric; only display converts. Recorded as feature 27 in the plan.
+
+### Session 5.4 — The designer canvas · ✅ Completed
+
+Built `BedDesigner.jsx`: each bed drawn as a scaled rectangle, with create, remove, and live-editable dimensions. Beds can be entered and shown in cm, m, in, or ft — so a homestead bed reads "12 m" not "1200 cm".
+
+### Session 5.5 — Drag-and-drop placement · ✅ Completed
+
+A `Placement` table (a plant placed on a bed, with a quantity) and endpoints. A filterable plant palette; drag a plant onto a bed to place it. Uses a `DragOverlay` so the dragged chip floats above everything, unclipped.
+
+### Session 5.6 — Spacing guidance · ✅ Completed
+
+Each placed plant shows how many fit in the bed, from its spacing and the bed's size; overcrowding is flagged.
+
+### Session 5.7 — Square-foot gardening mode · ✅ Completed
+
+A per-bed toggle draws a 1-foot grid and shows square-foot plant counts (1, 4, 9, or 16 per square).
+
+### Session 5.8 — Companion-planting hints · ✅ Completed
+
+Each bed lists the good and bad companion pairs among the plants placed in it, from the Phase 1 companion data.
+
+### Session 5.9 — Crop-rotation memory · ✅ Completed
+
+Added a `BedHistory` table. The gardener can manually record past crops (to seed the first year), and an "archive" action copies the current plants into history. The designer then warns when a placed plant's botanical family grew in that bed within the last three years.
+
+### Session 5.10 — Phase 5 review · ✅ Completed
+
+Smoke-tested the designer end to end and wrote this summary.
+
+---
+
+## 🎉 Phase 5 complete
+
+The garden designer is done: scaled beds, drag-and-drop planting, spacing and square-foot guidance, companion hints, and crop-rotation memory — plus an app-wide units system. 59 of 108 sessions complete.
+
+**Next: Phase 6 — tasks & reminders.**
+
+---
+
+*Future sessions (6.1 onward) will be appended here as they happen.*

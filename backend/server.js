@@ -82,7 +82,10 @@ app.get('/api/gardens', async (req, res) => {
       seedInventory: { include: { plant: true } },
       beds: {
         orderBy: { createdAt: 'asc' },
-        include: { placements: { include: { plant: true } } },
+        include: {
+          placements: { include: { plant: true } },
+          history: { include: { plant: true }, orderBy: { year: 'desc' } },
+        },
       },
     },
     orderBy: { createdAt: 'asc' },
@@ -108,7 +111,10 @@ app.get('/api/gardens/:id', async (req, res) => {
       seedInventory: { include: { plant: true } },
       beds: {
         orderBy: { createdAt: 'asc' },
-        include: { placements: { include: { plant: true } } },
+        include: {
+          placements: { include: { plant: true } },
+          history: { include: { plant: true }, orderBy: { year: 'desc' } },
+        },
       },
     },
   });
@@ -235,6 +241,62 @@ app.delete('/api/placements/:id', async (req, res) => {
   }
   await prisma.placement.delete({ where: { id: placement.id } });
   res.json({ ok: true });
+});
+
+// ----- Bed planting history (for crop rotation) -----
+
+// Manually record a past crop in a bed (used to seed the first year).
+app.post('/api/beds/:id/history', async (req, res) => {
+  const bed = await prisma.gardenBed.findUnique({ where: { id: req.params.id } });
+  if (!bed) {
+    return res.status(404).json({ error: 'Bed not found' });
+  }
+  const { year, plantId } = req.body;
+  if (!year || !plantId) {
+    return res.status(400).json({ error: 'A history entry needs a year and a plant.' });
+  }
+  const plant = await prisma.plant.findUnique({ where: { id: plantId } });
+  if (!plant) {
+    return res.status(404).json({ error: 'Plant not found' });
+  }
+  const entry = await prisma.bedHistory.create({
+    data: { bedId: bed.id, year: Number(year), plantId },
+    include: { plant: true },
+  });
+  res.status(201).json(entry);
+});
+
+app.delete('/api/bed-history/:id', async (req, res) => {
+  const entry = await prisma.bedHistory.findUnique({ where: { id: req.params.id } });
+  if (!entry) {
+    return res.status(404).json({ error: 'History entry not found' });
+  }
+  await prisma.bedHistory.delete({ where: { id: entry.id } });
+  res.json({ ok: true });
+});
+
+// Archive a bed's current plants into its history under a given year —
+// this is how the app "remembers" each year going forward.
+app.post('/api/beds/:id/archive', async (req, res) => {
+  const bed = await prisma.gardenBed.findUnique({
+    where: { id: req.params.id },
+    include: { placements: true },
+  });
+  if (!bed) {
+    return res.status(404).json({ error: 'Bed not found' });
+  }
+  const year = Number(req.body.year);
+  if (!year) {
+    return res.status(400).json({ error: 'Archiving needs a year.' });
+  }
+  let added = 0;
+  for (const placement of bed.placements) {
+    await prisma.bedHistory.create({
+      data: { bedId: bed.id, year, plantId: placement.plantId },
+    });
+    added += 1;
+  }
+  res.json({ added, year });
 });
 
 // ----- Seasons -----

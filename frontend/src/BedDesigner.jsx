@@ -2,13 +2,21 @@ import { useState, useEffect } from 'react';
 import { DndContext, DragOverlay, useDraggable, useDroppable } from '@dnd-kit/core';
 import { useUnits } from './UnitsContext';
 import { lengthUnitsFor, defaultBedUnit, unitToCm, cmToUnit } from './units';
+import {
+  plantsThatFit,
+  sfgPerSquare,
+  sfgSquares,
+  squarePx,
+  companionHints,
+  rotationReport,
+} from './bedHelpers';
 
 const API = 'http://localhost:3001';
 const BED_TYPES = ['raised', 'in-ground', 'container'];
 const SUN_LEVELS = ['full', 'part', 'shade'];
 
-// The plain look of a plant chip — used both for the palette chip and
-// for the floating copy that follows the cursor while dragging.
+// The plain look of a plant chip — used for the palette chip and for
+// the floating copy that follows the cursor while dragging.
 function ChipVisual({ name, dragging }) {
   return (
     <span
@@ -28,8 +36,6 @@ function ChipVisual({ name, dragging }) {
   );
 }
 
-// A draggable plant chip in the palette. While it is being dragged the
-// real motion is shown by the DragOverlay, so the chip itself only dims.
 function PlantChip({ plant }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `plant-${plant.id}`,
@@ -52,12 +58,21 @@ function PlantChip({ plant }) {
   );
 }
 
-// A bed that plants can be dropped onto.
-function BedBox({ bed, pxPerCm, children }) {
+// A bed plants can be dropped onto. In square-foot mode it shows a
+// 1-foot grid drawn with CSS background gradients.
+function BedBox({ bed, pxPerCm, sfg, children }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `bed-${bed.id}`,
     data: { bedId: bed.id },
   });
+  const sq = squarePx(pxPerCm);
+  const gridStyle = sfg
+    ? {
+        backgroundImage:
+          `repeating-linear-gradient(to right, transparent 0, transparent ${sq - 1}px, #9cae86 ${sq - 1}px, #9cae86 ${sq}px),` +
+          `repeating-linear-gradient(to bottom, transparent 0, transparent ${sq - 1}px, #9cae86 ${sq - 1}px, #9cae86 ${sq}px)`,
+      }
+    : {};
   return (
     <div
       ref={setNodeRef}
@@ -65,6 +80,7 @@ function BedBox({ bed, pxPerCm, children }) {
         width: `${Math.max(90, bed.lengthCm * pxPerCm)}px`,
         height: `${Math.max(60, bed.widthCm * pxPerCm)}px`,
         background: isOver ? '#cfe4bd' : '#e4ead9',
+        ...gridStyle,
         border: '2px solid #9cae86',
         borderRadius: '4px',
         padding: '4px',
@@ -90,6 +106,20 @@ function BedDesigner() {
   const [filter, setFilter] = useState('');
   const [bedUnit, setBedUnit] = useState(defaultBedUnit(system));
   const [activeName, setActiveName] = useState(null);
+
+  // Crop-rotation history panel state.
+  const [openHistoryId, setOpenHistoryId] = useState(null);
+  const [histYear, setHistYear] = useState(new Date().getFullYear() - 1);
+  const [histPlantId, setHistPlantId] = useState('');
+
+  // Which beds are showing the square-foot grid (remembered per browser).
+  const [sfgBeds, setSfgBeds] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem('sfgBeds') || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
 
   // Fields for the "add a bed" form.
   const [name, setName] = useState('');
@@ -117,6 +147,16 @@ function BedDesigner() {
   useEffect(() => {
     setBedUnit(defaultBedUnit(system));
   }, [system]);
+
+  function toggleSfg(bedId) {
+    setSfgBeds((cur) => {
+      const next = new Set(cur);
+      if (next.has(bedId)) next.delete(bedId);
+      else next.add(bedId);
+      localStorage.setItem('sfgBeds', JSON.stringify([...next]));
+      return next;
+    });
+  }
 
   function addBed(e) {
     e.preventDefault();
@@ -156,6 +196,35 @@ function BedDesigner() {
     fetch(`${API}/api/placements/${id}`, { method: 'DELETE' }).then(load);
   }
 
+  function addHistory(bedId) {
+    if (!histPlantId || !histYear) return;
+    fetch(`${API}/api/beds/${bedId}/history`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ year: histYear, plantId: histPlantId }),
+    }).then(() => {
+      setHistPlantId('');
+      load();
+    });
+  }
+
+  function removeHistory(id) {
+    fetch(`${API}/api/bed-history/${id}`, { method: 'DELETE' }).then(load);
+  }
+
+  // Copy a bed's current plants into its history under this year.
+  function archiveBed(bedId) {
+    const year = new Date().getFullYear();
+    if (!window.confirm(`Save this bed's current plants to its history as ${year}?`)) {
+      return;
+    }
+    fetch(`${API}/api/beds/${bedId}/archive`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ year }),
+    }).then(load);
+  }
+
   function handleDragStart(event) {
     setActiveName(event.active.data.current?.name || null);
   }
@@ -164,7 +233,6 @@ function BedDesigner() {
     setActiveName(null);
   }
 
-  // Fires when a plant chip is dropped. If it landed on a bed, place it.
   function handleDragEnd(event) {
     setActiveName(null);
     const { active, over } = event;
@@ -186,8 +254,8 @@ function BedDesigner() {
 
   const garden = gardens.find((g) => g.id === selectedGardenId);
   const beds = garden ? garden.beds : [];
+  const currentYear = new Date().getFullYear();
 
-  // One scale for the whole garden, shrunk so the biggest bed fits.
   const maxCm = Math.max(1, ...beds.flatMap((b) => [b.lengthCm, b.widthCm]));
   const pxPerCm = Math.min(0.6, 480 / maxCm);
 
@@ -258,63 +326,198 @@ function BedDesigner() {
       {beds.length === 0 ? (
         <p>No beds in this garden yet — add one below.</p>
       ) : (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
-          {beds.map((bed) => (
-            <div key={bed.id}>
-              <div style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '3px' }}>
-                {bed.name}
-              </div>
-              <BedBox bed={bed} pxPerCm={pxPerCm}>
-                {bed.placements.map((pl) => (
-                  <span
-                    key={pl.id}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px' }}>
+          {beds.map((bed) => {
+            const sfgOn = sfgBeds.has(bed.id);
+            const placedPlants = bed.placements
+              .map((pl) => catalog.find((c) => c.id === pl.plantId))
+              .filter(Boolean);
+            const hints = companionHints(placedPlants);
+            const squares = sfgSquares(bed);
+            const rotation = rotationReport(placedPlants, bed.history, currentYear);
+            const historyOpen = openHistoryId === bed.id;
+
+            return (
+              <div key={bed.id} style={{ maxWidth: '320px' }}>
+                <div style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '3px' }}>
+                  {bed.name}{' '}
+                  <label style={{ fontSize: '11px', fontWeight: 'normal', color: '#666' }}>
+                    <input
+                      type="checkbox"
+                      checked={sfgOn}
+                      onChange={() => toggleSfg(bed.id)}
+                    />{' '}
+                    square-foot grid
+                  </label>
+                </div>
+
+                <BedBox bed={bed} pxPerCm={pxPerCm} sfg={sfgOn}>
+                  {bed.placements.map((pl) => {
+                    const plant = catalog.find((c) => c.id === pl.plantId);
+                    const fit = plant ? plantsThatFit(plant, bed) : null;
+                    const over = fit != null && pl.quantity > fit;
+                    const info = sfgOn
+                      ? plant
+                        ? ` · ${sfgPerSquare(plant)}/sq`
+                        : ''
+                      : fit != null
+                        ? ` · fits ~${fit}`
+                        : '';
+                    return (
+                      <span
+                        key={pl.id}
+                        style={{
+                          background: '#fff',
+                          border: `1px solid ${over ? '#b3402f' : '#b9c8a4'}`,
+                          borderRadius: '3px',
+                          fontSize: '11px',
+                          padding: '1px 4px',
+                          height: 'fit-content',
+                        }}
+                      >
+                        {pl.plant.name} ×{pl.quantity}
+                        <span style={{ color: '#888' }}>{info}</span>
+                        {over && <span title="More than the bed fits"> ⚠</span>}{' '}
+                        <button
+                          onClick={() => removePlacement(pl.id)}
+                          title="Remove from bed"
+                          style={{ fontSize: '10px' }}
+                        >
+                          ✕
+                        </button>
+                      </span>
+                    );
+                  })}
+                </BedBox>
+
+                <div style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>
+                  <input
+                    key={`${bed.id}-len-${bedUnit}`}
+                    type="number"
+                    defaultValue={cmToUnit(bed.lengthCm, bedUnit)}
+                    size={5}
+                    title="Length — edit and click away to resize"
+                    onBlur={(e) => updateBed(bed.id, { lengthCm: unitToCm(e.target.value, bedUnit) })}
+                  />
+                  {' × '}
+                  <input
+                    key={`${bed.id}-wid-${bedUnit}`}
+                    type="number"
+                    defaultValue={cmToUnit(bed.widthCm, bedUnit)}
+                    size={5}
+                    title="Width — edit and click away to resize"
+                    onBlur={(e) => updateBed(bed.id, { widthCm: unitToCm(e.target.value, bedUnit) })}
+                  />{' '}
+                  {bedUnit}
+                  {' · '}
+                  {bed.bedType}, {bed.sun} sun{' '}
+                  <button onClick={() => removeBed(bed.id)} title="Delete this bed">
+                    Remove bed
+                  </button>
+                </div>
+
+                {sfgOn && (
+                  <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
+                    {squares.cols} × {squares.rows} = {squares.total} square feet
+                  </div>
+                )}
+
+                {hints.length > 0 && (
+                  <ul style={{ fontSize: '11px', margin: '4px 0 0', paddingLeft: '18px' }}>
+                    {hints.map((h, i) => (
+                      <li
+                        key={i}
+                        style={{ color: h.type === 'avoid' ? '#b3402f' : '#3f7d3f' }}
+                      >
+                        {h.type === 'avoid' ? '⚠' : '✓'} {h.a} & {h.b} —{' '}
+                        {h.type === 'avoid' ? 'keep apart' : 'good companions'}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Crop-rotation warnings */}
+                {rotation.warnings.length > 0 && (
+                  <ul style={{ fontSize: '11px', margin: '4px 0 0', paddingLeft: '18px' }}>
+                    {rotation.warnings.map((w, i) => (
+                      <li key={i} style={{ color: '#b3402f' }}>
+                        ⟳ {w.plant} ({w.family}) — this family grew here in {w.lastGrown};
+                        rotate it to another bed.
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Planting history */}
+                <div style={{ marginTop: '4px' }}>
+                  <button
+                    onClick={() => setOpenHistoryId(historyOpen ? null : bed.id)}
+                    style={{ fontSize: '11px' }}
+                  >
+                    {historyOpen ? '▾' : '▸'} Planting history ({bed.history.length})
+                  </button>
+                </div>
+                {historyOpen && (
+                  <div
                     style={{
-                      background: '#fff',
-                      border: '1px solid #b9c8a4',
-                      borderRadius: '3px',
                       fontSize: '11px',
-                      padding: '1px 4px',
-                      height: 'fit-content',
+                      background: '#f6f4ee',
+                      borderRadius: '6px',
+                      padding: '8px',
+                      marginTop: '4px',
                     }}
                   >
-                    {pl.plant.name} ×{pl.quantity}{' '}
-                    <button
-                      onClick={() => removePlacement(pl.id)}
-                      title="Remove from bed"
-                      style={{ fontSize: '10px' }}
-                    >
-                      ✕
-                    </button>
-                  </span>
-                ))}
-              </BedBox>
-              <div style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>
-                <input
-                  key={`${bed.id}-len-${bedUnit}`}
-                  type="number"
-                  defaultValue={cmToUnit(bed.lengthCm, bedUnit)}
-                  size={5}
-                  title="Length — edit and click away to resize"
-                  onBlur={(e) => updateBed(bed.id, { lengthCm: unitToCm(e.target.value, bedUnit) })}
-                />
-                {' × '}
-                <input
-                  key={`${bed.id}-wid-${bedUnit}`}
-                  type="number"
-                  defaultValue={cmToUnit(bed.widthCm, bedUnit)}
-                  size={5}
-                  title="Width — edit and click away to resize"
-                  onBlur={(e) => updateBed(bed.id, { widthCm: unitToCm(e.target.value, bedUnit) })}
-                />{' '}
-                {bedUnit}
-                {' · '}
-                {bed.bedType}, {bed.sun} sun{' '}
-                <button onClick={() => removeBed(bed.id)} title="Delete this bed">
-                  Remove bed
-                </button>
+                    {bed.history.length === 0 ? (
+                      <p style={{ margin: '0 0 6px' }}>
+                        No history yet — add what grew here in past years to start
+                        rotation tracking.
+                      </p>
+                    ) : (
+                      <ul style={{ margin: '0 0 6px', paddingLeft: '16px' }}>
+                        {bed.history.map((h) => (
+                          <li key={h.id}>
+                            {h.year} — {h.plant.name}{' '}
+                            <button
+                              onClick={() => removeHistory(h.id)}
+                              style={{ fontSize: '10px' }}
+                            >
+                              ✕
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div>
+                      Add a past crop:{' '}
+                      <input
+                        type="number"
+                        value={histYear}
+                        onChange={(e) => setHistYear(e.target.value)}
+                        size={5}
+                      />{' '}
+                      <select
+                        value={histPlantId}
+                        onChange={(e) => setHistPlantId(e.target.value)}
+                      >
+                        <option value="">— plant —</option>
+                        {catalog.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>{' '}
+                      <button onClick={() => addHistory(bed.id)}>Add</button>
+                    </div>
+                    <div style={{ marginTop: '6px' }}>
+                      <button onClick={() => archiveBed(bed.id)}>
+                        Archive current plants as {currentYear}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -375,7 +578,6 @@ function BedDesigner() {
         <button type="submit">Add bed</button>
       </form>
 
-      {/* The floating copy that follows the cursor while dragging. */}
       <DragOverlay>
         {activeName ? <ChipVisual name={activeName} dragging /> : null}
       </DragOverlay>

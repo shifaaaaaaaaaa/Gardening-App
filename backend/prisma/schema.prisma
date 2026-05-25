@@ -42,6 +42,7 @@ model Plant {
   seedInventory                     SeedInventory[]
   plantings                         Planting[]
   placements                        Placement[]
+  bedHistory                        BedHistory[]
 }
 
 model Variety {
@@ -67,16 +68,27 @@ model Garden {
 }
 
 model GardenBed {
-  id         String      @id @default(cuid())
+  id         String       @id @default(cuid())
   name       String
-  bedType    String      @default("raised")
-  sun        String      @default("full")
+  bedType    String       @default("raised")
+  sun        String       @default("full")
   lengthCm   Int
   widthCm    Int
   gardenId   String
-  garden     Garden      @relation(fields: [gardenId], references: [id])
+  garden     Garden       @relation(fields: [gardenId], references: [id])
   placements Placement[]
-  createdAt  DateTime    @default(now())
+  history    BedHistory[]
+  createdAt  DateTime     @default(now())
+}
+
+model BedHistory {
+  id        String    @id @default(cuid())
+  year      Int
+  bedId     String
+  bed       GardenBed @relation(fields: [bedId], references: [id])
+  plantId   String
+  plant     Plant     @relation(fields: [plantId], references: [id])
+  createdAt DateTime  @default(now())
 }
 
 model Placement {
