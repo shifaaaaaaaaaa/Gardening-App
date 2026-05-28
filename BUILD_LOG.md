@@ -434,4 +434,66 @@ The app now generates a full task list from the plan — sowing, transplanting, 
 
 ---
 
-*Future sessions (7.1 onward) will be appended here as they happen.*
+## Phase 7 — Tracking & journal
+
+Phase 7 turned the app from a planner into a record-keeper. The gardener can now log what happens in the garden — harvests, sprays, pests, first blooms, soil tests, photos, and a dozen other things — see how this season stacks up against last, and use four practical calculators when they need a number on the spot.
+
+### Session 7.1 — JournalEntry schema · ✅ Completed
+
+Added the `JournalEntry` table: `type`, `date`, optional `plantId`, free-form `amount` (so "2 kg", "12 fruits", or "neem oil" all fit the same column), `notes`, and `photoUrl`. Migration was held until 7.7 so the gardener would only have to run one. POST `/api/gardens/:id/journal` and DELETE `/api/journal/:id` cover the writes; `GET /api/gardens` was extended to include each garden's journal entries.
+
+### Sessions 7.2–7.4 — Harvest, spray, and bloom logs · ✅ Completed
+
+Built `JournalView.jsx` with three starting entry kinds — harvest, spray, first-bloom. A garden picker, a type filter, a single add-an-entry form whose detail field is labelled by the entry type ("Amount" for a harvest, "Product used" for a spray, hidden for a first-bloom record). Then on a follow-up pass the gardener asked for many more kinds of entry, so the list grew to 23 built-in types organised into five categories — Milestones, Plant care, Problems, Soil & climate, General — and the form's plain `<select>` became a searchable, categorised combobox. The type picker has an "Other (custom)" path: type any new kind, hit the "+ Use as custom type" row, and the entry kind is remembered in `localStorage` for future sessions. The same combobox is used for both the form and the filter, so the two controls behave the same way.
+
+### Session 7.5 — Photo journal · ✅ Completed
+
+The schema's `photoUrl` field is used to attach an optional photo to *any* journal entry — a harvest, a pest sighting, a first bloom, anything. Photos are picked with a normal file input, shrunken in the browser to 800 px on the long edge at JPEG quality 0.8 (turning a phone photo into roughly 60–150 KB), and stored as a base64 data URL right alongside the rest of the entry — no separate image-hosting service needed. Thumbnails appear inline in the entry list; clicking a thumbnail opens a click-anywhere-to-close lightbox. Friendly error messages handle non-image files. Future-cost note: if the journal ever holds thousands of photos we'll move them to disk and store paths, but for a hobby garden this is fine.
+
+### Session 7.6 — Season-history view · ✅ Completed
+
+Added a "History" tab and a `HistoryView.jsx`. It crunches every garden's data into one card per season, sortable by year, with headline numbers across the top (seasons, plantings, harvests, issues logged, percentage of tasks done) and an expandable detail panel for each card — journal entries grouped by category, top crops by harvest count (with an attempt to total their amounts when the gardener wrote a leading number), the season's plantings, and any issues encountered. The "All gardens" view rolls everything up; a filter narrows to one garden. No new endpoints needed — the existing `GET /api/gardens` already has every field this view reads.
+
+### Session 7.7 — Soil-test tracking · ✅ Completed
+
+Added the `SoilTest` model (date, garden, optional bed, and string fields for pH, N, P, K, organic matter, and notes — strings so a home test kit's "low / medium / high" is welcome alongside a lab's actual ppm numbers). POST `/api/gardens/:id/soil-tests` and DELETE `/api/soil-tests/:id`. In My Gardens, each garden detail page now has a Soil Tests section: the existing tests appear in a list, and a small form below adds a new one — any field can be left blank, so a quick pH-only record takes seconds. When a bed is deleted, its soil tests don't vanish: we `updateMany` them to detach `bedId` (set to null) so the historical record survives.
+
+### Session 7.8 — Fertilizer calculator (and three more) · ✅ Completed
+
+Added a "Tools" tab — a home for small calculators. The first, the fertilizer calculator, takes a fertilizer's NPK ratio (ten presets covering balanced synthetics, urea, fish emulsion, blood meal, bone meal, kelp meal, alfalfa meal, and compost — plus a custom row), a target nitrogen rate, and the bed's dimensions, and outputs how much fertilizer to spread along with the P₂O₅ and K₂O it delivers and an optional cost estimate from a bag size and price. Beds can be picked from the gardener's saved list, which autofills the dimensions in their chosen units.
+
+On the gardener's "what else?" prompt we added three more calculators the same day:
+
+- **Compost / mulch / soil volume** — material presets with sensible default depths (compost top-dress 2", mulch 3", raised-bed fill 10"), bed dimensions, depth. Outputs cubic feet + cubic yards (imperial) or m³ + litres (metric), with a "roughly N 50-L bags" estimate for retail planning.
+- **pH adjuster** — pick a bed, pick a target pH, pick soil type (sandy / loamy / clay). The current pH pre-fills from the most recent soil test recorded for that bed (or the garden as a whole if no bed-specific test exists). Returns garden lime to raise or elemental sulfur to lower, using standard extension-service rates per 100 sq ft. If the requested shift is more than 1 pH unit the calculator caps the recommendation at 1 unit and warns to retest in six months — the right horticultural advice.
+- **Plant spacing → quantity** — pick any plant from the catalog and a bed; the calculator returns how many fit in both traditional rows and square-foot gardening side by side, with a strategy switch (tight vs. generous spacing) and a small companion-planting hint.
+
+All four calculators share one Units toggle at the top of the page so flipping metric/imperial once switches every label and every result. The fertilizer rate dropdown's labels were initially imperial-only, which was a bug — fixed mid-session to render "g N / m²" when metric is selected.
+
+### Cross-cutting work in Phase 7
+
+Three things came up while building the journal that ended up touching the rest of the app:
+
+- **Designer ↔ Calendar auto-sync** — the gardener noticed that placing a plant on a bed (Designer) didn't add it to the season's plantings (Calendar), so the two screens showed contradictory things. We made placement on a bed also create a Planting in the garden's latest frost-dated season, and made removal symmetric: dropping the last placement of a plant deletes its Planting (and tasks); deleting a Planting deletes its placements. Now the Designer, Calendar, and Tasks all read the same truth.
+- **Cascade deletes** — SQLite + Prisma doesn't cascade by default, so deleting a Garden or Season would fail on foreign-key constraints. We walked each delete by hand: a Bed deletes its placements + history; a Season deletes its plantings + tasks; a new Garden delete wipes seasons, plantings, tasks, beds, placements, history, seed inventory, journal entries, and soil tests. The Bed delete also preserves any soil-test rows by setting their `bedId` to null instead of deleting them — the lab data is the gardener's, not the bed's.
+- **My Gardens read-through** — every season inside a garden detail now shows its plantings inline (with a delete button that uses the same sync), so the gardener can answer "what did I plan for this year?" without flipping to Calendar.
+
+### Session 7.9 — Phase 7 review · ✅ Completed
+
+Smoke-tested the journal flow (add a harvest with a photo, add a custom type, attach to a plant, filter the log), the history view (open multiple gardens, expand a season), the soil tests (add a partial test, see it appear in the pH adjuster's pre-fill), and all four calculators against hand-checked reference numbers. Wrote this Phase 7 summary and bumped the progress tracker.
+
+Schema migration `add_tasks_journal_soiltests` was held until the end of the phase so the gardener would only have to run one. It covers `Task` (from session 6.1), `JournalEntry`, `SoilTest`, and a `varietyId` column added to `Planting` for variety-aware scheduling.
+
+---
+
+## 🎉 Phase 7 complete
+
+All nine Phase 7 sessions are done. The app now logs what happens in the garden, summarises year over year, tracks soil tests, attaches photos to entries, and packs four practical calculators (fertilizer, soil volume, pH adjuster, plant spacing). Phase 9 picked up a new session — "Revisit Garden Tools" — to decide which weather-aware calculators (watering, growing-degree days, succession sowing) are worth building once weather data is in. Total grew from 108 to 109 sessions. 76 of 109 sessions complete.
+
+The "Usable single-user app" milestone (Phases 0–7) is technically at 79 sessions because three Phase 1 sessions (1.4 care tips, 1.15 pest/disease data, 1.16 pest/disease lookup) are deferred to Phase 9 — they'll be filled in when the Perenual API is connected.
+
+**Next: Phase 8 — user accounts & login** (Supabase Auth, scoping data per user), unless the gardener wants to jump ahead to Phase 10 for the look-and-feel pass.
+
+---
+
+*Future sessions (8.1 onward) will be appended here as they happen.*
