@@ -89,6 +89,8 @@ app.get('/api/gardens', async (req, res) => {
           history: { include: { plant: true }, orderBy: { year: 'desc' } },
         },
       },
+      journal: { include: { plant: true }, orderBy: { date: 'desc' } },
+      soilTests: { include: { bed: true }, orderBy: { date: 'desc' } },
     },
     orderBy: { createdAt: 'asc' },
   });
@@ -119,6 +121,8 @@ app.get('/api/gardens/:id', async (req, res) => {
           history: { include: { plant: true }, orderBy: { year: 'desc' } },
         },
       },
+      journal: { include: { plant: true }, orderBy: { date: 'desc' } },
+      soilTests: { include: { bed: true }, orderBy: { date: 'desc' } },
     },
   });
   if (!garden) {
@@ -153,6 +157,46 @@ app.patch('/api/gardens/:id', async (req, res) => {
     },
   });
   res.json(updated);
+});
+
+// Delete a garden and everything under it. SQLite doesn't cascade
+// automatically, so we walk down the tree by hand.
+app.delete('/api/gardens/:id', async (req, res) => {
+  const garden = await prisma.garden.findUnique({
+    where: { id: req.params.id },
+    include: {
+      seasons: { include: { plantings: true } },
+      beds: true,
+    },
+  });
+  if (!garden) {
+    return res.status(404).json({ error: 'Garden not found' });
+  }
+
+  // Tasks and plantings across every season.
+  const plantingIds = garden.seasons.flatMap((s) => s.plantings.map((p) => p.id));
+  if (plantingIds.length) {
+    await prisma.task.deleteMany({ where: { plantingId: { in: plantingIds } } });
+    await prisma.planting.deleteMany({ where: { id: { in: plantingIds } } });
+  }
+
+  // Bed children: placements and history rows.
+  const bedIds = garden.beds.map((b) => b.id);
+  if (bedIds.length) {
+    await prisma.placement.deleteMany({ where: { bedId: { in: bedIds } } });
+    await prisma.bedHistory.deleteMany({ where: { bedId: { in: bedIds } } });
+    await prisma.gardenBed.deleteMany({ where: { id: { in: bedIds } } });
+  }
+
+  // Seasons, seed inventory, journal entries, soil tests.
+  await prisma.season.deleteMany({ where: { gardenId: garden.id } });
+  await prisma.seedInventory.deleteMany({ where: { gardenId: garden.id } });
+  await prisma.journalEntry.deleteMany({ where: { gardenId: garden.id } });
+  await prisma.soilTest.deleteMany({ where: { gardenId: garden.id } });
+
+  // Finally the garden itself.
+  await prisma.garden.delete({ where: { id: garden.id } });
+  res.json({ ok: true });
 });
 
 // ----- Garden beds -----
@@ -196,11 +240,42 @@ app.patch('/api/beds/:id', async (req, res) => {
 });
 
 app.delete('/api/beds/:id', async (req, res) => {
-  const bed = await prisma.gardenBed.findUnique({ where: { id: req.params.id } });
+  const bed = await prisma.gardenBed.findUnique({
+    where: { id: req.params.id },
+    include: { placements: true },
+  });
   if (!bed) {
     return res.status(404).json({ error: 'Bed not found' });
   }
+  // Remember which plants were on this bed so we can sync the season plan.
+  const plantIds = [...new Set(bed.placements.map((p) => p.plantId))];
+  // Clean up children before the bed itself (SQLite doesn't cascade).
+  await prisma.bedHistory.deleteMany({ where: { bedId: bed.id } });
+  await prisma.placement.deleteMany({ where: { bedId: bed.id } });
+  // Soil tests on this bed should detach (not vanish — they belong to
+  // the garden too). Setting bedId to null preserves the historical record.
+  await prisma.soilTest.updateMany({
+    where: { bedId: bed.id },
+    data: { bedId: null },
+  });
   await prisma.gardenBed.delete({ where: { id: bed.id } });
+
+  // Sync removal: if a plant is now off ALL beds in the garden, drop its
+  // plantings + tasks from the season plan too.
+  for (const plantId of plantIds) {
+    const stillPlaced = await prisma.placement.findFirst({
+      where: { plantId, bed: { gardenId: bed.gardenId } },
+    });
+    if (!stillPlaced) {
+      const plantings = await prisma.planting.findMany({
+        where: { plantId, season: { gardenId: bed.gardenId } },
+      });
+      for (const p of plantings) {
+        await prisma.task.deleteMany({ where: { plantingId: p.id } });
+        await prisma.planting.delete({ where: { id: p.id } });
+      }
+    }
+  }
   res.json({ ok: true });
 });
 
@@ -234,15 +309,56 @@ app.post('/api/beds/:id/placements', async (req, res) => {
       data: { bedId: bed.id, plantId },
     });
   }
-  res.status(201).json(placement);
+
+  // Keep the Designer and the Calendar in step: ensure this plant is
+  // also in the garden's season plan, so it gets scheduled and
+  // generates tasks. We pick the most recent season that has frost
+  // dates (the engine needs those).
+  let plantingCreated = false;
+  const seasons = await prisma.season.findMany({
+    where: { gardenId: bed.gardenId },
+    orderBy: { year: 'desc' },
+  });
+  const season = seasons.find((s) => s.lastSpringFrost) || seasons[0];
+  if (season) {
+    const existingPlanting = await prisma.planting.findFirst({
+      where: { seasonId: season.id, plantId },
+    });
+    if (!existingPlanting) {
+      await prisma.planting.create({ data: { seasonId: season.id, plantId } });
+      plantingCreated = true;
+    }
+  }
+
+  res.status(201).json({ ...placement, plantingCreated });
 });
 
 app.delete('/api/placements/:id', async (req, res) => {
-  const placement = await prisma.placement.findUnique({ where: { id: req.params.id } });
+  const placement = await prisma.placement.findUnique({
+    where: { id: req.params.id },
+    include: { bed: true },
+  });
   if (!placement) {
     return res.status(404).json({ error: 'Placement not found' });
   }
+  const { plantId } = placement;
+  const gardenId = placement.bed.gardenId;
   await prisma.placement.delete({ where: { id: placement.id } });
+
+  // Sync removal: if this plant is no longer on ANY bed in the garden,
+  // drop it from the season plan too (and clear its tasks).
+  const stillPlaced = await prisma.placement.findFirst({
+    where: { plantId, bed: { gardenId } },
+  });
+  if (!stillPlaced) {
+    const plantings = await prisma.planting.findMany({
+      where: { plantId, season: { gardenId } },
+    });
+    for (const p of plantings) {
+      await prisma.task.deleteMany({ where: { plantingId: p.id } });
+      await prisma.planting.delete({ where: { id: p.id } });
+    }
+  }
   res.json({ ok: true });
 });
 
@@ -302,6 +418,90 @@ app.post('/api/beds/:id/archive', async (req, res) => {
   res.json({ added, year });
 });
 
+// ----- Journal entries (harvest, spray, bloom...) -----
+
+app.post('/api/gardens/:id/journal', async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) {
+    return res.status(404).json({ error: 'Garden not found' });
+  }
+  const { type, date, notes, amount, plantId, photoUrl } = req.body;
+  if (!type || !date) {
+    return res.status(400).json({ error: 'A journal entry needs a type and a date.' });
+  }
+  const entry = await prisma.journalEntry.create({
+    data: {
+      gardenId: garden.id,
+      type,
+      // Parse the date at local noon so it never slips to the day before.
+      date: new Date(`${date}T12:00:00`),
+      notes: notes || '',
+      amount: amount || null,
+      photoUrl: photoUrl || null,
+      plantId: plantId || null,
+    },
+    include: { plant: true },
+  });
+  res.status(201).json(entry);
+});
+
+app.delete('/api/journal/:id', async (req, res) => {
+  const entry = await prisma.journalEntry.findUnique({ where: { id: req.params.id } });
+  if (!entry) {
+    return res.status(404).json({ error: 'Journal entry not found' });
+  }
+  await prisma.journalEntry.delete({ where: { id: entry.id } });
+  res.json({ ok: true });
+});
+
+// ----- Soil tests (session 7.7) -----
+// Lab or home-test readings recorded against a garden (and optionally a
+// specific bed). All numeric fields are stored as strings so gardeners
+// can record either "low / medium / high" labels or actual numbers / ppm.
+
+app.post('/api/gardens/:id/soil-tests', async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) {
+    return res.status(404).json({ error: 'Garden not found' });
+  }
+  const { date, bedId, ph, nitrogen, phosphorus, potassium, organicMatter, notes } = req.body;
+  if (!date) {
+    return res.status(400).json({ error: 'A soil test needs a date.' });
+  }
+  // Make sure the bed (if any) belongs to this garden.
+  if (bedId) {
+    const bed = await prisma.gardenBed.findUnique({ where: { id: bedId } });
+    if (!bed || bed.gardenId !== garden.id) {
+      return res.status(400).json({ error: 'That bed is not in this garden.' });
+    }
+  }
+  const test = await prisma.soilTest.create({
+    data: {
+      gardenId: garden.id,
+      bedId: bedId || null,
+      // Parse the date at local noon so it never slips a day.
+      date: new Date(`${date}T12:00:00`),
+      ph: ph || null,
+      nitrogen: nitrogen || null,
+      phosphorus: phosphorus || null,
+      potassium: potassium || null,
+      organicMatter: organicMatter || null,
+      notes: notes || '',
+    },
+    include: { bed: true },
+  });
+  res.status(201).json(test);
+});
+
+app.delete('/api/soil-tests/:id', async (req, res) => {
+  const test = await prisma.soilTest.findUnique({ where: { id: req.params.id } });
+  if (!test) {
+    return res.status(404).json({ error: 'Soil test not found' });
+  }
+  await prisma.soilTest.delete({ where: { id: test.id } });
+  res.json({ ok: true });
+});
+
 // ----- Seasons -----
 
 app.post('/api/gardens/:id/seasons', async (req, res) => {
@@ -343,9 +543,18 @@ app.patch('/api/seasons/:id', async (req, res) => {
 });
 
 app.delete('/api/seasons/:id', async (req, res) => {
-  const season = await prisma.season.findUnique({ where: { id: req.params.id } });
+  const season = await prisma.season.findUnique({
+    where: { id: req.params.id },
+    include: { plantings: true },
+  });
   if (!season) {
     return res.status(404).json({ error: 'Season not found' });
+  }
+  // Clean up the season's plantings (and their tasks) before the season itself.
+  const plantingIds = season.plantings.map((p) => p.id);
+  if (plantingIds.length) {
+    await prisma.task.deleteMany({ where: { plantingId: { in: plantingIds } } });
+    await prisma.planting.deleteMany({ where: { id: { in: plantingIds } } });
   }
   await prisma.season.delete({ where: { id: season.id } });
   res.json({ ok: true });
@@ -425,13 +634,23 @@ app.patch('/api/plantings/:id', async (req, res) => {
 });
 
 app.delete('/api/plantings/:id', async (req, res) => {
-  const planting = await prisma.planting.findUnique({ where: { id: req.params.id } });
+  const planting = await prisma.planting.findUnique({
+    where: { id: req.params.id },
+    include: { season: true },
+  });
   if (!planting) {
     return res.status(404).json({ error: 'Planting not found' });
   }
+  const { plantId } = planting;
+  const gardenId = planting.season.gardenId;
   // Remove the planting's tasks first so nothing is left orphaned.
   await prisma.task.deleteMany({ where: { plantingId: planting.id } });
   await prisma.planting.delete({ where: { id: planting.id } });
+
+  // Sync removal: drop this plant's bed placements in the same garden.
+  await prisma.placement.deleteMany({
+    where: { plantId, bed: { gardenId } },
+  });
   res.json({ ok: true });
 });
 

@@ -35,6 +35,21 @@ function GardensView() {
   const [seedPackets, setSeedPackets] = useState(1);
   const [seedNotes, setSeedNotes] = useState('');
 
+  // Fields for the "add a soil test" form. All readings are strings so
+  // the gardener can write either lab numbers or low/med/high labels.
+  const [stDate, setStDate] = useState(() => {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  });
+  const [stBedId, setStBedId] = useState('');
+  const [stPh, setStPh] = useState('');
+  const [stN, setStN] = useState('');
+  const [stP, setStP] = useState('');
+  const [stK, setStK] = useState('');
+  const [stOM, setStOM] = useState('');
+  const [stNotes, setStNotes] = useState('');
+
   // Load gardens, the zone list, and the plant catalog once, when the view opens.
   useEffect(() => {
     Promise.all([
@@ -118,8 +133,28 @@ function GardensView() {
 
   function removeSeason(season) {
     // A season is a bigger thing to delete than a seed packet, so confirm first.
-    if (!window.confirm(`Remove the ${season.year} season?`)) return;
+    if (!window.confirm(`Remove the ${season.year} season? Its plantings and tasks will go with it.`)) return;
     fetch(`${API}/api/seasons/${season.id}`, { method: 'DELETE' }).then(reloadGardens);
+  }
+
+  function removePlanting(planting) {
+    if (!window.confirm(`Remove ${planting.plant?.name || 'this planting'}? It will also come off any bed where it's placed.`)) return;
+    fetch(`${API}/api/plantings/${planting.id}`, { method: 'DELETE' }).then(reloadGardens);
+  }
+
+  function removeGarden(garden) {
+    // The big one — wipes seasons, plantings, tasks, beds, placements, history,
+    // seed inventory, and journal entries. Confirm hard.
+    if (
+      !window.confirm(
+        `Remove "${garden.name}" and EVERYTHING in it (seasons, beds, plantings, tasks, seed inventory, journal entries)? This can't be undone.`
+      )
+    )
+      return;
+    fetch(`${API}/api/gardens/${garden.id}`, { method: 'DELETE' }).then(() => {
+      setSelectedId(null);
+      reloadGardens();
+    });
   }
 
   function addSeed(garden) {
@@ -144,6 +179,38 @@ function GardensView() {
 
   function removeSeed(entry) {
     fetch(`${API}/api/seeds/${entry.id}`, { method: 'DELETE' }).then(reloadGardens);
+  }
+
+  function addSoilTest(garden) {
+    // A date is the only required field — everything else is optional.
+    fetch(`${API}/api/gardens/${garden.id}/soil-tests`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        date: stDate,
+        bedId: stBedId || null,
+        ph: stPh,
+        nitrogen: stN,
+        phosphorus: stP,
+        potassium: stK,
+        organicMatter: stOM,
+        notes: stNotes,
+      }),
+    }).then(() => {
+      setStPh('');
+      setStN('');
+      setStP('');
+      setStK('');
+      setStOM('');
+      setStNotes('');
+      setStBedId('');
+      reloadGardens();
+    });
+  }
+
+  function removeSoilTest(test) {
+    if (!window.confirm('Remove this soil test?')) return;
+    fetch(`${API}/api/soil-tests/${test.id}`, { method: 'DELETE' }).then(reloadGardens);
   }
 
   if (loading) {
@@ -226,6 +293,32 @@ function GardensView() {
                     onBlur={(e) => updateSeasonField(s, 'budgetMax', e.target.value)}
                   />
                 </div>
+                {/* Read-through of this season's plantings, so My Gardens, */}
+                {/* the Calendar, and the Designer all show the same truth. */}
+                <div style={{ marginTop: 4 }}>
+                  <em>Plantings ({s.plantings.length}):</em>{' '}
+                  {s.plantings.length === 0 ? (
+                    <span style={{ color: '#888' }}>none yet — add from Calendar or Designer.</span>
+                  ) : (
+                    <ul style={{ marginTop: 4 }}>
+                      {s.plantings.map((p) => (
+                        <li key={p.id}>
+                          {p.plant?.name || p.plantId}
+                          {p.variety ? ` (${p.variety.name})` : ''}
+                          {p.method ? ` · ${p.method}` : ''}
+                          {p.tasks?.length ? ` · ${p.tasks.length} task(s)` : ''}{' '}
+                          <button
+                            onClick={() => removePlanting(p)}
+                            title="Remove planting (and its bed placements + tasks)"
+                            style={{ fontSize: '11px' }}
+                          >
+                            ✕
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -300,6 +393,156 @@ function GardensView() {
           />{' '}
           <button onClick={() => addSeed(selected)}>Add seeds</button>
         </div>
+
+        <h3>Beds</h3>
+        {selected.beds.length === 0 ? (
+          <p>No beds yet — design them in the Designer tab.</p>
+        ) : (
+          <ul>
+            {selected.beds.map((bed) => (
+              <li key={bed.id}>
+                {bed.name} — {bed.placements.length} plant placement(s)
+              </li>
+            ))}
+          </ul>
+        )}
+        <p style={{ fontSize: '12px', color: '#888' }}>
+          Beds and their plant placements are designed in the Designer tab.
+        </p>
+
+        <h3>Soil tests</h3>
+        {(!selected.soilTests || selected.soilTests.length === 0) ? (
+          <p style={{ color: '#888', fontSize: 13 }}>
+            No soil tests yet. Record a pH reading or a full NPK panel below to track soil
+            health year over year.
+          </p>
+        ) : (
+          <ul style={{ listStyle: 'none', padding: 0 }}>
+            {selected.soilTests.map((t) => (
+              <li
+                key={t.id}
+                style={{ padding: '6px 0', borderBottom: '1px solid #eee', fontSize: 13 }}
+              >
+                <strong>
+                  {new Date(t.date).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
+                </strong>
+                {t.bed ? ` · ${t.bed.name}` : ' · whole garden'}
+                {t.ph ? ` · pH ${t.ph}` : ''}
+                {t.nitrogen ? ` · N ${t.nitrogen}` : ''}
+                {t.phosphorus ? ` · P ${t.phosphorus}` : ''}
+                {t.potassium ? ` · K ${t.potassium}` : ''}
+                {t.organicMatter ? ` · OM ${t.organicMatter}` : ''}
+                {t.notes ? ` — ${t.notes}` : ''}{' '}
+                <button
+                  onClick={() => removeSoilTest(t)}
+                  title="Remove this soil test"
+                  style={{ fontSize: '11px' }}
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div style={{ marginTop: 8, padding: '10px 12px', background: '#f7f5ee', borderRadius: 6 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <label>
+              Date:{' '}
+              <input
+                type="date"
+                value={stDate}
+                onChange={(e) => setStDate(e.target.value)}
+              />
+            </label>
+            <label>
+              Bed (optional):{' '}
+              <select value={stBedId} onChange={(e) => setStBedId(e.target.value)}>
+                <option value="">— whole garden —</option>
+                {selected.beds.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+            <label>
+              pH:{' '}
+              <input
+                value={stPh}
+                onChange={(e) => setStPh(e.target.value)}
+                placeholder="e.g. 6.4"
+                size={6}
+              />
+            </label>
+            <label>
+              N:{' '}
+              <input
+                value={stN}
+                onChange={(e) => setStN(e.target.value)}
+                placeholder="low / 42 ppm"
+                size={10}
+              />
+            </label>
+            <label>
+              P:{' '}
+              <input
+                value={stP}
+                onChange={(e) => setStP(e.target.value)}
+                placeholder="medium / 38"
+                size={10}
+              />
+            </label>
+            <label>
+              K:{' '}
+              <input
+                value={stK}
+                onChange={(e) => setStK(e.target.value)}
+                placeholder="high / 180"
+                size={10}
+              />
+            </label>
+            <label>
+              OM:{' '}
+              <input
+                value={stOM}
+                onChange={(e) => setStOM(e.target.value)}
+                placeholder="e.g. 5%"
+                size={6}
+              />
+            </label>
+          </div>
+          <div style={{ marginTop: 8 }}>
+            <label>
+              Notes:{' '}
+              <input
+                value={stNotes}
+                onChange={(e) => setStNotes(e.target.value)}
+                size={40}
+                placeholder="lab name, what you'll do about it…"
+              />
+            </label>{' '}
+            <button onClick={() => addSoilTest(selected)}>Add soil test</button>
+          </div>
+          <div style={{ marginTop: 6, fontSize: 11, color: '#777' }}>
+            Tip: any field is optional. You can record just a pH reading, or paste a full lab
+            panel. Use either text (low / medium / high) or numbers — both are kept as you typed.
+          </div>
+        </div>
+
+        <hr style={{ margin: '24px 0' }} />
+        <button
+          onClick={() => removeGarden(selected)}
+          style={{ color: '#a00' }}
+          title="Delete this garden and everything in it"
+        >
+          Remove garden
+        </button>
       </div>
     );
   }
@@ -317,7 +560,7 @@ function GardensView() {
               <button onClick={() => setSelectedId(g.id)}>{g.name}</button>{' '}
               — {CONTEXTS.find((c) => c.value === g.context)?.label || g.context}
               {g.zone ? `, zone ${g.zone}` : ''} · {g.seasons.length} season(s) ·{' '}
-              {g.seedInventory.length} seed entry(ies)
+              {g.beds.length} bed(s) · {g.seedInventory.length} seed entry(ies)
             </li>
           ))}
         </ul>

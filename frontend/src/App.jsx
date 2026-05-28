@@ -4,6 +4,9 @@ import GardensView from './GardensView';
 import CalendarView from './CalendarView';
 import BedDesigner from './BedDesigner';
 import TasksView from './TasksView';
+import JournalView from './JournalView';
+import HistoryView from './HistoryView';
+import ToolsView from './ToolsView';
 import { useUnits } from './UnitsContext';
 import { formatLengthRange } from './units';
 
@@ -64,6 +67,15 @@ function App() {
       <button onClick={() => setView('tasks')} disabled={view === 'tasks'}>
         Tasks
       </button>{' '}
+      <button onClick={() => setView('journal')} disabled={view === 'journal'}>
+        Journal
+      </button>{' '}
+      <button onClick={() => setView('history')} disabled={view === 'history'}>
+        History
+      </button>{' '}
+      <button onClick={() => setView('tools')} disabled={view === 'tools'}>
+        Tools
+      </button>{' '}
       <button onClick={toggle} title="Switch measurement units">
         Units: {system === 'metric' ? 'Metric (cm, °C)' : 'Imperial (in, °F)'}
       </button>
@@ -106,6 +118,36 @@ function App() {
       <div>
         {nav}
         <TasksView />
+      </div>
+    );
+  }
+
+  // The journal is a separate component.
+  if (view === 'journal') {
+    return (
+      <div>
+        {nav}
+        <JournalView />
+      </div>
+    );
+  }
+
+  // The history view rolls up plantings and journal entries by season.
+  if (view === 'history') {
+    return (
+      <div>
+        {nav}
+        <HistoryView />
+      </div>
+    );
+  }
+
+  // The tools tab holds calculators (fertilizer, more to come).
+  if (view === 'tools') {
+    return (
+      <div>
+        {nav}
+        <ToolsView />
       </div>
     );
   }

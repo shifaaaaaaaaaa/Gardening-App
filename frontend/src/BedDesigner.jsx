@@ -44,9 +44,11 @@ function ChipVisual({ name, dragging }) {
   );
 }
 
-function PlantChip({ plant }) {
+function PlantChip({ plant, keyPrefix = 'cat' }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: `plant-${plant.id}`,
+    // The prefix keeps ids unique when the same plant is draggable
+    // from two palettes (the catalog and the season plan).
+    id: `${keyPrefix}-plant-${plant.id}`,
     data: { plantId: plant.id, name: plant.name },
   });
   return (
@@ -371,9 +373,35 @@ function BedDesigner() {
         </button>
       </div>
 
+      {garden && garden.seasons[0] && garden.seasons[0].plantings.length > 0 && (
+        <div>
+          <h3>From your season plan</h3>
+          <p style={{ fontSize: '12px', color: '#888', margin: '2px 0' }}>
+            Plants added on the Calendar — drag them onto a bed. A ✓ means it is
+            already placed somewhere.
+          </p>
+          <div>
+            {garden.seasons[0].plantings.map((pl) => {
+              const placed = garden.beds.some((b) =>
+                b.placements.some((p) => p.plantId === pl.plantId)
+              );
+              return (
+                <span key={pl.id} style={{ display: 'inline-block', margin: '0 2px' }}>
+                  <PlantChip plant={pl.plant} keyPrefix="plan" />
+                  {placed && (
+                    <span style={{ color: '#3f7d3f', fontSize: '12px' }}> ✓</span>
+                  )}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <h3>Plant palette</h3>
       <p style={{ fontSize: '12px', color: '#888', margin: '2px 0' }}>
-        Drag a plant onto a bed below to place it.
+        Drag a plant onto a bed below to place it. Placing it also adds it to your
+        season plan, so it gets scheduled.
       </p>
       <input
         placeholder="filter plants…"

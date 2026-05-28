@@ -67,6 +67,28 @@ model Garden {
   seedInventory SeedInventory[]
   beds          GardenBed[]
   journal       JournalEntry[]
+  soilTests     SoilTest[]
+}
+
+// One soil test on a garden (or one of its beds). Fields are kept loose
+// (strings) so gardeners can record either lab numbers ("pH 6.4, N 42 ppm")
+// or simple home-test labels ("low / medium / high"). organicMatter is the
+// commonly reported organic-matter percentage; left as a string so "5%"
+// or "5.2" both work.
+model SoilTest {
+  id             String     @id @default(cuid())
+  date           DateTime
+  gardenId       String
+  garden         Garden     @relation(fields: [gardenId], references: [id])
+  bedId          String?
+  bed            GardenBed? @relation(fields: [bedId], references: [id])
+  ph             String?
+  nitrogen       String?
+  phosphorus     String?
+  potassium      String?
+  organicMatter  String?
+  notes          String     @default("")
+  createdAt      DateTime   @default(now())
 }
 
 model JournalEntry {
@@ -94,6 +116,7 @@ model GardenBed {
   garden     Garden       @relation(fields: [gardenId], references: [id])
   placements Placement[]
   history    BedHistory[]
+  soilTests  SoilTest[]
   createdAt  DateTime     @default(now())
 }
 
