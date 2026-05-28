@@ -14,6 +14,15 @@ const PORT = 3001;
 app.use(cors());
 app.use(express.json()); // lets the server read JSON sent in POST/PATCH request bodies
 
+// Parse a PestDisease row's JSON-text `sources` back into an array of
+// {name, url} citations the frontend can render directly.
+function formatPestDisease(pd) {
+  return {
+    ...pd,
+    sources: pd.sources ? JSON.parse(pd.sources) : [],
+  };
+}
+
 // The list fields are stored as JSON text; parse them back into real arrays
 function formatPlant(plant) {
   return {
@@ -21,6 +30,8 @@ function formatPlant(plant) {
     taskTypes: plant.taskTypes ? JSON.parse(plant.taskTypes) : [],
     companionGoodWith: plant.companionGoodWith ? JSON.parse(plant.companionGoodWith) : [],
     companionAvoid: plant.companionAvoid ? JSON.parse(plant.companionAvoid) : [],
+    // careTipsSources is an array of {name, url} citations, stored as JSON text.
+    careTipsSources: plant.careTipsSources ? JSON.parse(plant.careTipsSources) : [],
   };
 }
 
@@ -42,12 +53,20 @@ app.get('/api/plants', async (req, res) => {
 app.get('/api/plants/:id', async (req, res) => {
   const plant = await prisma.plant.findUnique({
     where: { id: req.params.id },
-    include: { varieties: true },
+    include: {
+      varieties: true,
+      // Surface the pest & disease entries that list this plant as a host
+      // so the detail page can show a "Watch out for" panel.
+      pestDiseases: true,
+    },
   });
   if (!plant) {
     return res.status(404).json({ error: 'Plant not found' });
   }
-  res.json(formatPlant(plant));
+  const formatted = formatPlant(plant);
+  // Parse each pest/disease's JSON-text sources back to an array too.
+  formatted.pestDiseases = (plant.pestDiseases || []).map(formatPestDisease);
+  res.json(formatted);
 });
 
 // ----- Hardiness zones -----
@@ -62,6 +81,28 @@ app.get('/api/zones', (req, res) => {
 
 app.get('/api/templates', (req, res) => {
   res.json(templates);
+});
+
+// ----- Pest & disease reference (session 1.15 / 1.16) -----
+// Read-only catalog. The frontend renders a Reference tab on top of these.
+
+app.get('/api/pest-diseases', async (req, res) => {
+  const entries = await prisma.pestDisease.findMany({
+    include: { hosts: { select: { id: true, name: true } } },
+    orderBy: { name: 'asc' },
+  });
+  res.json(entries.map(formatPestDisease));
+});
+
+app.get('/api/pest-diseases/:id', async (req, res) => {
+  const entry = await prisma.pestDisease.findUnique({
+    where: { id: req.params.id },
+    include: { hosts: { select: { id: true, name: true } } },
+  });
+  if (!entry) {
+    return res.status(404).json({ error: 'Pest/disease entry not found' });
+  }
+  res.json(formatPestDisease(entry));
 });
 
 // ----- Gardens -----

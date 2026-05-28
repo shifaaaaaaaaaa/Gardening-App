@@ -7,6 +7,7 @@ import TasksView from './TasksView';
 import JournalView from './JournalView';
 import HistoryView from './HistoryView';
 import ToolsView from './ToolsView';
+import ReferenceView from './ReferenceView';
 import { useUnits } from './UnitsContext';
 import { formatLengthRange } from './units';
 
@@ -75,6 +76,9 @@ function App() {
       </button>{' '}
       <button onClick={() => setView('tools')} disabled={view === 'tools'}>
         Tools
+      </button>{' '}
+      <button onClick={() => setView('reference')} disabled={view === 'reference'}>
+        Reference
       </button>{' '}
       <button onClick={toggle} title="Switch measurement units">
         Units: {system === 'metric' ? 'Metric (cm, °C)' : 'Imperial (in, °F)'}
@@ -152,6 +156,16 @@ function App() {
     );
   }
 
+  // The reference tab is the pest & disease catalog.
+  if (view === 'reference') {
+    return (
+      <div>
+        {nav}
+        <ReferenceView />
+      </div>
+    );
+  }
+
   // ----- Plants area -----
 
   if (loading) {
@@ -186,6 +200,65 @@ function App() {
           <li>Pollinator value: {selected.pollinatorValue}</li>
         </ul>
         <p>{selected.notes}</p>
+
+        {/* Verified care tips from cooperative-extension publications. */}
+        {/* If the catalog has no verified tip for this plant, we show */}
+        {/* nothing rather than guess — better empty than wrong. */}
+        {selected.careTips && (
+          <div style={{ marginTop: 12, padding: '10px 14px', background: '#f4f7ee', border: '1px solid #d6e0c8', borderRadius: 8 }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: 14, textTransform: 'uppercase', color: '#244f30', letterSpacing: 0.5 }}>
+              Care tips
+            </h3>
+            <p style={{ margin: 0 }}>{selected.careTips}</p>
+            {selected.careTipsSources && selected.careTipsSources.length > 0 && (
+              <p style={{ marginTop: 8, marginBottom: 0, fontSize: 12, color: '#555' }}>
+                Sources:{' '}
+                {selected.careTipsSources.map((src, i) => (
+                  <span key={src.url}>
+                    {i > 0 && '; '}
+                    <a href={src.url} target="_blank" rel="noopener noreferrer">
+                      {src.name}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Watch out for — the pest/disease entries that list this */}
+        {/* plant as a common host. Click the Reference tab for full detail. */}
+        {selected.pestDiseases && selected.pestDiseases.length > 0 && (
+          <div style={{ marginTop: 16 }}>
+            <h3 style={{ marginBottom: 6 }}>Watch out for</h3>
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+              {selected.pestDiseases.map((pd) => (
+                <li
+                  key={pd.id}
+                  style={{
+                    padding: '6px 10px',
+                    marginBottom: 6,
+                    border: '1px solid #eee',
+                    borderRadius: 6,
+                    fontSize: 13,
+                  }}
+                >
+                  <strong>{pd.name}</strong>{' '}
+                  <span style={{ fontSize: 11, color: '#888', textTransform: 'uppercase' }}>
+                    {pd.kind} · {pd.severity}
+                  </span>
+                  <div style={{ color: '#555', marginTop: 2 }}>
+                    {pd.symptoms.length > 120 ? pd.symptoms.slice(0, 120) + '…' : pd.symptoms}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p style={{ fontSize: 11, color: '#777', marginTop: -2 }}>
+              Full symptoms, organic treatments, and prevention live in the Reference tab.
+            </p>
+          </div>
+        )}
+
         <h2>Varieties</h2>
         {selected.varieties.length === 0 ? (
           <p>No varieties listed yet.</p>

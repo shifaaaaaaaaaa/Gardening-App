@@ -1,0 +1,352 @@
+[
+  {
+    "id": "aphids",
+    "name": "Aphids",
+    "kind": "pest",
+    "scientificName": "Aphidoidea (various species)",
+    "symptoms": "Small (1/16- to 1/8-inch), pear-shaped, soft-bodied insects in green, black, red, yellow, brown or gray that cluster on new growth and the undersides of leaves. Signs of severe feeding are twisted and curled leaves, yellowed leaves, stunted or dead shoots, and poor plant growth. Aphids secrete a sticky, shiny waste called honeydew that can coat leaves and encourage sooty mold.",
+    "organicTreatment": "Physically knock aphids off plants with a strong spray of water from a garden hose. Insecticidal soap, horticultural oil, neem (azadirachtin) and pyrethrins can be effective; spray the underside of leaves as well as the top and repeat as needed. Protect natural enemies — lady beetles, lacewings, syrphid fly larvae and parasitic wasps — by avoiding broad-spectrum pesticides.",
+    "prevention": "Check plants regularly because aphid populations can explode. Remove weeds such as sowthistle and mustard that support large numbers of aphids. Encourage natural enemies by planting flowering plants that blossom at different times through the growing season.",
+    "severity": "medium",
+    "hosts": ["tomato", "sweet-pepper", "hot-pepper", "eggplant", "potato", "cabbage", "broccoli", "cauliflower", "brussels-sprouts", "kale", "lettuce", "spinach", "cucumber", "zucchini", "winter-squash", "pumpkin", "cantaloupe", "watermelon", "bush-beans", "pole-beans", "beet", "swiss-chard"],
+    "sources": [
+      {"name": "UMN Extension — Aphids in home yards and gardens", "url": "https://extension.umn.edu/yard-and-garden-insects/aphids"}
+    ]
+  },
+  {
+    "id": "slugs",
+    "name": "Slugs",
+    "kind": "pest",
+    "scientificName": "Gastropoda (terrestrial slugs)",
+    "symptoms": "Slimy, soft-bodied, legless mollusks, generally brownish or grayish, ranging from 1/4 inch to two inches long. They use file-like mouthparts to chew irregularly shaped holes in leaves, flowers and fruit, usually working at night in cool, damp, shady spots. A dried slime trail is a giveaway sign of slug activity.",
+    "organicTreatment": "Handpick slugs at night with a flashlight and drown them in soapy water. Set out flat boards or damp newspapers as daytime hiding spots, then collect and destroy slugs underneath each morning. Beer traps (containers sunk to ground level and filled with beer or yeast-water) attract and drown slugs. Iron phosphate baits are a low-toxicity option safe around children and pets.",
+    "prevention": "Discourage slugs by creating lighter, drier conditions: prune lower branches for sunlight, thin plants to improve airflow, and avoid excessive mulch. Water in the morning at the base of plants so the soil surface dries by evening. Remove containers, boards and flat stones where slugs hide during the day.",
+    "severity": "medium",
+    "hosts": ["lettuce", "spinach", "swiss-chard", "cabbage", "bush-beans", "pole-beans", "basil", "hosta", "kale", "arugula", "bok-choy"],
+    "sources": [
+      {"name": "UMN Extension — Slugs in home gardens", "url": "https://extension.umn.edu/yard-and-garden-insects/slugs"}
+    ]
+  },
+  {
+    "id": "imported-cabbageworm",
+    "name": "Imported cabbageworm",
+    "kind": "pest",
+    "scientificName": "Pieris rapae",
+    "symptoms": "Velvety green caterpillars up to about 1 1/4 inches long, with a faint yellow stripe down the back. The adult is the common white butterfly with one or two black spots on each forewing. Larvae chew smooth feeding holes in leaves that enlarge until the entire leaf is consumed, leaving only the midrib, and they sometimes bore into the heads of broccoli and cabbage. Look for dark green fecal pellets scattered on or beneath the plants.",
+    "organicTreatment": "Handpick larvae or knock them into a container of soapy water. Bacillus thuringiensis (Bt), an organic microbial insecticide, is highly effective on younger caterpillars. Spinosad, neem and pyrethrum are also effective organic options — brassica leaves are slick, so add a spreader-sticker to the spray tank.",
+    "prevention": "Use floating row cover as a physical barrier to prevent the butterflies from laying eggs on plants. Remove plant debris after the growing season to eliminate overwintering pupae. Fast-maturing cultivars sustain less damage; turnip, rutabaga and kale are less favored by cabbageworms.",
+    "severity": "high",
+    "hosts": ["cabbage", "broccoli", "cauliflower", "brussels-sprouts", "kale", "collard-greens", "turnip", "radish", "bok-choy", "napa-cabbage", "kohlrabi", "broccoli-rabe", "chinese-broccoli", "mustard-greens", "arugula", "tatsoi", "komatsuna", "mizuna"],
+    "sources": [
+      {"name": "University of Maryland Extension — Imported Cabbageworm on Vegetables", "url": "https://extension.umd.edu/resource/imported-cabbageworm-vegetables"}
+    ]
+  },
+  {
+    "id": "cabbage-looper",
+    "name": "Cabbage looper",
+    "kind": "pest",
+    "scientificName": "Trichoplusia ni",
+    "symptoms": "A small green caterpillar with a thin white-to-yellow stripe on each side and two stripes down the center of the back. It has three pairs of legs near the head and three pairs of prolegs on the abdomen, and humps into a distinctive loop as it moves. Larvae chew ragged holes in leaves and can defoliate plants. The adult is a gray-brown moth about an inch long with a silvery figure-8 mark on each forewing.",
+    "organicTreatment": "Handpick larvae and drop into soapy water. Bacillus thuringiensis (Bt) is very effective on small caterpillars. Spinosad is another good organic option. Several applications are usually needed for good looper control, and rotating products with different modes of action helps prevent resistance.",
+    "prevention": "Beginning in mid-July, check leaves weekly for feeding damage and watch for large larvae and droppings. Inspect transplants and destroy any larvae you find. Use floating row covers if cabbage loopers are a yearly pest, and consider planting resistant varieties.",
+    "severity": "medium",
+    "hosts": ["cabbage", "broccoli", "cauliflower", "brussels-sprouts", "kale", "collard-greens", "bok-choy", "lettuce", "spinach", "beet", "peas", "celery", "parsley", "potato", "napa-cabbage", "kohlrabi", "swiss-chard"],
+    "sources": [
+      {"name": "UNH Extension — Cabbage Looper fact sheet", "url": "https://extension.unh.edu/resource/cabbage-looper-fact-sheet"}
+    ]
+  },
+  {
+    "id": "tomato-hornworm",
+    "name": "Tomato hornworm",
+    "kind": "pest",
+    "scientificName": "Manduca quinquemaculata",
+    "symptoms": "Very large green caterpillars up to four inches long, with eight white V-shaped marks along each side and a black horn on the last segment. They blend in with foliage and may not be noticed until most of the damage is done. They chew leaves on the upper parts of the plant and can quickly defoliate it; older caterpillars also chew holes in fruit. Dark green or black droppings on the leaves below are a clear sign.",
+    "organicTreatment": "Physical removal is the most effective approach: handpick and drop into soapy water. Bacillus thuringiensis kurstaki (Bt) sprayed on foliage works best on very young caterpillars, and spinosad and insecticidal soap are other low-risk options. If you see white rice-like cocoons protruding from a hornworm's back, leave it in the garden — those are parasitic braconid wasps that will kill it and seek out more hornworms.",
+    "prevention": "Check plants for hornworms at least twice per week during the summer. Remove weeds, which provide alternate egg-laying sites. Till the soil after harvest to destroy burrowing caterpillars and pupae.",
+    "severity": "high",
+    "hosts": ["tomato", "sweet-pepper", "hot-pepper", "eggplant", "potato", "tomatillo", "ground-cherry"],
+    "sources": [
+      {"name": "UMN Extension — Tomato hornworms in home gardens", "url": "https://extension.umn.edu/yard-and-garden-insects/tomato-hornworms"}
+    ]
+  },
+  {
+    "id": "squash-bug",
+    "name": "Squash bug",
+    "kind": "pest",
+    "scientificName": "Anasa tristis",
+    "symptoms": "Flattened, dark gray to dark brown adults about 5/8 inch long with alternating orange and brown stripes on the abdomen. Females lay small clusters of bronze, oval eggs on the undersides of leaves, often between the veins where they form a V. Nymphs start with a light green abdomen and black heads and legs, turning light gray then brownish-gray. Their piercing-sucking feeding causes yellow spots that eventually turn brown, and severe infestations can wilt young plants.",
+    "organicTreatment": "Crush eggs found on the undersides of leaves and stems. Remove nymphs and adults by dropping them into a pail of soapy water. Trap squash bugs by laying boards or pieces of newspaper on the soil — bugs gather underneath at night and can be collected and destroyed in the morning. Insecticides are normally not required in home gardens.",
+    "prevention": "Maintain healthy, sturdy plants through proper fertilization and watering, since larger plants better tolerate feeding. Remove plant debris during the growing season to reduce hiding places, and clean up cucurbits and other plant matter in fall to reduce overwintering sites.",
+    "severity": "medium",
+    "hosts": ["zucchini", "winter-squash", "pumpkin", "cucumber", "cantaloupe", "watermelon"],
+    "sources": [
+      {"name": "UMN Extension — Squash bugs", "url": "https://extension.umn.edu/fruit-and-vegetable-insects/squash-bugs"}
+    ]
+  },
+  {
+    "id": "squash-vine-borer",
+    "name": "Squash vine borer",
+    "kind": "pest",
+    "scientificName": "Melittia cucurbitae",
+    "symptoms": "Adult moths are about 1/2 inch long with an orange abdomen with black dots, metallic green forewings and clear hindwings; they fly during the day and mimic wasps. Larvae are white or cream-colored with brown heads, almost an inch long, and tunnel inside the base of the stem. The first symptom is sudden wilting (often in strong sun) of an otherwise healthy-looking plant; close inspection reveals holes near the base filled with moist greenish-orange sawdust-like frass.",
+    "organicTreatment": "As soon as wilting is noticed, slit the affected stem lengthwise with a sharp knife, find and kill the borer with the knife tip, then mound moist soil over the cut area and keep it well watered so new roots can form. Promptly pull and destroy any plants killed by borers. Bt is not effective against squash vine borer because the larva is protected inside the stem.",
+    "prevention": "Plant butternut squash, cucumbers, melons and watermelons, which are usually not attacked. A second planting of summer squash in early July escapes the egg-laying period. Place floating row covers over plants when vines begin to run (or by late June for non-vining varieties), and remove them once flowering starts so pollinators can reach the blooms. Rotate cucurbits to a different spot each year.",
+    "severity": "high",
+    "hosts": ["zucchini", "winter-squash", "pumpkin"],
+    "sources": [
+      {"name": "UMN Extension — Squash vine borers", "url": "https://extension.umn.edu/yard-and-garden-insects/squash-vine-borers"}
+    ]
+  },
+  {
+    "id": "cucumber-beetle",
+    "name": "Cucumber beetle (striped and spotted)",
+    "kind": "pest",
+    "scientificName": "Acalymma vittatum (striped), Diabrotica undecimpunctata howardi (spotted)",
+    "symptoms": "About 1/5 inch long with yellow wings and either three vertical black stripes or twelve black spots. Adults chew holes in leaves, blossoms, stems and fruit. Feeding is most damaging when plants are small (cotyledon to third true-leaf stage). Beyond direct damage, striped cucumber beetles spread the bacteria that cause bacterial wilt, which makes cucumbers and melons especially vulnerable all season long.",
+    "organicTreatment": "Swat beetles into a bucket of soapy water — practical for a few plants. Place thick straw mulch around the base of established plants to make egg-laying harder. Use a floating row cover to keep beetles off plants in early to mid-June, but remove it when flowering begins so pollinators can reach the blossoms. If a plant shows bacterial wilt, pull and destroy it before beetles spread the bacterium.",
+    "prevention": "Remove weeds in and around the garden because they can host adults. After the season ends, remove garden debris and leaf litter to reduce overwintering sites. A trap crop of a highly attractive cucurbit such as blue hubbard squash, planted a week or two earlier than the main crop, draws beetles away from your harvest plants.",
+    "severity": "high",
+    "hosts": ["cucumber", "zucchini", "winter-squash", "pumpkin", "cantaloupe", "watermelon"],
+    "sources": [
+      {"name": "UMN Extension — Cucumber beetles", "url": "https://extension.umn.edu/yard-and-garden-insects/cucumber-beetles"}
+    ]
+  },
+  {
+    "id": "colorado-potato-beetle",
+    "name": "Colorado potato beetle",
+    "kind": "pest",
+    "scientificName": "Leptinotarsa decemlineata",
+    "symptoms": "Oval adults about 3/8 inch long with a yellow-orange thorax and yellowish-white wing covers marked by ten narrow black stripes. Larvae are brick red to salmon pink with black heads and two rows of dark spots on each side. Females lay clusters of bright yellow-orange oval eggs on the underside of leaves. Larvae and adults feed on leaves and can completely defoliate plants, with the last larval stage doing about 75 percent of the damage.",
+    "organicTreatment": "Handpicking in small gardens is effective, especially when adults first emerge in spring — drop them and the larvae into a pail of soapy water, and crush or rub off the yellow-orange egg clusters on the undersides of leaves. Among organic sprays, Bt and neem oil can be effective if applied while larvae are small. Many populations are resistant to broad-spectrum products, so rotate chemistries.",
+    "prevention": "Clean up weeds like nightshade and ground cherry near the garden, since they can serve as food sources. Place row cover over potato rows before beetles appear (only if rotating to a new spot). A thick straw mulch between plants makes it harder for beetles to complete their life cycle. Clean up plantings at the end of the year to make it harder for adults to overwinter.",
+    "severity": "high",
+    "hosts": ["potato", "eggplant", "tomato", "tomatillo", "ground-cherry"],
+    "sources": [
+      {"name": "UMN Extension — Colorado potato beetle", "url": "https://extension.umn.edu/yard-and-garden-insects/colorado-potato-beetle"}
+    ]
+  },
+  {
+    "id": "flea-beetle",
+    "name": "Flea beetle",
+    "kind": "pest",
+    "scientificName": "Phyllotreta and Epitrix species",
+    "symptoms": "Very small (1/16 to 1/8 inch) beetles in shades of black, bronze, blue, brown or metallic gray, sometimes striped. They have large hind legs and jump like fleas when disturbed. Adults chew shallow pits and small rounded irregular holes (usually less than 1/8 inch) in leaves, giving foliage a 'shothole' appearance. Severe damage can wilt or stunt plants, and seedlings can be killed.",
+    "organicTreatment": "Place yellow sticky traps to detect activity, and treat seedlings when there are more than five beetles per plant or when 10–30 percent of leaves on seedlings have been damaged. Insecticidal soap, horticultural oils (such as neem oil) and pyrethrins/pyrethrum and spinosad are available organic options for adults. Beetles are most damaging in spring; by midsummer, plants at the 4- or 5-leaf stage usually outgrow the damage.",
+    "prevention": "Control weeds in and around planting sites to limit food sources. Remove old crop debris in fall so beetles cannot overwinter there. Plant crops as late as possible — warmer temperatures help plants grow past the vulnerable seedling stage faster. Use floating row covers from sowing or transplanting until plants are well established, and remove the covers before flowering on insect-pollinated crops.",
+    "severity": "medium",
+    "hosts": ["radish", "broccoli", "cabbage", "cauliflower", "brussels-sprouts", "kale", "collard-greens", "turnip", "arugula", "mustard-greens", "bok-choy", "tatsoi", "komatsuna", "mizuna", "kohlrabi", "broccoli-rabe", "napa-cabbage", "chinese-broccoli", "eggplant", "sweet-pepper", "hot-pepper", "tomato", "potato", "spinach", "cantaloupe", "watermelon", "daikon-radish"],
+    "sources": [
+      {"name": "UMN Extension — Flea beetles", "url": "https://extension.umn.edu/yard-and-garden-insects/flea-beetles"}
+    ]
+  },
+  {
+    "id": "japanese-beetle",
+    "name": "Japanese beetle",
+    "kind": "pest",
+    "scientificName": "Popillia japonica",
+    "symptoms": "Adults are about 1/3 to 1/2 inch long with metallic green head and thorax, copper-brown wing covers, and five white tufts of hair along each side of the abdomen with two more at the tip. They skeletonize leaves by chewing the tissue between major veins, leaving a lace-like pattern; damaged leaves turn brown and may fall off. Beetle-damaged leaves give off odors that attract more beetles, so clusters often build up on a favored plant while neighbors are barely touched.",
+    "organicTreatment": "Physical removal is a practical and effective option for smaller landscapes: handpick or knock beetles into a bucket of soapy water, ideally in the cool morning or evening when they are sluggish. Check plants daily during the 6- to 8-week feeding period. Neem oil deters feeding for several days but needs repeat applications; pyrethrins are contact-effective but must be sprayed directly on the beetles.",
+    "prevention": "Do not use Japanese beetle traps — they attract more beetles than they catch and increase damage to nearby plants. Choose less-preferred plants for new landscaping. Fine netting can protect plants, but do not cover blooming plants that need pollination — handpick until fruit set, then cover. Healthy mature plants tolerate a lot of feeding without long-term injury.",
+    "severity": "medium",
+    "hosts": ["bush-beans", "pole-beans", "runner-beans", "basil", "sweet-corn", "zinnia", "dahlia", "marigold", "sunflower"],
+    "sources": [
+      {"name": "UMN Extension — Japanese beetles in yards and gardens", "url": "https://extension.umn.edu/yard-and-garden-insects/japanese-beetles"}
+    ]
+  },
+  {
+    "id": "leafminer",
+    "name": "Leafminer",
+    "kind": "pest",
+    "scientificName": "Pegomya hyoscyami (spinach leafminer), Liriomyza sativae (vegetable leafminer)",
+    "symptoms": "Adult flies are small (about 1/4 inch or smaller) and are rarely seen. The telltale sign is damage: tiny larvae burrow between the upper and lower leaf surfaces, creating either irregular blotchy patches (spinach leafminer) or winding snake-like trails (vegetable leafminer) of opaque tissue that later turns brown. Damage shows up most on the first true leaves of seedlings.",
+    "organicTreatment": "Remove and destroy mined leaves as soon as the damage is small — this kills the larvae inside. Spinosad can be an effective spray that has little impact on natural enemies; sprays prevent adults from laying new eggs but do not kill larvae already feeding inside the leaf. Make several treatments at the intervals listed on the label.",
+    "prevention": "Remove weeds such as lambsquarter that serve as alternate hosts. Till the garden after harvest to destroy pupae in the soil. Use fine-mesh netting or row cover over plants — but only in areas where leafminer issues have not been seen for at least one year, since overwintered pupae trapped under the cover will still emerge and attack plants.",
+    "severity": "low",
+    "hosts": ["spinach", "swiss-chard", "beet", "tomato", "cucumber", "celery", "bush-beans", "pole-beans", "peas", "eggplant", "sweet-pepper", "hot-pepper", "potato", "zucchini", "watermelon", "onion", "lettuce"],
+    "sources": [
+      {"name": "UMN Extension — Leafminers in home gardens", "url": "https://extension.umn.edu/yard-and-garden-insects/leafminers"}
+    ]
+  },
+  {
+    "id": "carrot-fly",
+    "name": "Carrot fly",
+    "kind": "pest",
+    "scientificName": "Psila rosae",
+    "symptoms": "Rusty brown scars ring the tap roots of carrot and other susceptible vegetables, making them inedible and prone to secondary rots. When you cut through an affected root, you'll find tunnels often inhabited by slender creamy-yellow maggots up to about 3/8 inch long. Most active May through October.",
+    "organicTreatment": "Pathogenic nematodes (Steinernema feltiae for spring treatment, S. carpocapsae for summer) can be watered into the soil to control young larvae. There are no chemical sprays effective for home gardeners against the maggots inside the roots, so prevention is the priority.",
+    "prevention": "Cover crops with insect-proof netting from sowing onward — a complete covering is more effective than a barrier. Practice crop rotation, otherwise overwintered pupae can emerge inside the protected area. Sow sparsely to avoid having to thin (thinning releases the smell that attracts the females). Late-sown carrots (after mid-May) avoid the first generation; carrots harvested before late August avoid the second. Less-susceptible cultivars include 'Fly Away', 'Maestro', 'Resistafly' and 'Sytan'.",
+    "severity": "medium",
+    "hosts": ["carrot", "parsnip", "parsley", "celeriac", "celery"],
+    "sources": [
+      {"name": "RHS — Carrot fly", "url": "https://www.rhs.org.uk/biodiversity/carrot-fly"}
+    ]
+  },
+  {
+    "id": "cutworm",
+    "name": "Cutworm",
+    "kind": "pest",
+    "scientificName": "Noctuidae (multiple species)",
+    "symptoms": "Smooth caterpillars about two inches long when fully grown, in shades of brown, tan, pink, green, gray or black, sometimes spotted or striped. They curl into a tight 'C' shape when disturbed. They feed at night and hide in plant debris or soil during the day, so you often see clipped plants but no caterpillar. Damage is plants cut off just above the soil line, or wilting where the stem has been chewed but not severed. Some species climb stems and feed on leaves and fruit.",
+    "organicTreatment": "Check plants in the morning when damage is fresh, or in late afternoon/evening when cutworms are active — roll over soil clumps within a foot of damaged plants to find them, then crush them or drop them into soapy water. Place cardboard or aluminum-foil collars around transplants, pushed an inch or two into the soil and extending several inches above ground, to block cutworms from reaching the stem.",
+    "prevention": "Remove plant residue and weeds, which serve as egg-laying sites and food for young larvae. Till the garden before planting to expose and kill overwintered larvae, and again in fall to destroy larvae and pupae. Maintain a three- to four-foot buffer of dry soil along the edge of the garden to make it unattractive to cutworms.",
+    "severity": "medium",
+    "hosts": ["tomato", "sweet-pepper", "hot-pepper", "eggplant", "cabbage", "broccoli", "cauliflower", "brussels-sprouts", "kale", "carrot", "celery", "sweet-corn", "lettuce", "peas", "potato", "bush-beans", "pole-beans", "asparagus", "collard-greens", "spinach", "beet"],
+    "sources": [
+      {"name": "UMN Extension — Cutworms", "url": "https://extension.umn.edu/yard-and-garden-insects/cutworms"}
+    ]
+  },
+  {
+    "id": "earwig",
+    "name": "Earwig",
+    "kind": "pest",
+    "scientificName": "Forficula auricularia (European earwig)",
+    "symptoms": "Reddish-brown, flat-bodied insects about 5/8 inch long, with chewing mouthparts and a pair of pincers on the tip of the abdomen. They are most active at night and hide during the day in dark, damp places. They chew irregular holes in leaves and flower blossoms (marigolds, dahlias, butterfly bush and hostas are favorites) and can attack corn silk and seedlings. Earwig damage can look like slug damage, but earwigs leave no slime trail.",
+    "organicTreatment": "Set out rolled-up newspapers, or old tuna cans baited with fish oil or vegetable oil, in the garden at dusk. In the morning, shake the traps into a pail of soapy water to drown the trapped earwigs. Use a flashlight at night to confirm earwigs (rather than slugs or cutworms) are causing the damage.",
+    "prevention": "Clean up debris that earwigs hide under — leaves, plant debris, bricks, lumber piles — and thin out or remove heavy mulch. Minimize excess moisture: ensure good drainage and water deeply but less often so the soil surface stays drier. Larger, established plants generally tolerate earwig feeding without lasting harm.",
+    "severity": "low",
+    "hosts": ["sweet-corn", "lettuce", "spinach", "marigold", "dahlia", "hosta", "zinnia", "basil"],
+    "sources": [
+      {"name": "UMN Extension — Earwigs", "url": "https://extension.umn.edu/nuisance-insects/earwigs"}
+    ]
+  },
+  {
+    "id": "early-blight",
+    "name": "Early blight",
+    "kind": "disease",
+    "scientificName": "Alternaria solani, Alternaria tomatophila",
+    "symptoms": "Small dark spots form on older foliage near the ground; leaf spots are round, brown and grow up to about 1/2 inch in diameter, with target-like concentric rings and a yellow halo. Severely infected leaves turn brown and fall off, or stay clinging dry to the stem. Stem infections on older plants are oval, dry brown areas with dark rings. Fruit spots are leathery and black with raised concentric ridges, generally near the stem.",
+    "organicTreatment": "Remove leaves with leaf spots and bury or burn them — you can remove up to one-third of the plant's leaves if caught early, but no more. Wash hands and sanitize pruning tools after handling infected plants. Most home gardeners don't need to spray, as tomato plants can tolerate a lot of early blight without losing yield.",
+    "prevention": "Plant early-blight-tolerant varieties — they will still show some symptoms but damage will be less severe. Mulch the soil under plants with fabric, straw, plastic or dried leaves to block soil splash. Water at the base of each plant using drip irrigation, a soaker hose or careful hand watering. Stake or trellis plants and prune lower leaves to improve airflow. Let two years pass before planting tomatoes or peppers in the same spot.",
+    "severity": "high",
+    "hosts": ["tomato", "potato", "sweet-pepper", "hot-pepper", "eggplant"],
+    "sources": [
+      {"name": "UMN Extension — Early blight in tomato and potato", "url": "https://extension.umn.edu/disease-management/early-blight-tomato-and-potato"}
+    ]
+  },
+  {
+    "id": "late-blight",
+    "name": "Late blight",
+    "kind": "disease",
+    "scientificName": "Phytophthora infestans",
+    "symptoms": "Leaves have large, dark brown blotches with a green-gray edge that aren't confined by the major leaf veins. Infections progress through leaflets and petioles, and in cool, wet weather entire plants turn brown and wilted as if hit by frost. Stem infections are firm and dark brown with a rounded edge. On tomato fruit, firm dark brown circular spots grow to cover large parts of the fruit. Infected potato tubers become discolored (brown, red or purple) and develop a soft rot. In high humidity, a thin powdery white fungal growth appears on infected tissue.",
+    "organicTreatment": "Late blight isn't seen in Minnesota gardens most years, and pesticide sprays aren't recommended in the home garden. Scout tomatoes regularly and remove diseased leaves. If you suspect late blight, alert the local extension service, as it spreads quickly to neighboring gardens. Pull out and bury or destroy infected plants at the end of the season.",
+    "prevention": "Plant tomatoes where no tomatoes, potatoes, peppers or eggplants have grown for the past 3–4 years. Keep leaves as dry as possible: water with drip irrigation or a soaker hose, water in the morning so leaves dry quickly, and space plants for good airflow. Stake or cage plants. Resistant varieties are available; even resistant varieties will show some symptoms when conditions strongly favor disease.",
+    "severity": "high",
+    "hosts": ["tomato", "potato"],
+    "sources": [
+      {"name": "UMN Extension — Late blight of tomato and potato", "url": "https://extension.umn.edu/disease-management/late-blight"}
+    ]
+  },
+  {
+    "id": "powdery-mildew",
+    "name": "Powdery mildew",
+    "kind": "disease",
+    "scientificName": "Erysiphales (multiple species)",
+    "symptoms": "A white, powdery coating on the surfaces of leaves. Leaves around the base of the plant are first affected. The disease can also affect stems. Unlike many fungal diseases, powdery mildew does not need wet foliage — it is favored by warm weather and can be destructive in dry as well as hot seasons, and it grows rapidly in high humidity.",
+    "organicTreatment": "Select resistant cultivars at planting time. Horticultural oil products are labeled for powdery mildew control on cucurbits. Infections often start when plants are already mature and are rarely a serious problem for home gardeners.",
+    "prevention": "Pull up and remove all plant debris at the end of the season, since powdery mildew overwinters on plant debris. Increase plant spacing to allow better air movement. Don't over-fertilize — plants pushed to grow lots of bushy foliage are more susceptible.",
+    "severity": "medium",
+    "hosts": ["cucumber", "zucchini", "winter-squash", "pumpkin", "cantaloupe", "watermelon", "peas", "bush-beans", "pole-beans", "okra", "tomato", "lettuce", "eggplant"],
+    "sources": [
+      {"name": "University of Maryland Extension — Powdery Mildew on Vegetables", "url": "https://extension.umd.edu/resource/powdery-mildew-vegetables"}
+    ]
+  },
+  {
+    "id": "downy-mildew",
+    "name": "Downy mildew",
+    "kind": "disease",
+    "scientificName": "Pseudoperonospora cubensis",
+    "symptoms": "Pale green to yellow spots form on the upper surface of leaves and later turn brown. The spots are angular and bounded by the leaf veins — most distinct on cucumbers. In high humidity, a dark purplish-gray fuzz develops on the underside of the leaf. In wet or very humid conditions the disease moves fast: leaf spots run together, entire leaves turn brown, and plants look as if frost had killed them. On watermelon, an exaggerated upward curl of the leaves is common.",
+    "organicTreatment": "There are no effective pesticide products for downy mildew available to home gardeners. Remove plants showing clear symptoms of disease to reduce spread.",
+    "prevention": "Plant resistant cucurbit varieties — moderate to high levels of resistance are available for cucumber, and moderate to low levels for melon. Use drip irrigation and wide row spacing to keep leaves dry and improve airflow. Trellis vining plants to improve air circulation.",
+    "severity": "high",
+    "hosts": ["cucumber", "cantaloupe", "watermelon", "zucchini", "winter-squash", "pumpkin"],
+    "sources": [
+      {"name": "UMN Extension — Downy mildew of cucumber, melon and squash", "url": "https://extension.umn.edu/disease-management/downy-mildew-cucurbits"}
+    ]
+  },
+  {
+    "id": "septoria-leaf-spot",
+    "name": "Septoria leaf spot",
+    "kind": "disease",
+    "scientificName": "Septoria lycopersici",
+    "symptoms": "Starts on lower leaves as small, circular gray lesions with dark borders. Lesions enlarge and run together, causing leaves to yellow and die. Lesions usually appear when the first fruit begins to form. Tiny black pycnidia (fungal fruiting bodies) can be seen in the center of the spots. Favored by wet weather, and progresses from the bottom of the plant upward.",
+    "organicTreatment": "Remove infected leaves during the growing season and all infected plant parts at the end of the season. Apply an organic fungicide such as fixed copper according to label directions, early in the season when symptoms appear, to slow the spread. Septoria can be prevented but not cured once it is established.",
+    "prevention": "Provide adequate spacing to increase air circulation and remove suckers at the base of plants. Monitor transplants carefully for early signs. Keep plants well mulched so soil doesn't splash up onto lower leaves. Water at the base of the plant; avoid wetting the foliage. Prune off the lowest 3–4 leaf branches once plants are well established and starting to develop fruit.",
+    "severity": "high",
+    "hosts": ["tomato"],
+    "sources": [
+      {"name": "University of Maryland Extension — Septoria Leaf Spot of Tomatoes", "url": "https://extension.umd.edu/resource/septoria-leaf-spot-tomatoes"}
+    ]
+  },
+  {
+    "id": "blossom-end-rot",
+    "name": "Blossom-end rot",
+    "kind": "disease",
+    "scientificName": "Physiological disorder (calcium-related)",
+    "symptoms": "A large, gray-to-black, sunken spot at the blossom end (the end opposite the stem) of the fruit. The affected area is leathery and can cover a large portion of the fruit. It is a physiological disorder, not an infection, caused by insufficient calcium reaching the developing fruit. It often appears even when soil calcium is adequate, because uneven soil moisture or rapid growth interferes with calcium uptake. Most common in tomatoes but also seen in peppers and summer and winter squash.",
+    "organicTreatment": "Spraying plants with calcium has no effect on blossom-end rot. Focus instead on consistent watering. If plants are repeatedly affected after cold soil temperatures, drench around the roots with a soluble calcium source such as calcium nitrate at low rates (about 1 cup per 5 gallons of water, roughly a quart per plant) to deliver calcium directly to the roots.",
+    "prevention": "Maintain a consistent supply of soil moisture — tomato plants need about 1.5 inches of water per week during fruiting. Mulch around plants to even out moisture. Grow tomatoes in well-drained soil high in organic matter with a soil pH between 6.5 and 7.5. Avoid heavy nitrogen fertilizer applications and root injury (such as from deep cultivation close to the plant).",
+    "severity": "medium",
+    "hosts": ["tomato", "sweet-pepper", "hot-pepper", "zucchini", "winter-squash", "pumpkin", "eggplant"],
+    "sources": [
+      {"name": "University of Maryland Extension — Blossom End Rot in Tomatoes", "url": "https://extension.umd.edu/resource/blossom-end-rot-tomatoes"}
+    ]
+  },
+  {
+    "id": "bacterial-wilt",
+    "name": "Bacterial wilt of cucurbits",
+    "kind": "disease",
+    "scientificName": "Erwinia tracheiphila",
+    "symptoms": "Leaves first appear dull green and wilt during the day but recover at night, then yellow and brown at the margins, wither and die. Wilt progresses down the vine until the whole vine collapses. Cucumbers and melons wilt and die rapidly; pumpkins can take up to two weeks; summer squash may keep producing for several weeks even while infected. A diagnostic test: cut a wilted vine close to the crown, press the cut surfaces together briefly, and gently pull them apart — thread-like strands of sticky bacterial ooze are visible if the disease is present.",
+    "organicTreatment": "Once a plant is infected with bacterial wilt there is no cure — pesticides will not help an infected plant. Remove and dispose of infected plants (burn or bury them; do not compost) so cucumber beetles can't move the bacteria to other cucurbits.",
+    "prevention": "Bacterial wilt is spread by striped and spotted cucumber beetles, so managing cucumber beetles is the most effective control. Use floating row covers from seedling stage until flowering to exclude beetles; remove the cover at flowering for pollination. A few resistant varieties are available — check seed catalogs.",
+    "severity": "high",
+    "hosts": ["cucumber", "cantaloupe", "zucchini", "winter-squash", "pumpkin"],
+    "sources": [
+      {"name": "UMN Extension — Bacterial wilt of cucurbits", "url": "https://extension.umn.edu/disease-management/bacterial-wilt"}
+    ]
+  },
+  {
+    "id": "clubroot",
+    "name": "Clubroot",
+    "kind": "disease",
+    "scientificName": "Plasmodiophora brassicae",
+    "symptoms": "Plants are stunted or wilt with only slight drought stress, and leaves may turn yellow. Young plants may be killed; older plants fail to produce a harvestable head. Pulled-up roots are swollen and distorted into large firm clubs, with smaller bulbous galls on secondary roots. Late in the season, secondary pathogens can rot the clubbed roots black. Affects all members of the cabbage family.",
+    "organicTreatment": "Once clubroot is present there is no cure — there are no chemicals available to gardeners to treat it. Bury or compost infected plants on site to limit spread. Clubroot-resistant brassica varieties are available — they aren't immune but tolerate it better than other varieties, and perform best after 5–7 brassica-free years.",
+    "prevention": "Prevention is the best strategy since the pathogen's resting spores can survive in soil for up to 20 years. Grow plants from seed or buy transplants from a reputable supplier, and inspect roots before planting. Only add soil or compost heated enough to kill pathogens (compost should reach 148°F). Clean and sanitize tools with a 1:9 bleach solution between sites. If clubroot is found, avoid planting brassicas there for 5 to 7 years. Spores are more infective in acidic soil (below pH 6.5), so liming to raise pH can help suppress the disease.",
+    "severity": "high",
+    "hosts": ["cabbage", "cauliflower", "broccoli", "brussels-sprouts", "kohlrabi", "kale", "radish", "turnip", "rutabaga", "mustard-greens", "collard-greens", "arugula", "bok-choy", "napa-cabbage", "chinese-broccoli", "tatsoi", "komatsuna", "mizuna", "broccoli-rabe", "daikon-radish"],
+    "sources": [
+      {"name": "UMN Extension — Clubroot", "url": "https://extension.umn.edu/plant-diseases/clubroot"}
+    ]
+  },
+  {
+    "id": "damping-off",
+    "name": "Damping off",
+    "kind": "disease",
+    "scientificName": "Pythium, Rhizoctonia and Fusarium species",
+    "symptoms": "Seedlings fail to emerge from the soil, or emerge healthy and then collapse. Cotyledons (the first seed leaves) and seedling stems become water-soaked, soft and mushy, and may turn gray to brown. Infected stems become thin, almost thread-like, where the disease has attacked. Young leaves wilt and turn green-gray to brown, and roots are absent, stunted or have grayish-brown sunken spots. Under high humidity, a fluffy white cobweb-like growth appears on infected plant parts.",
+    "organicTreatment": "Damping-off cannot be cured — infected seedlings will die. Discard affected seedlings and the potting mix they were in. Focus on preventing the disease from spreading to remaining healthy seedlings by improving conditions (better drainage, warmer soil, more light, less water).",
+    "prevention": "Sterilize all used pots and trays in a 10% household bleach solution for 30 minutes. Use new potting mix — don't reuse mix and don't use garden soil or compost. Use a heat mat to keep soil at 70–75°F for indoor seedling production. Use a well-draining mix in pots with drainage holes, and water to keep it moist but not soggy. Wait for outdoor garden soil to reach the optimal temperature for each crop before direct-sowing. Provide 12–16 hours of grow-light or fluorescent light to keep seedlings strong.",
+    "severity": "high",
+    "hosts": ["tomato", "sweet-pepper", "hot-pepper", "eggplant", "cucumber", "zucchini", "winter-squash", "pumpkin", "cantaloupe", "watermelon", "lettuce", "spinach", "broccoli", "cabbage", "cauliflower", "kale", "basil", "marigold", "zinnia", "peas", "bush-beans", "pole-beans", "sweet-corn", "onion", "beet", "swiss-chard"],
+    "sources": [
+      {"name": "UMN Extension — How to prevent seedling damping off", "url": "https://extension.umn.edu/solve-problem/how-prevent-seedling-damping"}
+    ]
+  },
+  {
+    "id": "allium-rust",
+    "name": "Allium rust (leek rust)",
+    "kind": "disease",
+    "scientificName": "Puccinia porri (syn. P. allii)",
+    "symptoms": "Bright orange, raised pustules on both sides of infected leaves. The pustules start out enclosed by the leaf surface, then break open and release dusty orange spores. Severe attacks cause leaves to shrivel prematurely and weaken the plant. Most attacks occur from mid-summer into late autumn. Affects leeks, garlic, chives and onions.",
+    "organicTreatment": "There are no fungicides approved for amateur gardeners to control leek rust. Remove all the damaged leaves and destroy them by burning or putting them out with household rubbish — never compost diseased plant material, since the spores survive decomposition.",
+    "prevention": "Don't grow leeks, onions, garlic or other alliums in the same area where rust appeared in the previous three years on any allium crop. Avoid over-applying nitrogen fertilizer, which produces lush foliage that is more susceptible. Don't crowd plants — good airflow keeps humidity down and reduces infection. Check current seed catalogs for varieties with some claimed resistance.",
+    "severity": "medium",
+    "hosts": ["leek", "garlic", "onion", "green-onion", "shallot", "chives", "garlic-chives"],
+    "sources": [
+      {"name": "RHS — Leek rust", "url": "https://www.rhs.org.uk/disease/leek-rust"}
+    ]
+  }
+]

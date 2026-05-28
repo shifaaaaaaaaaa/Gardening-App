@@ -1,0 +1,309 @@
+{
+  "_comment": "Care tips merged into Plant.careTips and Plant.careTipsSources by the seed script. Each entry has text and an array of {name, url} citations. Verified against extension-service publications.",
+  "defaults": {
+    "fruiting": {
+      "text": "Fruiting crops in the tomato/squash families need consistent soil moisture — fluctuating water during fruit growth is the main cause of blossom-end rot. Avoid overhead watering; wet leaves are more disease-prone and splashed soil can carry pathogens. Install cages, stakes, or trellises at planting time for vining types. Aim for one inch of rainfall or irrigation per week and soak the soil deeply.",
+      "sources": [
+        {"name": "UMN Extension — Growing tomatoes in home gardens", "url": "https://extension.umn.edu/vegetables/growing-tomatoes"}
+      ]
+    },
+    "leafy": {
+      "text": "Lettuce and other leafy greens grow best in cool weather and bolt when conditions get hot — multiple days above about 75°F can trigger flowering and bitterness. Sow as soon as soil is workable in spring and again about three months before the average first fall frost. Harvest individual outer leaves at the baby stage and the plant will keep producing. Keep soil moisture steady; a sudden flush of water after a dry spell can cause tipburn.",
+      "sources": [
+        {"name": "UMN Extension — Growing lettuce, endive and radicchio", "url": "https://extension.umn.edu/vegetables/growing-lettuce-endive-and-radicchio"}
+      ]
+    },
+    "brassica": {
+      "text": "Cabbage-family crops grow best in cool weather and well-drained, fertile soil with a pH of 6 to 7. They must take up water and nutrients steadily; uneven moisture causes poor texture and bitterness. Plant where you haven't grown cabbage, broccoli, cauliflower, Brussels sprouts, kale, collards, mustard, turnip, or rutabaga in the past four years to limit disease and pest carryover. A row cover anchored at the edges shields seedlings from wind and the cabbage worm/cabbage looper/diamondback moth complex.",
+      "sources": [
+        {"name": "UMN Extension — Growing cabbage in home gardens", "url": "https://extension.umn.edu/vegetables/growing-cabbage"},
+        {"name": "UMN Extension — Growing broccoli in home gardens", "url": "https://extension.umn.edu/vegetables/growing-broccoli"}
+      ]
+    },
+    "root": {
+      "text": "Direct-seed root crops where they will grow — transplanting damages the taproot and misdirects its growth. Thin seedlings while they are still small so roots have room to size up; crowded plants give big tops and small, forked roots. Loose, stone-free soil produces the best-shaped roots, and consistent moisture keeps them from turning tough, bitter, or split. Hilling soil over any exposed shoulders prevents greening.",
+      "sources": [
+        {"name": "UMN Extension — Growing carrots and parsnips in home gardens", "url": "https://extension.umn.edu/vegetables/growing-carrots-and-parsnips"}
+      ]
+    },
+    "legume": {
+      "text": "Plant bean and pea seeds directly in the garden — beans once the soil has warmed (late May in most of Minnesota), peas as soon as the soil is workable in early spring. Install pole or vining supports at planting time; pole types climb to six feet or more and crop steadily for weeks, while bush types crop all at once. Treating seeds with a Rhizobium inoculum suited to that crop encourages nitrogen-fixing nodules. Pick often — pods left on the plant slow further production.",
+      "sources": [
+        {"name": "UMN Extension — Growing beans in home gardens", "url": "https://extension.umn.edu/vegetables/growing-beans"},
+        {"name": "UMN Extension — Growing peas in home gardens", "url": "https://extension.umn.edu/vegetables/growing-peas"}
+      ]
+    },
+    "allium": {
+      "text": "Plant garlic cloves in fall, one or two weeks after the first killing frost, base two to three inches below the surface and pointed end up. Plant onions in early spring; sets, transplants, or direct-seeded onions all work. Alliums are shallow-rooted and need consistent moisture — but stop watering once tops fall over so the bulbs can cure. After harvest, dry bulbs in a warm, well-ventilated spot for two to four weeks until the necks are tight before storing.",
+      "sources": [
+        {"name": "UMN Extension — Growing onions in home gardens", "url": "https://extension.umn.edu/vegetables/growing-onions"},
+        {"name": "UMN Extension — Growing garlic in home gardens", "url": "https://extension.umn.edu/vegetables/growing-garlic"}
+      ]
+    },
+    "other": null,
+    "herb": {
+      "text": "Most culinary herbs need at least six hours of direct sun and well-drained soil with a pH between 6.0 and 7.5; rich, fertile soils actually weaken flavor by promoting lush growth at the expense of essential oils. Pick sprigs in mid-morning after dew has dried, when oil content is highest. Many herbs taste best harvested just before flowering; annual herbs such as basil get bitter and short-lived if allowed to seed. Fertilize sparingly.",
+      "sources": [
+        {"name": "UMN Extension — Growing herbs in home gardens", "url": "https://extension.umn.edu/vegetables/growing-herbs"}
+      ]
+    },
+    "annual": {
+      "text": "Most annual flowers need full sun and well-drained soil to bloom non-stop until frost. Remove spent blooms (deadhead) to prevent seed set and keep new flowers coming; for some species, pinching the top of a young plant promotes a bushier habit with more flowers. Many bedding annuals are low feeders — a balanced fertilizer worked into the soil at planting is usually enough, and excess nitrogen pushes leafy growth at the expense of flowers.",
+      "sources": [
+        {"name": "UMN Extension — Marigolds", "url": "https://extension.umn.edu/flowers/marigolds"},
+        {"name": "UMN Extension — Zinnia", "url": "https://extension.umn.edu/flowers/zinnia"}
+      ]
+    },
+    "perennial": {
+      "text": "Most perennials benefit from being divided every few years; signs it's time include smaller flowers, a dead center, or floppy stems. Divide fall-bloomers in spring and spring/summer-bloomers in fall (timed four to six weeks before the ground freezes). Many perennials are best left standing through winter — seedheads of coneflower, black-eyed Susan, and sunflower feed goldfinches and other birds, and the standing stems shelter beneficial insects until spring. Cut back diseased stems in fall and the rest in early spring.",
+      "sources": [
+        {"name": "UMN Extension — How and when to divide perennials", "url": "https://extension.umn.edu/planting-and-growing-guides/dividing-perennials"},
+        {"name": "Penn State Extension — Cutting Down Perennials in the Fall", "url": "https://extension.psu.edu/cutting-down-perennials-in-the-fall"}
+      ]
+    },
+    "bulb": {
+      "text": "Plant hardy spring bulbs such as tulips and daffodils in fall (mid-September to mid-October in cold climates) so they root before the ground freezes. As a rule, plant bulbs two to three times deeper than their diameter, pointed end up, in well-drained soil. After bloom, remove spent flowers but leave the foliage to die back naturally — the leaves photosynthesize and store energy for next year's flower. Don't bunch or cut foliage early, or future bloom will suffer.",
+      "sources": [
+        {"name": "UMN Extension — Planting bulbs, tubers and rhizomes", "url": "https://extension.umn.edu/how/planting-bulbs-tubers-and-rhizomes"}
+      ]
+    },
+    "grass": {
+      "text": "Ornamental grasses look best left standing through winter, when their plumes and seedheads provide structure in the snow. Cut clumps back to within a few inches of the ground in late winter or early spring, just before new growth begins — tying the foliage in a bundle first makes the cut easier and the cleanup quicker.",
+      "sources": [
+        {"name": "Penn State Extension — Cutting Down Perennials in the Fall", "url": "https://extension.psu.edu/cutting-down-perennials-in-the-fall"}
+      ]
+    },
+    "fern": {
+      "text": "Most garden ferns grow best in part to full shade in organically rich, moist, well-drained soil; compost is the gardener's best friend at planting and as a topdressing. Choose a planting spot that doesn't sit wet — crown rot is the most common problem in poorly drained soils, particularly in winter. Established clumps slowly enlarge over time but most native ferns don't spread aggressively.",
+      "sources": [
+        {"name": "Missouri Botanical Garden Plant Finder — Polystichum acrostichoides (Christmas fern)", "url": "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=a710"}
+      ]
+    },
+    "default": null
+  },
+  "overrides": {
+    "tomato": {
+      "text": "Tomatoes are heat-loving plants needing full sun and a long, frost-free season. Transplant outdoors only after all danger of frost has passed and the soil has warmed; vining (indeterminate) types need cages, stakes, or trellises set at planting time. Water deeply and evenly — fluctuating soil moisture during fruit growth causes blossom-end rot. Avoid overhead sprinkling: wet leaves and soil splashed onto foliage spread early blight, Septoria, and bacterial diseases. Rotate so tomatoes, peppers, eggplant, potatoes, and tomatillos haven't grown in the spot for three to four years.",
+      "sources": [
+        {"name": "UMN Extension — Growing tomatoes in home gardens", "url": "https://extension.umn.edu/vegetables/growing-tomatoes"}
+      ]
+    },
+    "pepper": {
+      "text": "Peppers need at least eight to ten hours of sun and a well-drained soil; transplant outside only once nighttime lows are reliably above 50°F. Pinch off any flower clusters that form while plants are still indoors so they put energy into roots and leaves before fruiting. Consistent soil moisture produces the best fruit — peppers are also vulnerable to blossom-end rot. Black plastic mulch warms the soil and lets you transplant earlier in cool climates.",
+      "sources": [
+        {"name": "UMN Extension — Growing peppers in home gardens", "url": "https://extension.umn.edu/vegetables/growing-peppers"}
+      ]
+    },
+    "eggplant": {
+      "text": "Eggplant is even more heat-loving than tomato or pepper. Don't set plants out before overnight lows are consistently above 50°F, or chilled plants will struggle all season. Space transplants 18 inches apart in rows 30 to 36 inches apart and rotate away from other Solanaceae for three to four years to limit verticillium wilt. Inconsistent moisture makes fruit bitter and yields drop, and flea beetles often riddle young leaves — a floating row cover until flowering helps.",
+      "sources": [
+        {"name": "UMN Extension — Growing eggplant in home gardens", "url": "https://extension.umn.edu/vegetables/growing-eggplant"}
+      ]
+    },
+    "cucumber": {
+      "text": "Direct-seed cucumbers after the last frost once soil is at least 70°F at one-inch depth; transplants set into cold soil don't recover well. Trellising vining types to a three- to four-foot support keeps fruit clean and produces straighter cukes. Water deeply (about one inch a week) but at the base — wet foliage spreads disease. Striped cucumber beetles damage plants and can transmit bacterial wilt; a floating row cover until flowering keeps them off (remove it once flowers open so bees can pollinate).",
+      "sources": [
+        {"name": "UMN Extension — Growing cucumbers in home gardens", "url": "https://extension.umn.edu/vegetables/growing-cucumbers"}
+      ]
+    },
+    "zucchini": {
+      "text": "Direct-seed summer squash and zucchini after the last frost, once soil temperatures reach at least 70°F at the two-inch depth. The first flowers to drop are usually the male flowers, which is normal — fruit forms on the female flowers after bee pollination. Pick when fruit are six to eight inches long; leaving any to grow oversized slows the whole plant. Watch for squash vine borer, which burrows into the crown and causes sudden wilt.",
+      "sources": [
+        {"name": "UMN Extension — Growing summer squash and zucchini in home gardens", "url": "https://extension.umn.edu/vegetables/growing-summer-squash-and-zucchini"}
+      ]
+    },
+    "winter-squash": {
+      "text": "Pick winter squash and pumpkins before a hard freeze, cutting the fruit from the vine and leaving a few inches of stem attached. After harvest, field-cure them in dry, sunny weather for a week or two to dry and toughen the skin for storage, or cure indoors in a warm (about 80°F), well-ventilated space if the weather has turned. Store cured squash in a cool, dry place around 55°F with 50–75% humidity.",
+      "sources": [
+        {"name": "UMN Extension — Growing pumpkins and winter squash in home gardens", "url": "https://extension.umn.edu/vegetables/pumpkins-and-winter-squash"}
+      ]
+    },
+    "lettuce": {
+      "text": "Ideal growing conditions for lettuce are nights around 50°F and days up to 68°F. In most of Canada and the northern US, June through August is too hot — long days, intense light, and heat trigger bolting and bitter flavor. Sow as soon as the soil is workable in spring, and for a fall crop, sow about three months before the average first fall frost. Harvest individual leaves at the baby stage for multiple cuts, and water often in the days before harvest for crisp leaves.",
+      "sources": [
+        {"name": "UMN Extension — Growing lettuce, endive and radicchio in home gardens", "url": "https://extension.umn.edu/vegetables/growing-lettuce-endive-and-radicchio"}
+      ]
+    },
+    "spinach": {
+      "text": "Spinach is day-length sensitive and bolts as days lengthen — heat and drought just speed it up. Sow as soon as the soil is workable in spring, and replant every one to two weeks until temperatures hit 80°F. For a reliable fall crop, sow about two months before the average first frost date; the shortening days won't trigger bolting. When summer is too hot for spinach, try Malabar spinach, New Zealand spinach, orache, or vegetable amaranth as heat-tolerant substitutes.",
+      "sources": [
+        {"name": "UMN Extension — Growing spinach and Swiss chard in home gardens", "url": "https://extension.umn.edu/vegetables/growing-spinach-and-swiss-chard"}
+      ]
+    },
+    "kale": {
+      "text": "Kale and collards are cold-tolerant and keep producing past the first fall frosts — you can even harvest leaves after they've frozen. The best flavor comes from fast, unstressed growth; heat or drought push the plants to make bitter, pungent compounds. Direct-seed or start indoors in April for a summer crop, and start seed indoors in June for a fall crop. Float a row cover to deter the cabbage worm complex, and don't replant where any Brassica grew in the past four years.",
+      "sources": [
+        {"name": "UMN Extension — Growing collards and kale in home gardens", "url": "https://extension.umn.edu/vegetables/growing-collards-and-kale"}
+      ]
+    },
+    "swiss-chard": {
+      "text": "Chard is a biennial that won't bolt from summer heat — only after it has overwintered — so a single planting yields all season. Direct-seed (or transplant) in early to mid-May; cold seedlings can perceive 'winter' and bolt. Thin or space plants four to six inches apart in rows 18 to 30 inches apart, harvesting outer leaves at the baby stage to keep new ones coming. Growth slows in the heat of summer but rebounds once cool weather returns in September.",
+      "sources": [
+        {"name": "UMN Extension — Growing spinach and Swiss chard in home gardens", "url": "https://extension.umn.edu/vegetables/growing-spinach-and-swiss-chard"}
+      ]
+    },
+    "broccoli": {
+      "text": "Broccoli is a cool-season crop — start seed indoors in early to mid-April for spring or in early to late July (indoors or direct-seeded) for a fall crop. Cut the central head while the buds are still tight and the plant will produce smaller side shoots for weeks. Consistent moisture is essential; water-stressed plants form small, off-flavored heads. Float a row cover until heads begin forming to shield young plants from cabbage worms, flea beetles, and wind.",
+      "sources": [
+        {"name": "UMN Extension — Growing broccoli in home gardens", "url": "https://extension.umn.edu/vegetables/growing-broccoli"}
+      ]
+    },
+    "cabbage": {
+      "text": "Start cabbage indoors in early April for a summer crop, or direct-seed in early July for a fall crop. Plant in well-drained, fertile soil with a pH of 6 to 7 where you haven't grown Brassicas in the past four years. Once heads reach mature size they can split, especially after heavy rain — twisting the head a quarter turn or shearing one side of the roots with a spade slows water uptake and buys time. Cabbage tolerates below-freezing temperatures late in growth.",
+      "sources": [
+        {"name": "UMN Extension — Growing cabbage in home gardens", "url": "https://extension.umn.edu/vegetables/growing-cabbage"}
+      ]
+    },
+    "cauliflower": {
+      "text": "Cauliflower needs cool conditions (50–70°F) for dense, flavorful curds — start spring crops indoors in April, and direct-seed or start indoors for a fall harvest in July. To keep white varieties pale, gather the outer leaves over the developing head and tie them once the curd is forming; self-blanching varieties skip this step, and colored or Romanesco types need sunlight to develop their colour. Steady soil moisture matters: water-stressed plants develop strong, off flavours.",
+      "sources": [
+        {"name": "UMN Extension — Growing cauliflower in home gardens", "url": "https://extension.umn.edu/vegetables/growing-cauliflower"}
+      ]
+    },
+    "brussels-sprouts": {
+      "text": "Brussels sprouts are a fall crop in cold climates — sow seeds indoors or directly in the garden in June. The sprouts form bottom-up along the stalk; once the lowest sprouts are about an inch across, cut off the top one to two inches of the plant so the upper sprouts size up too. Flavor improves with cooler weather, and plants tolerate temperatures down to about 20°F. Water consistently — drought gives you loose, poorly developed, bitter sprouts.",
+      "sources": [
+        {"name": "UMN Extension — Growing Brussels sprouts in home gardens", "url": "https://extension.umn.edu/vegetables/growing-brussels-sprouts"}
+      ]
+    },
+    "carrot": {
+      "text": "Always direct-seed carrots; transplanting damages and misdirects the taproot. Sow into loose, sandy loam free of stones — rocky or compacted soil produces forked, split roots. Seeds can take up to three weeks to germinate, so keep the seedbed evenly moist. Thin to two to four inches apart once the largest seedlings are three to four inches tall, and water deeply through the season so roots stay tender and sweet rather than bitter and fibrous.",
+      "sources": [
+        {"name": "UMN Extension — Growing carrots and parsnips in home gardens", "url": "https://extension.umn.edu/vegetables/growing-carrots-and-parsnips"}
+      ]
+    },
+    "beet": {
+      "text": "Most beet 'seeds' are actually clusters of 2 to 4 seeds, so you'll need to thin once seedlings are about 4–5 inches tall — pinch or snip the extras at soil level rather than pulling, so the keepers' roots aren't disturbed. Final spacing is roughly 3–4 inches apart in well-drained soil. The thinnings make tasty greens, and you can keep harvesting outer leaves at any time without harming root development.",
+      "sources": [
+        {"name": "University of Maryland Extension — Growing Beets in a Home Garden", "url": "https://extension.umd.edu/resource/growing-beets-home-garden"}
+      ]
+    },
+    "radish": {
+      "text": "Radishes do best in cool weather — sow seeds from early April through early May for a spring crop, and again August 1 through September 1 for a fall crop. Loosen soil at least six inches deep before planting and thin seedlings to about two inches apart, or you'll get tops without roots. Garden radishes are ready 3–5 weeks after planting; left too long they turn fibrous and pungent. Drought stress also brings on poor flavor and tough texture.",
+      "sources": [
+        {"name": "UMN Extension — Growing radishes in home gardens", "url": "https://extension.umn.edu/vegetables/growing-radishes"}
+      ]
+    },
+    "onion": {
+      "text": "Onions are shallow-rooted and need consistent soil moisture all season — sandy soils need watering more than once a week. Day length matters: storage onions for northern latitudes are long-day types that need 14 or more hours of daylight to bulb properly. Stop watering once tops fall over and dry. Then cure the bulbs in a warm (75–90°F), well-ventilated area for two to four weeks until the necks are tight before storing in a cool, dry spot — poor curing leads to rot.",
+      "sources": [
+        {"name": "UMN Extension — Growing onions in home gardens", "url": "https://extension.umn.edu/vegetables/growing-onions"}
+      ]
+    },
+    "garlic": {
+      "text": "Plant garlic cloves in fall, one or two weeks after the first killing frost, in well-drained soil with a pH of 6.0–7.0. Set cloves pointed-side up with the base two to three inches below the surface, then mulch with three to four inches of straw or leaves to even out winter soil temperatures. On hardneck varieties, snap off the flowering scape when it curls so the plant puts energy into the bulb. Harvest in late June to late July, when about half the upper leaves are still green and the lower ones have browned; cure plants in a warm, dry, airy spot for three to four weeks before trimming.",
+      "sources": [
+        {"name": "UMN Extension — Growing garlic in home gardens", "url": "https://extension.umn.edu/vegetables/growing-garlic"}
+      ]
+    },
+    "bean": {
+      "text": "Bush beans crop all at once over a short window; pole beans climb to six feet or more and produce steadily until frost — choose by how you cook. Plant seeds directly in warmed soil (late May in most of Minnesota); cold soil rots seed. Install pole supports at planting. Treating seed with a Rhizobium inoculum specific to beans (not peas) encourages nitrogen-fixing nodules. Pick snap beans before the individual seeds inside cause the pods to bulge — production keeps going as long as you keep picking.",
+      "sources": [
+        {"name": "UMN Extension — Growing beans in home gardens", "url": "https://extension.umn.edu/vegetables/growing-beans"}
+      ]
+    },
+    "pea": {
+      "text": "Peas grow best between 55°F and 65°F — plant as soon as the soil thaws and is workable, since flowering and pod set stop above 85°F. Most varieties need about 60 days to mature, so an early start is essential. Tall vining types need a trellis; bush types either grow up a low trellis or in a wide row 12–18 inches across so the plants support each other. Pick often to keep production going, and cool the picked pods quickly to preserve sweetness.",
+      "sources": [
+        {"name": "UMN Extension — Growing peas in home gardens", "url": "https://extension.umn.edu/vegetables/growing-peas"}
+      ]
+    },
+    "basil": {
+      "text": "Direct-seed basil after danger of spring frost has passed, in full sun (six to eight hours) and well-drained soil. Pinch out flower stems as soon as they appear — once basil flowers, leaves turn bitter, growth slows, and the plant's productive life is shortened. Cut whole stems just above a pair of leaves to encourage bushy branching. Basil won't survive a cold winter outside, so plan on a new plant each year.",
+      "sources": [
+        {"name": "UMN Extension — Growing basil in home gardens", "url": "https://extension.umn.edu/vegetables/growing-basil"}
+      ]
+    },
+    "parsley": {
+      "text": "Parsley is slow to germinate (two to five weeks); soaking seeds in warm water for up to 24 hours before sowing speeds things up. Sow directly in the garden after danger of spring frost; thin to 10–12 inches apart. Harvest by cutting whole stalks at the base, starting with the outer ones — just clipping leaf tips leaves a less productive plant. Parsley is biennial: in its second year it bolts, goes to seed, and the leaves get bitter.",
+      "sources": [
+        {"name": "UMN Extension — Growing parsley in home gardens", "url": "https://extension.umn.edu/vegetables/growing-parsley"}
+      ]
+    },
+    "cilantro": {
+      "text": "Cilantro grows best in cool weather and bolts (flowers and goes to seed) quickly in hot, humid conditions. For a steady supply of leaves, sow seeds in succession every 2–3 weeks, and site plants where they get some afternoon shade. Pinching off the flower stems extends the leafy harvest a bit longer. Let one plant flower to harvest coriander seed — the same plant gives you both spices.",
+      "sources": [
+        {"name": "University of Maryland Extension — Cilantro/Coriander", "url": "https://extension.umd.edu/resource/cilantrocoriander"}
+      ]
+    },
+    "rosemary": {
+      "text": "Rosemary is a sun-loving Mediterranean shrub that needs warmth and sharply free-draining soil. It hates wet roots, especially in winter — plant in a raised bed or container if your soil is heavy. Established plants are drought tolerant and need little water once settled. Trim lightly each year after flowering to keep growth compact, but avoid cutting back into old wood, which rarely re-sprouts. In cold zones, lift potted plants indoors over winter.",
+      "sources": [
+        {"name": "RHS — How to Grow Rosemary", "url": "https://www.rhs.org.uk/herbs/rosemary/grow-your-own"}
+      ]
+    },
+    "thyme": {
+      "text": "Plant thyme in a warm, sunny spot in light, well-drained soil; if your soil is heavy or stays damp in winter, use a container or raised bed instead. Common thyme tolerates drought and poor soils but won't survive wet, waterlogged ground — the roots rot. Snip young shoot tips regularly through the year; the new growth in spring and summer has the best flavor, and frequent harvesting keeps plants compact and bushy.",
+      "sources": [
+        {"name": "RHS — How to Grow Thyme", "url": "https://www.rhs.org.uk/herbs/thyme/grow-your-own"}
+      ]
+    },
+    "oregano": {
+      "text": "Oregano is a sun-loving Mediterranean perennial — plant in free-draining soil or a container, since heavy, damp soil will rot the roots. Space at least 20–30 cm (8–12 in) from neighboring plants. Trim back in late spring to remove dead or straggly stems and keep the plant compact; cut spent flower stems once blooms fade. Flavor is best before the flowers open. In cold zones, protect from cold, wet winters in a sheltered, well-drained spot.",
+      "sources": [
+        {"name": "RHS — How to Grow Oregano", "url": "https://www.rhs.org.uk/herbs/oregano/grow-your-own"}
+      ]
+    },
+    "mint": {
+      "text": "Mint is vigorous and spreads aggressively by underground stems (rhizomes), so it's best grown in a pot rather than loose in the ground — even in beds, plant it in a bottomless container or pot sunk into the soil to contain it. It tolerates sun or partial shade and a range of soils. When the plant finishes flowering, cut the whole clump back to about 5 cm (2 in) to spark a flush of fresh young growth; harvest the soft shoot tips regularly for the most intense flavor.",
+      "sources": [
+        {"name": "RHS — How to Grow Mint", "url": "https://www.rhs.org.uk/herbs/mint/grow-your-own"}
+      ]
+    },
+    "strawberry": {
+      "text": "Strawberries need at least six hours of direct sun (ten is ideal) and slightly acidic, well-drained soil. After planting, pinch off any flower buds for the first few weeks so plants put energy into leaves and roots. Most home gardeners grow them in matted rows, spacing plants 18–24 inches apart with rows 3–4 feet apart, and renovate June-bearing patches each year after harvest. In cold climates, cover plants with 4–6 inches of weed-free straw in late fall after two or three hard frosts to prevent winter injury.",
+      "sources": [
+        {"name": "UMN Extension — Growing strawberries in the home garden", "url": "https://extension.umn.edu/fruit/growing-strawberries-home-garden"}
+      ]
+    },
+    "potato": {
+      "text": "Plant certified seed potato pieces, each with at least one eye, as soon as the soil warms (early April to mid-May in much of the upper Midwest). Set pieces cut-side down, 10–12 inches apart and 3–5 inches deep, in well-drained, sandy soil with a pH of 6 to 6.5. Once stems reach about a foot, hill soil up around them — tubers form along the buried stem, and hilling also keeps shallow tubers from greening in the light. Don't replant where tomato, pepper, or eggplant has grown in the past three to four years; don't compost potato vines, which can carry disease.",
+      "sources": [
+        {"name": "UMN Extension — Growing potatoes in home gardens", "url": "https://extension.umn.edu/vegetables/growing-potatoes"}
+      ]
+    },
+    "corn": {
+      "text": "Always plant sweet corn in blocks of at least four rows — a single long row scatters its pollen and produces ears with bare patches where kernels never formed. Direct-seed once soil temperatures are close to 60°F (65°F for Supersweet types), 1 inch deep, 8–12 inches apart, in rows 30–36 inches apart. Side-dress with fertilizer when plants are about a foot tall. Isolate different sweet-corn types in space (300 feet from any cornfield) or in time to prevent cross-pollination, which ruins flavor.",
+      "sources": [
+        {"name": "UMN Extension — Growing sweet corn in home gardens", "url": "https://extension.umn.edu/vegetables/growing-sweet-corn"}
+      ]
+    },
+    "marigold": {
+      "text": "Marigolds are easy, fast-growing annuals that need full sun all day for non-stop bloom until frost. Direct-seed once soil reaches 65°F, or set out transplants after the last frost. They tolerate drought better than soggy soil, so make sure drainage is good and don't over-fertilize — too much nitrogen pushes leaves at the expense of blooms. Deadheading isn't required but greatly increases bloom and keeps plants looking clean. Tall African varieties may need staking.",
+      "sources": [
+        {"name": "UMN Extension — Marigolds", "url": "https://extension.umn.edu/flowers/marigolds"}
+      ]
+    },
+    "sunflower": {
+      "text": "Sunflowers love full sun and grow best in slightly acidic, well-drained soil (pH 6.0–6.8). Direct-seed an inch deep after all danger of frost has passed; space mid-sized varieties about 6 inches apart, tall types a foot, and giant varieties two feet for airflow. Water regularly for 20 days before and after flowering to encourage strong roots that can support top-heavy blooms — staking giant cultivars also helps. For non-stop color, succession-plant every one or two weeks.",
+      "sources": [
+        {"name": "UMN Extension — Sunflowers", "url": "https://extension.umn.edu/flowers/sunflowers"}
+      ]
+    },
+    "zinnia": {
+      "text": "Zinnias are heat-loving annuals — direct-seed after the soil reaches 70°F, at a quarter-inch deep, in a spot that gets at least eight hours of sun. They want well-drained soil and only moderate water; soggy roots and wet foliage invite powdery mildew, so water at the base early in the day. Pinching young plants encourages bushier growth, and the more you cut for bouquets, the more they bloom. For pollinators, choose cultivars that still produce pollen and nectar.",
+      "sources": [
+        {"name": "UMN Extension — Zinnia", "url": "https://extension.umn.edu/flowers/zinnia"}
+      ]
+    },
+    "lavender": {
+      "text": "English lavender wants full sun and dry-to-medium, well-drained, alkaline soil; root rot strikes plants in poorly drained ground, especially in winter. It prefers light, sandy soil of fairly low fertility. Remove faded flower spikes to prolong bloom and prune lightly in spring once new leaves appear. Every three years, cut back to about 8 inches in spring to control size and stimulate fresh growth — but avoid cutting into bare old wood.",
+      "sources": [
+        {"name": "Missouri Botanical Garden Plant Finder — Lavandula angustifolia", "url": "https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=281393"}
+      ]
+    },
+    "coneflower": {
+      "text": "Purple coneflower (Echinacea purpurea) is an easy native perennial that prefers evenly moist, well-drained soil but is drought-tolerant once established. It grows 24–36 inches tall in full sun to partial shade, blooming from late June through early September. Leave seedheads standing through winter — they feed goldfinches and other songbirds, while the stems shelter beneficial insects. Cut back to the ground in early spring before new growth emerges, and remove debris if powdery mildew or aphids have been a problem.",
+      "sources": [
+        {"name": "Penn State Extension — Purple Coneflower", "url": "https://extension.psu.edu/purple-coneflower"},
+        {"name": "Penn State Extension — Cutting Down Perennials in the Fall", "url": "https://extension.psu.edu/cutting-down-perennials-in-the-fall"}
+      ]
+    },
+    "milkweed": {
+      "text": "Milkweed (Asclepias) is the sole host plant of the monarch butterfly — caterpillars eat only milkweed leaves. Choose native species suited to your region: common milkweed (A. syriaca) for full sun and average soil, butterflyweed (A. tuberosa) for dry sunny sites, and swamp milkweed (A. incarnata) for wetter spots. Many milkweed seeds need light to germinate, so scatter them on the surface and press in lightly rather than burying them; sow in autumn or early winter for natural cold stratification.",
+      "sources": [
+        {"name": "Penn State Extension — Monarchs and Milkweed", "url": "https://extension.psu.edu/monarchs-and-milkweed"}
+      ]
+    }
+  }
+}

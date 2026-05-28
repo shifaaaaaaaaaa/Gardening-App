@@ -38,12 +38,36 @@ model Plant {
   companionAvoid                    String?
   native                            Boolean    @default(false)
   pollinatorValue                   String?
+  careTips                          String?
+  // JSON-text array of {name, url} citations backing the care tips above.
+  // Stored as text so SQLite can hold it; server.js parses it back into a
+  // real array in formatPlant().
+  careTipsSources                   String?
   varieties                         Variety[]
   seedInventory                     SeedInventory[]
   plantings                         Planting[]
   placements                        Placement[]
   bedHistory                        BedHistory[]
   journalEntries                    JournalEntry[]
+  pestDiseases                      PestDisease[]  @relation("PestDiseaseHosts")
+}
+
+// A pest or disease catalog entry. `kind` is "pest" or "disease".
+// `hosts` is a many-to-many link to the plants this affects most.
+// `sources` is a JSON-text array of {name, url} citations, parsed by
+// formatPestDisease() in server.js.
+model PestDisease {
+  id                String   @id
+  name              String
+  kind              String
+  scientificName    String?
+  symptoms          String
+  organicTreatment  String
+  prevention        String
+  severity          String
+  sources           String?
+  hosts             Plant[]  @relation("PestDiseaseHosts")
+  createdAt         DateTime @default(now())
 }
 
 model Variety {
