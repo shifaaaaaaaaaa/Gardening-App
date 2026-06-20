@@ -485,3 +485,21 @@ nav button, .chip {
 .today-list .due { display: inline-block; min-width: 52px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .today-list .due.overdue { color: var(--danger); }
 .today-jtype { text-transform: capitalize; font-weight: 600; }
+
+/* ============================================================
+   Harvest forecast panel in the Calendar (feature 31)
+   ============================================================ */
+.forecast { margin: 12px 0 8px; }
+.forecast-toggle {
+  background: color-mix(in oklab, var(--gold) 14%, var(--glass-bg-2));
+  border: 1px solid var(--glass-brd); color: var(--text); font-weight: 700;
+}
+.forecast-body {
+  margin-top: 8px; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--glass-bg-2); border: 1px solid var(--glass-brd);
+}
+.forecast-table { width: 100%; font-size: 0.85rem; border-collapse: collapse; }
+.forecast-table th { color: var(--text-muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0 10px 6px 0; }
+.forecast-table td { padding: 4px 10px 4px 0; color: var(--text); border-top: 1px solid var(--glass-brd); }
+.forecast-table tfoot td { border-top: 2px solid var(--glass-brd); color: var(--green-bright); }
+.forecast-note { font-size: 0.74rem; color: var(--text-muted); margin: 8px 0 0; line-height: 1.45; }

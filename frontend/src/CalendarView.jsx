@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useUnits } from './UnitsContext';
+import { estimatedYieldKgPerPlant, estimatedPricePerKg, formatWeight } from './yieldHelpers';
 
 // See CALENDAR_VIEW.md for the design behind this screen.
 const API = 'http://localhost:3001';
@@ -77,7 +79,10 @@ function successionRows(batches) {
 }
 
 function CalendarView() {
+  const { system } = useUnits();
   const [season, setSeason] = useState(null);
+  const [garden, setGarden] = useState(null);
+  const [showForecast, setShowForecast] = useState(false);
   const [rows, setRows] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -112,10 +117,12 @@ function CalendarView() {
       .then((r) => r.json())
       .then((gardens) => {
         let found = null;
+        let foundGarden = null;
         for (const g of gardens) {
           const s = g.seasons.find((se) => se.lastSpringFrost);
           if (s) {
             found = s;
+            foundGarden = g;
             break;
           }
         }
@@ -124,6 +131,7 @@ function CalendarView() {
           return;
         }
         setSeason(found);
+        setGarden(foundGarden);
         return loadSchedules(found);
       });
   }
@@ -249,9 +257,68 @@ function CalendarView() {
     m = new Date(m.getFullYear(), m.getMonth() + 1, 1);
   }
 
+  // ----- Feature 31: harvest yield + value forecast -----
+  function placementQty(plantId) {
+    let q = 0;
+    (garden?.beds || []).forEach((b) =>
+      (b.placements || []).forEach((pl) => { if (pl.plantId === plantId) q += pl.quantity; })
+    );
+    return q;
+  }
+  const forecast = rows
+    .map((row) => {
+      const cat = catalog.find((c) => c.id === row.plantId);
+      const perPlant = estimatedYieldKgPerPlant(cat);
+      if (perPlant == null) return null;
+      const qty = Math.max(1, placementQty(row.plantId));
+      const kg = perPlant * qty;
+      const value = kg * (estimatedPricePerKg(cat) || 0);
+      const harv = row.batches[0]?.events.find((e) => e.key === 'harvest');
+      const month = harv ? new Date(harv.date).toLocaleDateString('en-US', { month: 'short' }) : '—';
+      return { name: row.plantName, qty, kg, value, month };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.value - a.value);
+  const totalKg = forecast.reduce((s, f) => s + f.kg, 0);
+  const totalVal = forecast.reduce((s, f) => s + f.value, 0);
+
   return (
     <div>
       <h2>Planting calendar — {season.year}</h2>
+
+      {forecast.length > 0 && (
+        <div className="forecast">
+          <button className="forecast-toggle" onClick={() => setShowForecast((v) => !v)}>
+            📊 Harvest forecast — ≈ {formatWeight(totalKg, system)} · est. value ${totalVal.toFixed(0)} {showForecast ? '▾' : '▸'}
+          </button>
+          {showForecast && (
+            <div className="forecast-body">
+              <table className="forecast-table">
+                <thead>
+                  <tr><th>Crop</th><th>Plants</th><th>Est. yield</th><th>Harvest</th><th>Value</th></tr>
+                </thead>
+                <tbody>
+                  {forecast.map((f) => (
+                    <tr key={f.name}>
+                      <td>{f.name}</td>
+                      <td>{f.qty}</td>
+                      <td>{formatWeight(f.kg, system)}</td>
+                      <td>{f.month}</td>
+                      <td>${f.value.toFixed(0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr><td><strong>Total</strong></td><td /><td><strong>{formatWeight(totalKg, system)}</strong></td><td /><td><strong>${totalVal.toFixed(0)}</strong></td></tr>
+                </tfoot>
+              </table>
+              <p className="forecast-note">
+                Rough estimates from extension-average yields and typical retail prices; quantities come from your bed placements (1 assumed if a crop isn't placed yet). Flowers and snipping herbs are excluded.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Month strip */}
       <div

@@ -43,6 +43,22 @@ export function growToEat(plant, servingsPerWeek, weeks) {
   return { plants, totalKg, perPlantKg };
 }
 
+// Rough retail produce price per kg (USD), for the harvest-value forecast.
+// Only meaningful for crops we estimate a yield for.
+const NAME_PRICE = [
+  [/strawberr|blueberr|raspberr/, 12], [/garlic/, 14], [/asparagus/, 11],
+  [/tomato/, 5], [/pepper|capsicum|chil|jalap/, 8], [/eggplant/, 6],
+  [/melon|watermelon|cantaloupe|pumpkin|squash|gourd/, 2.5],
+  [/potato|carrot|beet|turnip|parsnip|radish|onion|leek/, 3],
+];
+const TYPE_PRICE = { leafy: 7, fruiting: 6, root: 3, brassica: 5, legume: 7, allium: 4 };
+export function estimatedPricePerKg(plant) {
+  if (!plant || estimatedYieldKgPerPlant(plant) == null) return null;
+  const n = (plant.name || '').toLowerCase();
+  for (const [re, p] of NAME_PRICE) if (re.test(n)) return p;
+  return TYPE_PRICE[plant.type] || 5;
+}
+
 // Display a kg figure in the gardener's units.
 export function formatWeight(kg, system) {
   if (kg == null) return '—';
