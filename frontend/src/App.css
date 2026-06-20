@@ -428,3 +428,21 @@ nav button, .chip {
 @media (max-width: 700px) {
   .assistant-popout { bottom: 84px; right: 12px; }
 }
+
+/* ============================================================
+   "Grow what you eat" calculator on the plant detail page (feature 36)
+   ============================================================ */
+.grow-calc {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--green) 12%, var(--glass-bg-2));
+  border: 1px solid var(--glass-brd);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+.grow-calc h3 { margin: 0 0 8px; color: var(--green-bright); }
+.grow-calc-row { margin: 0 0 8px; color: var(--text); line-height: 2; }
+.grow-calc-row input { width: 64px; text-align: center; }
+.grow-calc-out { margin: 0; font-size: 1.05rem; color: var(--text); }
+.grow-calc-out strong { color: var(--green-bright); font-size: 1.2em; }
+.grow-calc-note { color: var(--text-muted); font-size: 0.85rem; font-weight: 400; }

@@ -55,6 +55,27 @@ function toInputDate(value) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+// Short, readable date for the succession schedule, e.g. "Apr 15".
+function fmtShort(value) {
+  if (!value) return '—';
+  return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+// Reduce each succession batch to its sow date and harvest window — feature 35,
+// the continuous-harvest planner. Reuses the engine's buildSuccession output.
+function successionRows(batches) {
+  return batches.map((b, i) => {
+    const sow = b.events.find((e) => ['direct-sow', 'sow-indoors', 'transplant'].includes(e.key));
+    const harvest = b.events.find((e) => e.key === 'harvest');
+    return {
+      i,
+      sow: sow ? sow.date : null,
+      hFrom: harvest ? harvest.date : null,
+      hTo: harvest ? harvest.endDate || harvest.date : null,
+    };
+  });
+}
+
 function CalendarView() {
   const [season, setSeason] = useState(null);
   const [rows, setRows] = useState([]);
@@ -286,7 +307,8 @@ function CalendarView() {
                     <span style={{ color: 'var(--text-faint)', fontSize: '11px' }}>
                       {' '}×{row.batches.length}
                     </span>
-                  )}{' '}
+                  )}
+                  {cat?.succession && <span title="Succession crop — sow in batches for a continuous harvest"> 🔁</span>}{' '}
                   {isOpen ? '▾' : '▸'}
                 </span>
               </div>
@@ -392,6 +414,38 @@ function CalendarView() {
                     Clear adjustments
                   </button>
                 )}
+
+                {/* Feature 35 — continuous-harvest succession schedule */}
+                {row.batches.length > 1 ? (
+                  (() => {
+                    const sr = successionRows(row.batches);
+                    const interval = cat?.successionIntervalDays;
+                    return (
+                      <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--glass-brd)' }}>
+                        <strong>🔁 Continuous harvest</strong>
+                        <p style={{ margin: '4px 0 6px', color: 'var(--text-muted)', fontSize: '12px' }}>
+                          Re-sow {interval ? `every ~${interval} days` : 'at intervals'} for a steady supply —{' '}
+                          {sr.length} sowings, harvesting {fmtShort(sr[0].hFrom)} – {fmtShort(sr[sr.length - 1].hTo)}.
+                        </p>
+                        <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: 'var(--text)' }}>
+                          {sr.map((r) => (
+                            <li key={r.i} style={{ marginBottom: '2px' }}>
+                              Sow {fmtShort(r.sow)} → harvest {fmtShort(r.hFrom)} – {fmtShort(r.hTo)}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    );
+                  })()
+                ) : cat?.succession ? (
+                  <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--glass-brd)' }}>
+                    <strong>🔁 Continuous harvest</strong>
+                    <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '12px' }}>
+                      {row.plantName} can be succession-sown. Set “How it's grown” to{' '}
+                      <em>Direct sow outdoors</em> above to plan re-sowings across the season.
+                    </p>
+                  </div>
+                ) : null}
               </div>
             )}
           </div>

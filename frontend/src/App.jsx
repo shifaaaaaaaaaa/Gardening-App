@@ -18,6 +18,7 @@ import Logo from './Logo';
 import { useUnits } from './UnitsContext';
 import { useTheme } from './ThemeContext';
 import { formatLengthRange } from './units';
+import { estimatedYieldKgPerPlant, growToEat, formatWeight } from './yieldHelpers';
 
 // The most-used planning tabs stay on the top row; the rest live under "More".
 const PRIMARY_TABS = [
@@ -101,6 +102,9 @@ function App() {
   const [category, setCategory] = useState('all');
   const [moreOpen, setMoreOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  // "Grow what you eat" calculator inputs (feature 36).
+  const [eatServings, setEatServings] = useState(3);
+  const [eatWeeks, setEatWeeks] = useState(12);
   const { system, toggle } = useUnits();
   const { mode, cycle } = useTheme();
 
@@ -189,6 +193,7 @@ function App() {
 
     if (selected) {
       const isWished = wishlist.includes(selected.id);
+      const eat = growToEat(selected, Number(eatServings) || 0, Number(eatWeeks) || 0);
       return (
         <div className="view-surface">
           <button onClick={() => setSelected(null)}>← Back to the catalog</button>
@@ -209,6 +214,34 @@ function App() {
             <li>Pollinator value: {selected.pollinatorValue}</li>
           </ul>
           <p>{selected.notes}</p>
+
+          {/* Feature 36 — "grow what you eat" sizing for this crop. */}
+          {eat && (
+            <div className="grow-calc">
+              <h3>How many should I grow?</h3>
+              <p className="grow-calc-row">
+                We eat{' '}
+                <input
+                  type="number" min="0"
+                  value={eatServings}
+                  onChange={(e) => setEatServings(e.target.value)}
+                />{' '}
+                servings a week, for{' '}
+                <input
+                  type="number" min="1"
+                  value={eatWeeks}
+                  onChange={(e) => setEatWeeks(e.target.value)}
+                />{' '}
+                weeks.
+              </p>
+              <p className="grow-calc-out">
+                Grow about <strong>{eat.plants}</strong> {selected.name.toLowerCase()} plant{eat.plants === 1 ? '' : 's'}
+                <span className="grow-calc-note">
+                  {' '}— ≈ {formatWeight(eat.perPlantKg, system)} per plant, {formatWeight(eat.totalKg, system)} total for the season.
+                </span>
+              </p>
+            </div>
+          )}
 
           {/* Verified care tips from cooperative-extension publications. */}
           {selected.careTips && (
