@@ -19,18 +19,20 @@ import { useUnits } from './UnitsContext';
 import { useTheme } from './ThemeContext';
 import { formatLengthRange } from './units';
 
-const TABS = [
+// The most-used planning tabs stay on the top row; the rest live under "More".
+const PRIMARY_TABS = [
   ['plants', 'Plants'],
   ['gardens', 'My Gardens'],
   ['calendar', 'Calendar'],
   ['designer', 'Designer'],
   ['tasks', 'Tasks'],
+];
+const MORE_TABS = [
   ['journal', 'Journal'],
   ['history', 'History'],
   ['tools', 'Tools'],
   ['reference', 'Reference'],
   ['weather', 'Weather'],
-  ['assistant', 'Assistant'],
 ];
 
 const THEME_LABEL = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' };
@@ -97,8 +99,15 @@ function App() {
   const [showWishlistOnly, setShowWishlistOnly] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const { system, toggle } = useUnits();
   const { mode, cycle } = useTheme();
+
+  function navigate(key) {
+    setView(key);
+    setMoreOpen(false);
+  }
 
   useEffect(() => {
     fetch('http://localhost:3001/api/plants')
@@ -128,14 +137,38 @@ function App() {
   }
 
   // The navigation bar appears on every screen.
+  const inMore = MORE_TABS.some(([k]) => k === view);
   const nav = (
     <nav>
-      <Logo onClick={() => { setView('plants'); setSelected(null); }} />
-      {TABS.map(([key, label]) => (
-        <button key={key} onClick={() => setView(key)} disabled={view === key}>
+      <Logo onClick={() => { setView('plants'); setSelected(null); setMoreOpen(false); }} />
+      {PRIMARY_TABS.map(([key, label]) => (
+        <button key={key} onClick={() => navigate(key)} disabled={view === key}>
           {label}
         </button>
       ))}
+      <div className="more-wrap">
+        <button
+          className={`nav-more${inMore ? ' active' : ''}`}
+          onClick={() => setMoreOpen((o) => !o)}
+          aria-haspopup="true"
+          aria-expanded={moreOpen}
+        >
+          More ▾
+        </button>
+        {moreOpen && (
+          <div className="more-menu glass">
+            {MORE_TABS.map(([key, label]) => (
+              <button
+                key={key}
+                className={view === key ? 'active' : ''}
+                onClick={() => navigate(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <button
         className="nav-spacer nav-toggle"
         onClick={toggle}
@@ -146,6 +179,7 @@ function App() {
       <button className="nav-toggle" onClick={cycle} title="Switch theme (auto / light / dark)">
         {THEME_LABEL[mode]}
       </button>
+      {moreOpen && <div className="more-backdrop" onClick={() => setMoreOpen(false)} />}
     </nav>
   );
 
@@ -351,7 +385,6 @@ function App() {
       case 'tools':     return <ToolsView />;
       case 'reference': return <ReferenceView />;
       case 'weather':   return <WeatherView />;
-      case 'assistant': return <AssistantView />;
       default:          return renderPlants();
     }
   }
@@ -376,6 +409,46 @@ function App() {
         >
           {renderView()}
         </motion.main>
+      </AnimatePresence>
+
+      {/* Floating Assistant — a glowing leaf that pops open the AI assistant. */}
+      <button
+        className={`assistant-fab${assistantOpen ? ' open' : ''}`}
+        onClick={() => setAssistantOpen((o) => !o)}
+        aria-label={assistantOpen ? 'Close the Garden Assistant' : 'Open the Garden Assistant'}
+        title="Garden Assistant"
+      >
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <linearGradient id="fab-leaf" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="var(--green-bright)" />
+              <stop offset="1" stopColor="var(--green)" />
+            </linearGradient>
+          </defs>
+          <path d="M24 38 C24 30 24 26 24 19" fill="none" stroke="#04130b" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M24 27 C17 27 12.5 22.5 11.5 15.5 C19 15.5 24 20 24 27 Z" fill="#04130b" opacity="0.85" />
+          <path d="M24 23 C31 23 35.5 18.5 36.5 11.5 C29 11.5 24 16 24 23 Z" fill="#04130b" />
+        </svg>
+      </button>
+
+      <AnimatePresence>
+        {assistantOpen && (
+          <motion.div
+            className="assistant-popout glass"
+            initial={{ opacity: 0, y: 20, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="assistant-popout-head">
+              <span>🌿 Garden Assistant</span>
+              <button onClick={() => setAssistantOpen(false)} aria-label="Close">✕</button>
+            </div>
+            <div className="assistant-popout-body">
+              <AssistantView />
+            </div>
+          </motion.div>
+        )}
       </AnimatePresence>
     </>
   );

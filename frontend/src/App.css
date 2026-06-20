@@ -316,3 +316,115 @@ nav button, .chip {
 [data-theme='light'] .gs-far  { fill: color-mix(in oklab, var(--green-deep) 55%, #0c2616); }
 [data-theme='light'] .gs-mid  { fill: color-mix(in oklab, var(--green-deep) 72%, #0c2616); }
 [data-theme='light'] .gs-grass path { fill: color-mix(in oklab, var(--green-deep) 80%, #0c2616); }
+
+/* ============================================================
+   Smart auto-planner panel (Phase 11)
+   ============================================================ */
+.autoplan-panel {
+  margin-top: 8px;
+  max-width: 320px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg-2);
+  border: 1px solid var(--glass-brd);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+.autoplan-panel .ap-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px; font-size: 13px;
+}
+.autoplan-panel .ap-head select { font-size: 12px; padding: 0.3em 0.5em; }
+.ap-items { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.ap-items li { display: flex; align-items: baseline; gap: 7px; font-size: 12px; flex-wrap: wrap; }
+.ap-qty {
+  font-weight: 800; color: var(--green-bright); min-width: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.ap-name { font-weight: 600; color: var(--text); }
+.ap-reason { font-size: 11px; color: var(--text-muted); font-style: italic; }
+.ap-notes { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.45; }
+.ap-empty { font-size: 12px; color: var(--text-muted); margin: 0; }
+.ap-actions { display: flex; gap: 8px; }
+.ap-actions button { font-size: 12px; }
+
+/* ============================================================
+   "More" nav dropdown (fewer top-row buttons)
+   ============================================================ */
+.more-wrap { position: relative; display: inline-flex; }
+.nav-more {
+  background: transparent; border: 1px solid transparent; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible;
+  color: var(--text-muted); border-radius: var(--radius-pill);
+  padding: 0.5em 0.95em; font-weight: 600;
+}
+.nav-more::before { display: none; }
+.nav-more:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--green) 14%, transparent);
+  border-color: var(--glass-brd); color: var(--text); transform: none; box-shadow: none;
+}
+.nav-more.active {
+  color: #04130b; background: linear-gradient(180deg, var(--green-bright), var(--green));
+  border-color: transparent; box-shadow: var(--glow);
+}
+.more-menu {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 40;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 7px; min-width: 168px; border-radius: 16px;
+}
+.more-menu button {
+  text-align: left; background: transparent; border: 1px solid transparent;
+  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible;
+  color: var(--text-muted); border-radius: 10px; font-weight: 600; padding: 0.55em 0.8em;
+}
+.more-menu button::before { display: none; }
+.more-menu button:hover {
+  background: color-mix(in oklab, var(--green) 14%, transparent);
+  color: var(--text); transform: none; box-shadow: none;
+}
+.more-menu button.active { color: var(--green-bright); }
+.more-backdrop { position: fixed; inset: 0; z-index: 35; }
+
+/* ============================================================
+   Floating Assistant — a glowing leaf FAB + popout panel
+   ============================================================ */
+.assistant-fab {
+  position: fixed; right: 22px; bottom: 22px; z-index: 50;
+  width: 60px; height: 60px; padding: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--green-bright), var(--green));
+  border: 1px solid color-mix(in oklab, var(--green-bright) 60%, transparent);
+  box-shadow: var(--glow), 0 12px 30px -10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+  overflow: visible;
+  animation: fabGlow 4s var(--ease) infinite alternate;
+}
+.assistant-fab::before { display: none; }
+.assistant-fab svg { width: 32px; height: 32px; }
+.assistant-fab:hover:not(:disabled) { transform: translateY(-2px) scale(1.05); filter: brightness(1.05); }
+.assistant-fab.open { transform: scale(0.94); }
+@keyframes fabGlow {
+  0%   { box-shadow: var(--glow), 0 12px 30px -10px rgba(0,0,0,0.6), 0 0 0 0 color-mix(in oklab, var(--green) 40%, transparent); }
+  100% { box-shadow: var(--glow), 0 12px 30px -10px rgba(0,0,0,0.6), 0 0 26px 4px color-mix(in oklab, var(--green-bright) 35%, transparent); }
+}
+
+.assistant-popout {
+  position: fixed; right: 22px; bottom: 92px; z-index: 50;
+  width: 400px; max-width: calc(100vw - 32px);
+  max-height: min(74vh, 680px);
+  display: flex; flex-direction: column;
+  transform-origin: bottom right;
+  border-radius: 20px; overflow: hidden;
+}
+.assistant-popout-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; font-weight: 700; color: var(--text);
+  border-bottom: 1px solid var(--glass-brd);
+  background: var(--glass-bg-2);
+}
+.assistant-popout-head button {
+  width: 28px; height: 28px; padding: 0; border-radius: 8px; font-size: 13px;
+}
+.assistant-popout-body { overflow: auto; padding: 14px 16px; }
+@media (max-width: 700px) {
+  .assistant-popout { bottom: 84px; right: 12px; }
+}

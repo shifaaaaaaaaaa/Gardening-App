@@ -10,6 +10,7 @@ import {
   squarePx,
   companionHints,
   rotationReport,
+  autoPlanBed,
 } from './bedHelpers';
 
 const API = 'http://localhost:3001';
@@ -121,6 +122,13 @@ function BedDesigner() {
   const [bedUnit, setBedUnit] = useState(defaultBedUnit(system));
   const [activeName, setActiveName] = useState(null);
 
+  // Smart auto-planner state (Phase 11).
+  const [planBedId, setPlanBedId] = useState(null);
+  const [plan, setPlan] = useState(null);
+  const [planGoal, setPlanGoal] = useState('all');
+  const [planVariant, setPlanVariant] = useState(0);
+  const [applying, setApplying] = useState(false);
+
   // Crop-rotation history panel state.
   const [openHistoryId, setOpenHistoryId] = useState(null);
   const [histYear, setHistYear] = useState(new Date().getFullYear() - 1);
@@ -211,6 +219,38 @@ function BedDesigner() {
       onCommit: () => fetch(`${API}/api/beds/${id}`, { method: 'DELETE' }),
       onUndo: () => load(),
     });
+  }
+
+  // ----- Smart auto-planner (Phase 11) -----
+  function openPlan(bed, goal = planGoal, variant = 0) {
+    setPlanBedId(bed.id);
+    setPlanGoal(goal);
+    setPlanVariant(variant);
+    setPlan(autoPlanBed(bed, catalog, { goal, variant }));
+  }
+  function changeGoal(bed, goal) {
+    openPlan(bed, goal, 0);
+  }
+  function shufflePlan(bed) {
+    const v = planVariant + 1;
+    setPlanVariant(v);
+    setPlan(autoPlanBed(bed, catalog, { goal: planGoal, variant: v }));
+  }
+  // Apply the plan: create a placement (with its quantity) for each item.
+  async function applyPlan(bed) {
+    if (!plan || !plan.items.length) return;
+    setApplying(true);
+    for (const it of plan.items) {
+      await fetch(`${API}/api/beds/${bed.id}/placements`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plantId: it.plantId, quantity: it.quantity }),
+      });
+    }
+    setApplying(false);
+    setPlanBedId(null);
+    setPlan(null);
+    load();
   }
 
   function updateBed(id, changes) {
@@ -539,6 +579,57 @@ function BedDesigner() {
                 {sfgOn && (
                   <div style={{ fontSize: '11px', color: 'var(--text-faint)', marginTop: '2px' }}>
                     {squares.cols} × {squares.rows} = {squares.total} square feet
+                  </div>
+                )}
+
+                {/* Smart auto-planner (Phase 11) */}
+                <div style={{ marginTop: '8px' }}>
+                  <button
+                    className="primary"
+                    style={{ fontSize: '12px' }}
+                    onClick={() => (planBedId === bed.id ? (setPlanBedId(null), setPlan(null)) : openPlan(bed))}
+                  >
+                    ✨ {planBedId === bed.id ? 'Close planner' : 'Auto-plan this bed'}
+                  </button>
+                </div>
+                {planBedId === bed.id && plan && (
+                  <div className="autoplan-panel">
+                    <div className="ap-head">
+                      <strong>Suggested plan</strong>
+                      <select value={planGoal} onChange={(e) => changeGoal(bed, e.target.value)}>
+                        <option value="all">Balanced</option>
+                        <option value="vegetable">Vegetables</option>
+                        <option value="herb">Herbs</option>
+                        <option value="flower">Flowers</option>
+                        <option value="pollinator">Pollinator</option>
+                      </select>
+                    </div>
+                    {plan.items.length === 0 ? (
+                      <p className="ap-empty">{plan.notes[0]}</p>
+                    ) : (
+                      <>
+                        <ul className="ap-items">
+                          {plan.items.map((it) => (
+                            <li key={it.plantId}>
+                              <span className="ap-qty">×{it.quantity}</span>
+                              <span className="ap-name">{it.name}</span>
+                              {it.reasons.length > 0 && (
+                                <span className="ap-reason">{it.reasons.join(' · ')}</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="ap-notes">
+                          {plan.notes.map((n, i) => <div key={i}>{n}</div>)}
+                        </div>
+                        <div className="ap-actions">
+                          <button className="primary" disabled={applying} onClick={() => applyPlan(bed)}>
+                            {applying ? 'Applying…' : 'Apply to bed'}
+                          </button>
+                          <button disabled={applying} onClick={() => shufflePlan(bed)}>↻ Shuffle</button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
 

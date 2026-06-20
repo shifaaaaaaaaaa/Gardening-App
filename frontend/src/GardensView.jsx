@@ -26,6 +26,10 @@ function GardensView() {
   const [name, setName] = useState('');
   const [context, setContext] = useState('small-plot');
   const [zone, setZone] = useState('');
+  // Address-based zone detection (so you don't have to guess the zone).
+  const [detectAddr, setDetectAddr] = useState('');
+  const [detecting, setDetecting] = useState(false);
+  const [detectInfo, setDetectInfo] = useState(null);
 
   // Fields for the "add a season" form.
   const [seasonYear, setSeasonYear] = useState(new Date().getFullYear());
@@ -71,6 +75,23 @@ function GardensView() {
     return fetch(`${API}/api/gardens`)
       .then((r) => r.json())
       .then(setGardens);
+  }
+
+  // Look up the hardiness zone from a typed address, and fill the zone field.
+  function detectZone() {
+    const q = detectAddr.trim();
+    if (q.length < 2) return;
+    setDetecting(true);
+    setDetectInfo(null);
+    fetch(`${API}/api/zone-from-address?q=${encodeURIComponent(q)}`)
+      .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (!ok) { setDetectInfo({ error: d.error || 'Could not detect the zone.' }); return; }
+        setZone(d.zone);
+        setDetectInfo(d);
+      })
+      .catch(() => setDetectInfo({ error: 'Network error — is the backend running?' }))
+      .finally(() => setDetecting(false));
   }
 
   function createGarden(e) {
@@ -603,7 +624,33 @@ function GardensView() {
             </select>
           </label>
         </div>
-        <button type="submit">Create garden</button>
+        <div style={{ marginTop: 4 }}>
+          <label>
+            Don't know it? Detect from your address:{' '}
+            <input
+              value={detectAddr}
+              onChange={(e) => setDetectAddr(e.target.value)}
+              placeholder="city, town, or postal code"
+            />
+          </label>{' '}
+          <button
+            type="button"
+            onClick={detectZone}
+            disabled={detecting || detectAddr.trim().length < 2}
+          >
+            {detecting ? 'Detecting…' : '📍 Detect my zone'}
+          </button>
+          {detectInfo && !detectInfo.error && (
+            <p style={{ fontSize: 12, color: 'var(--green-bright)', margin: '5px 0 0' }}>
+              ✓ {detectInfo.locationName} → <strong>Zone {detectInfo.zone}</strong>{' '}
+              (avg. winter low ≈ {detectInfo.avgMinC} °C, from {detectInfo.yearsUsed} years of data)
+            </p>
+          )}
+          {detectInfo && detectInfo.error && (
+            <p style={{ fontSize: 12, color: 'var(--danger)', margin: '5px 0 0' }}>{detectInfo.error}</p>
+          )}
+        </div>
+        <button type="submit" style={{ marginTop: 10 }}>Create garden</button>
       </form>
     </div>
   );

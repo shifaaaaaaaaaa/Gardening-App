@@ -9,6 +9,7 @@ const { buildICS } = require('./ics');
 const {
   fetchWeather,
   geocode,
+  averageAnnualMinC,
   dailyForecast,
   frostAlerts,
   wateringRecommendation,
@@ -111,6 +112,47 @@ app.get('/api/geocode', async (req, res) => {
     res.json(results);
   } catch (e) {
     res.status(503).json({ error: 'Geocoding service unavailable', detail: e.message });
+  }
+});
+
+// Map an average annual minimum temperature (°C) to the USDA zone whose range
+// contains it (clamped to the coldest/warmest zone we know).
+function zoneForMinC(avgMinC) {
+  for (const z of zones) {
+    if (avgMinC >= z.minTempC[0] && avgMinC < z.minTempC[1]) return z;
+  }
+  return avgMinC < zones[0].minTempC[0] ? zones[0] : zones[zones.length - 1];
+}
+
+// Detect a gardener's hardiness zone from a typed address/place — so they
+// don't have to guess. Geocodes the address, derives the average annual
+// minimum temperature from years of historical data, and maps it to a zone
+// (with that zone's default frost dates and the resolved location).
+app.get('/api/zone-from-address', async (req, res) => {
+  const q = (req.query.q || '').toString().trim();
+  if (q.length < 2) {
+    return res.status(400).json({ error: 'Enter an address or place name (at least 2 characters).' });
+  }
+  try {
+    const matches = await geocode(q);
+    if (!matches.length) {
+      return res.status(404).json({ error: 'No place found for that address. Try a nearby town or a postal code.' });
+    }
+    const m = matches[0];
+    const { avgMinC, yearsUsed } = await averageAnnualMinC(m.latitude, m.longitude);
+    const z = zoneForMinC(avgMinC);
+    res.json({
+      zone: z.zone,
+      avgMinC: Math.round(avgMinC * 10) / 10,
+      yearsUsed,
+      lastSpringFrost: z.lastSpringFrost,
+      firstFallFrost: z.firstFallFrost,
+      locationName: [m.name, m.admin1, m.country].filter(Boolean).join(', '),
+      latitude: m.latitude,
+      longitude: m.longitude,
+    });
+  } catch (e) {
+    res.status(503).json({ error: 'Could not determine the zone for that location.', detail: e.message });
   }
 });
 
@@ -470,11 +512,14 @@ app.post('/api/beds/:id/placements', async (req, res) => {
   if (!plantId) {
     return res.status(400).json({ error: 'A placement needs a plant.' });
   }
+  // Optional quantity — a drag-drop sends none (adds 1); the auto-planner
+  // sends a count so a whole plan applies in one call per plant.
+  const qty = Math.max(1, Math.floor(Number(req.body.quantity) || 1));
   const plant = await prisma.plant.findUnique({ where: { id: plantId } });
   if (!plant) {
     return res.status(404).json({ error: 'Plant not found' });
   }
-  // If this plant is already on the bed, add one more; otherwise create.
+  // If this plant is already on the bed, add to it; otherwise create.
   const existing = await prisma.placement.findFirst({
     where: { bedId: bed.id, plantId },
   });
@@ -482,11 +527,11 @@ app.post('/api/beds/:id/placements', async (req, res) => {
   if (existing) {
     placement = await prisma.placement.update({
       where: { id: existing.id },
-      data: { quantity: existing.quantity + 1 },
+      data: { quantity: existing.quantity + qty },
     });
   } else {
     placement = await prisma.placement.create({
-      data: { bedId: bed.id, plantId },
+      data: { bedId: bed.id, plantId, quantity: qty },
     });
   }
 

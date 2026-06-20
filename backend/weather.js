@@ -5,6 +5,7 @@
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
 
 const TTL_MS = 60 * 60 * 1000; // 1 hour
 const weatherCache = new Map();
@@ -70,6 +71,46 @@ async function geocode(query) {
   }));
   geocodeCache.set(key, { at: Date.now(), results });
   return results;
+}
+
+// Average annual extreme minimum temperature for a location — the figure USDA
+// hardiness zones are actually defined by. We pull several years of daily lows
+// from Open-Meteo's free historical archive, take each year's coldest day, and
+// average those. Cached for the session like the forecast.
+const minTempCache = new Map();
+async function averageAnnualMinC(lat, lon, years = 6) {
+  const key = `${cacheKey(lat, lon)}:${years}`;
+  const cached = minTempCache.get(key);
+  if (cached && Date.now() - cached.at < TTL_MS) return cached.data;
+
+  const endYear = new Date().getFullYear() - 1; // last complete year
+  const startYear = endYear - (years - 1);
+  const params = new URLSearchParams({
+    latitude: String(lat),
+    longitude: String(lon),
+    start_date: `${startYear}-01-01`,
+    end_date: `${endYear}-12-31`,
+    daily: 'temperature_2m_min',
+    timezone: 'auto',
+  });
+  const res = await fetch(`${ARCHIVE_URL}?${params}`);
+  if (!res.ok) throw new Error(`Open-Meteo archive returned ${res.status} ${res.statusText}`);
+  const data = await res.json();
+  const times = data.daily?.time || [];
+  const mins = data.daily?.temperature_2m_min || [];
+  const yearlyMin = {};
+  for (let i = 0; i < times.length; i++) {
+    const yr = times[i].slice(0, 4);
+    const v = mins[i];
+    if (v == null) continue;
+    if (yearlyMin[yr] == null || v < yearlyMin[yr]) yearlyMin[yr] = v;
+  }
+  const vals = Object.values(yearlyMin);
+  if (!vals.length) throw new Error('No historical temperature data for this location.');
+  const avgMinC = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const result = { avgMinC, yearsUsed: vals.length };
+  minTempCache.set(key, { at: Date.now(), data: result });
+  return result;
 }
 
 // Pull just the frost-relevant daily slice — used by the alerts endpoint
@@ -181,6 +222,7 @@ function describeCode(code) {
 module.exports = {
   fetchWeather,
   geocode,
+  averageAnnualMinC,
   dailyForecast,
   frostAlerts,
   wateringRecommendation,
