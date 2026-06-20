@@ -77,6 +77,19 @@ export function rotationReport(placedPlants, history, currentYear) {
   return { warnings, recentFamilies: recent };
 }
 
+// ----- Phase 11: per-bed sun mapping (feature 37) -----
+// Translate observed daily sun-hours into the sun level the catalog uses.
+// 6+ hours is full sun; 3–6 is partial; under 3 is shade.
+export const SUN_LEVEL_LABEL = { full: 'full sun', part: 'partial shade', shade: 'shade' };
+export function sunLevelFromHours(hours) {
+  if (hours == null || hours === '') return null;
+  const n = Number(hours);
+  if (!isFinite(n)) return null;
+  if (n >= 6) return 'full';
+  if (n >= 3) return 'part';
+  return 'shade';
+}
+
 // ============================================================
 // Phase 11: Smart bed auto-planner (feature 30)
 // ------------------------------------------------------------

@@ -11,6 +11,8 @@ import {
   companionHints,
   rotationReport,
   autoPlanBed,
+  sunLevelFromHours,
+  SUN_LEVEL_LABEL,
 } from './bedHelpers';
 
 const API = 'http://localhost:3001';
@@ -122,6 +124,30 @@ function BedDesigner() {
   const [bedUnit, setBedUnit] = useState(defaultBedUnit(system));
   const [activeName, setActiveName] = useState(null);
 
+  // Per-bed observed sun-hours (feature 37), remembered per browser like the
+  // square-foot toggle. Maps bedId -> hours/day (string).
+  const [sunHours, setSunHours] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('bedSunHours') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  function setBedSunHours(bedId, val) {
+    setSunHours((cur) => {
+      const next = { ...cur };
+      if (val === '' || val == null) delete next[bedId];
+      else next[bedId] = val;
+      localStorage.setItem('bedSunHours', JSON.stringify(next));
+      return next;
+    });
+  }
+  // A bed with its sun level refined by any logged sun-hours, for the planner.
+  function effectiveBed(bed) {
+    const lvl = sunLevelFromHours(sunHours[bed.id]);
+    return lvl ? { ...bed, sun: lvl } : bed;
+  }
+
   // Smart auto-planner state (Phase 11).
   const [planBedId, setPlanBedId] = useState(null);
   const [plan, setPlan] = useState(null);
@@ -226,7 +252,7 @@ function BedDesigner() {
     setPlanBedId(bed.id);
     setPlanGoal(goal);
     setPlanVariant(variant);
-    setPlan(autoPlanBed(bed, catalog, { goal, variant }));
+    setPlan(autoPlanBed(effectiveBed(bed), catalog, { goal, variant }));
   }
   function changeGoal(bed, goal) {
     openPlan(bed, goal, 0);
@@ -234,7 +260,7 @@ function BedDesigner() {
   function shufflePlan(bed) {
     const v = planVariant + 1;
     setPlanVariant(v);
-    setPlan(autoPlanBed(bed, catalog, { goal: planGoal, variant: v }));
+    setPlan(autoPlanBed(effectiveBed(bed), catalog, { goal: planGoal, variant: v }));
   }
   // Apply the plan: create a placement (with its quantity) for each item.
   async function applyPlan(bed) {
@@ -574,6 +600,26 @@ function BedDesigner() {
                   <button onClick={() => removeBed(bed.id)} title="Delete this bed">
                     Remove bed
                   </button>
+                </div>
+
+                {/* Per-bed sun mapping (feature 37) */}
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '3px' }}>
+                  ☀ Observed sun:{' '}
+                  <input
+                    type="number" min="0" max="16" step="0.5"
+                    value={sunHours[bed.id] ?? ''}
+                    placeholder="h/day"
+                    title="Log how many hours of direct sun this bed actually gets"
+                    onChange={(e) => setBedSunHours(bed.id, e.target.value)}
+                    style={{ width: 56 }}
+                  />{' '}
+                  h/day
+                  {sunLevelFromHours(sunHours[bed.id]) && (
+                    <span style={{ color: 'var(--green-bright)' }}>
+                      {' '}→ {SUN_LEVEL_LABEL[sunLevelFromHours(sunHours[bed.id])]}
+                      {sunLevelFromHours(sunHours[bed.id]) !== bed.sun && ' (used for auto-plan)'}
+                    </span>
+                  )}
                 </div>
 
                 {sfgOn && (
