@@ -165,7 +165,7 @@ function FertilizerCalculator({ allBeds, units }) {
   return (
     <div>
       <h3>Fertilizer calculator</h3>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         How much of a given fertilizer to spread on a bed to hit a target nitrogen rate.
         The N-P-K numbers on a bag mean nitrogen, phosphate (P₂O₅), and potash (K₂O) as
         percentages by weight.
@@ -294,20 +294,20 @@ function FertilizerCalculator({ allBeds, units }) {
 
       <ResultPanel>
         {!result ? (
-          <p style={{ margin: 0, color: '#666' }}>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
             Enter a bed length and width to see the suggested amount.
           </p>
         ) : (
           <>
-            <div style={{ fontSize: 13, color: '#444' }}>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
               Bed area: <strong>{fmtArea(result.areaM2, units)}</strong>
             </div>
             <div style={{ marginTop: 10, fontSize: 16 }}>
               Apply{' '}
-              <strong style={{ color: '#244f30' }}>{fmtWeight(result.fertGrams, units)}</strong>{' '}
+              <strong style={{ color: 'var(--green-bright)' }}>{fmtWeight(result.fertGrams, units)}</strong>{' '}
               of {FERT_PRESETS.find((p) => p.id === presetId)?.name || 'this fertilizer'}.
             </div>
-            <div style={{ marginTop: 6, fontSize: 13, color: '#444' }}>
+            <div style={{ marginTop: 6, fontSize: 13, color: 'var(--text-muted)' }}>
               That delivers ~{fmtWeight(result.targetNG, units)} of N,{' '}
               {fmtWeight(result.fertP, units)} of P₂O₅, and{' '}
               {fmtWeight(result.fertK, units)} of K₂O.
@@ -377,7 +377,7 @@ function SoilVolumeCalculator({ allBeds, units }) {
   return (
     <div>
       <h3>Compost / mulch / soil-volume calculator</h3>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         How much material to top a bed at a target depth, or fill a brand-new raised bed.
       </p>
 
@@ -454,19 +454,19 @@ function SoilVolumeCalculator({ allBeds, units }) {
 
       <ResultPanel>
         {!result ? (
-          <p style={{ margin: 0, color: '#666' }}>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
             Enter the bed's length, width, and the depth of material you want to spread.
           </p>
         ) : (
           <>
-            <div style={{ fontSize: 13, color: '#444' }}>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
               Bed area: <strong>{fmtArea(result.areaM2, units)}</strong>
             </div>
             <div style={{ marginTop: 10, fontSize: 16 }}>
-              You'll need <strong style={{ color: '#244f30' }}>{fmtVolume(result.volumeM3, units)}</strong>{' '}
+              You'll need <strong style={{ color: 'var(--green-bright)' }}>{fmtVolume(result.volumeM3, units)}</strong>{' '}
               of {VOLUME_MATERIALS.find((m) => m.id === materialId)?.name.toLowerCase() || 'material'}.
             </div>
-            <div style={{ marginTop: 6, fontSize: 13, color: '#444' }}>
+            <div style={{ marginTop: 6, fontSize: 13, color: 'var(--text-muted)' }}>
               That's roughly <strong>{result.bagsApprox}</strong> standard{' '}
               {units === 'metric' ? '50-L' : '2-cu-ft'} bag(s) from a garden centre, or about{' '}
               <strong>{(result.volumeM3 / 0.764555).toFixed(2)} cubic yard(s)</strong> in bulk-delivery terms.
@@ -565,7 +565,7 @@ function PhAdjusterCalculator({ allBeds, gardens, units }) {
   return (
     <div>
       <h3>pH adjuster (lime / sulfur)</h3>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         Tells you how much garden lime to raise an acidic soil, or how much elemental sulfur
         to lower an alkaline one. Vegetables generally prefer pH 6.0–6.8; blueberries like 4.5–5.5;
         most lawns are happy at 6.5–7.0.
@@ -653,28 +653,28 @@ function PhAdjusterCalculator({ allBeds, gardens, units }) {
         </label>
       </div>
       {phSource && (
-        <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>Pre-filled {phSource}.</div>
+        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Pre-filled {phSource}.</div>
       )}
 
       <ResultPanel>
         {!result ? (
-          <p style={{ margin: 0, color: '#666' }}>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
             Enter the bed dimensions, current pH, and target pH.
           </p>
         ) : result.unchanged ? (
-          <p style={{ margin: 0, color: '#2a6b3a' }}>
+          <p style={{ margin: 0, color: 'var(--green-bright)' }}>
             Already at target — no adjustment needed.
           </p>
         ) : (
           <>
-            <div style={{ fontSize: 13, color: '#444' }}>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
               Bed area: <strong>{fmtArea(result.areaM2, units)}</strong> · soil type:{' '}
               <strong>{soilType}</strong> · target shift: {result.diff > 0 ? '+' : ''}
               {result.diff.toFixed(1)} pH units
             </div>
             <div style={{ marginTop: 10, fontSize: 16 }}>
               Apply{' '}
-              <strong style={{ color: '#244f30' }}>{fmtWeight(result.grams, units)}</strong>{' '}
+              <strong style={{ color: 'var(--green-bright)' }}>{fmtWeight(result.grams, units)}</strong>{' '}
               of {result.material === 'lime' ? 'garden lime (ground limestone)' : 'elemental sulfur'}.
             </div>
             {result.requiresMultipleSeasons && (
@@ -766,7 +766,7 @@ function SpacingCalculator({ allBeds, plants, units }) {
   return (
     <div>
       <h3>Plant spacing → quantity</h3>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         Pick a crop and a bed; we'll work out how many plants fit using both traditional
         row spacing and the more intensive square-foot-gardening layout.
       </p>
@@ -841,12 +841,12 @@ function SpacingCalculator({ allBeds, plants, units }) {
 
       <ResultPanel>
         {!result ? (
-          <p style={{ margin: 0, color: '#666' }}>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
             Pick a plant and enter bed dimensions to see how many fit.
           </p>
         ) : (
           <>
-            <div style={{ fontSize: 13, color: '#444' }}>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
               Bed area: <strong>{fmtArea(result.areaM2, units)}</strong> · {result.plant.name}{' '}
               recommended spacing:{' '}
               <strong>
@@ -857,22 +857,22 @@ function SpacingCalculator({ allBeds, plants, units }) {
 
             <div style={{ marginTop: 12, display: 'flex', gap: 18, flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontSize: 11, color: '#666', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                   Traditional rows
                 </div>
-                <div style={{ fontSize: 26, fontWeight: 700, color: '#244f30' }}>
+                <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--green-bright)' }}>
                   {result.traditional}
                 </div>
-                <div style={{ fontSize: 12, color: '#666' }}>plants</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>plants</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, color: '#666', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                   Square-foot gardening
                 </div>
-                <div style={{ fontSize: 26, fontWeight: 700, color: '#244f30' }}>
+                <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--green-bright)' }}>
                   {result.sfgTotal}
                 </div>
-                <div style={{ fontSize: 12, color: '#666' }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   plants ({result.squares} square{result.squares === 1 ? '' : 's'}
                   {result.perSquare ? `, ${result.perSquare}/sq ft` : ', big plants'})
                 </div>
@@ -984,14 +984,14 @@ function WateringCalculator({ allBeds, gardens, units }) {
   return (
     <div>
       <h3>Watering needs (weather-aware)</h3>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         Uses the live Open-Meteo forecast to figure out how much rain is coming next week,
         compares against a weekly water target, and tells you how much to top up by hand —
         in litres or gallons for the specific bed you choose.
       </p>
 
       {gardensWithLocation.length === 0 ? (
-        <div style={{ padding: 12, background: '#fcf3d6', border: '1px solid #e1c98a', borderRadius: 8 }}>
+        <div style={{ padding: 12, background: 'color-mix(in oklab, var(--gold) 16%, var(--glass-bg-2))', border: '1px solid var(--gold)', borderRadius: 8 }}>
           None of your gardens has a location set yet. Open the <strong>Weather</strong> tab,
           pick a garden, and search a nearby city — this calculator unlocks as soon as one is set.
         </div>
@@ -1069,10 +1069,10 @@ function WateringCalculator({ allBeds, gardens, units }) {
 
           <ResultPanel>
             {loading && <p style={{ margin: 0 }}>Loading forecast…</p>}
-            {weatherError && <p style={{ margin: 0, color: '#a00' }}>{weatherError}</p>}
+            {weatherError && <p style={{ margin: 0, color: 'var(--danger)' }}>{weatherError}</p>}
             {!loading && !weatherError && weather && result && (
               <>
-                <div style={{ fontSize: 13, color: '#444' }}>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                   Forecast rain (next 7 days):{' '}
                   <strong>{fmtMm(result.precipForecastMm)}</strong> · evapotranspiration:{' '}
                   {fmtMm(result.etForecastMm)} · target:{' '}
@@ -1086,7 +1086,7 @@ function WateringCalculator({ allBeds, gardens, units }) {
                   <>
                     <div style={{ marginTop: 10, fontSize: 16 }}>
                       Water shortfall:{' '}
-                      <strong style={{ color: '#244f30' }}>
+                      <strong style={{ color: 'var(--green-bright)' }}>
                         {fmtMm(result.deficitMm)}
                       </strong>{' '}
                       = <strong>{fmtVolume(result.litres)}</strong> for this bed
@@ -1168,7 +1168,7 @@ function GddCalculator({ gardens, units }) {
   return (
     <div>
       <h3>Growing-degree days (next 7 days)</h3>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         GDDs measure accumulated heat. Many crops and pests reach milestones at known GDD
         thresholds (corn silking, squash vine borer emergence, etc.). This shows how much
         heat your forecast adds this week — useful for re-checking weekly. Full-season
@@ -1176,7 +1176,7 @@ function GddCalculator({ gardens, units }) {
       </p>
 
       {gardensWithLocation.length === 0 ? (
-        <div style={{ padding: 12, background: '#fcf3d6', border: '1px solid #e1c98a', borderRadius: 8 }}>
+        <div style={{ padding: 12, background: 'color-mix(in oklab, var(--gold) 16%, var(--glass-bg-2))', border: '1px solid var(--gold)', borderRadius: 8 }}>
           Set at least one garden's location on the <strong>Weather</strong> tab to use this.
         </div>
       ) : (
@@ -1212,17 +1212,17 @@ function GddCalculator({ gardens, units }) {
 
           <ResultPanel>
             {loading && <p style={{ margin: 0 }}>Loading forecast…</p>}
-            {error && <p style={{ margin: 0, color: '#a00' }}>{error}</p>}
+            {error && <p style={{ margin: 0, color: 'var(--danger)' }}>{error}</p>}
             {!loading && !error && result && (
               <>
                 <div style={{ fontSize: 16, marginBottom: 8 }}>
                   This week adds{' '}
-                  <strong style={{ color: '#244f30' }}>{fmtGdd(result.totalForWeek)}</strong>{' '}
+                  <strong style={{ color: 'var(--green-bright)' }}>{fmtGdd(result.totalForWeek)}</strong>{' '}
                   at the {baseC.toFixed(1)}°C base.
                 </div>
                 <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>
+                    <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--glass-brd)' }}>
                       <th style={{ padding: '4px 8px' }}>Date</th>
                       <th style={{ padding: '4px 8px' }}>Avg °C</th>
                       <th style={{ padding: '4px 8px' }}>Day GDD</th>
@@ -1231,7 +1231,7 @@ function GddCalculator({ gardens, units }) {
                   </thead>
                   <tbody>
                     {result.rows.map((r) => (
-                      <tr key={r.date} style={{ borderBottom: '1px solid #eee' }}>
+                      <tr key={r.date} style={{ borderBottom: '1px solid var(--glass-brd)' }}>
                         <td style={{ padding: '4px 8px' }}>{r.date}</td>
                         <td style={{ padding: '4px 8px' }}>
                           {r.avgC != null ? r.avgC.toFixed(1) : '—'}
@@ -1266,8 +1266,8 @@ function ResultPanel({ children }) {
       style={{
         marginTop: 16,
         padding: '14px 16px',
-        background: '#f4f7ee',
-        border: '1px solid #d6e0c8',
+        background: 'color-mix(in oklab, var(--green) 14%, var(--glass-bg-2))',
+        border: '1px solid var(--glass-brd)',
         borderRadius: 8,
       }}
     >
@@ -1277,14 +1277,14 @@ function ResultPanel({ children }) {
 }
 
 function Note({ children, kind }) {
-  const bg = kind === 'warn' ? '#fbf0d8' : 'transparent';
-  const border = kind === 'warn' ? '#e1c98a' : 'transparent';
+  const bg = kind === 'warn' ? 'color-mix(in oklab, var(--gold) 16%, var(--glass-bg-2))' : 'transparent';
+  const border = kind === 'warn' ? 'var(--gold)' : 'transparent';
   return (
     <div
       style={{
         marginTop: 10,
         fontSize: 11,
-        color: '#666',
+        color: 'var(--text-muted)',
         padding: kind === 'warn' ? '8px 10px' : '0',
         background: bg,
         border: `1px solid ${border}`,
@@ -1342,7 +1342,7 @@ function ToolsView() {
   return (
     <div>
       <h2>Garden tools</h2>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         Quick calculators for planning work. More to come — watering, growing-degree days, and
         succession sowing — once we wire weather data in (Phase 9).
       </p>

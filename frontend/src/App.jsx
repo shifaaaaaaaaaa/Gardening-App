@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import './App.css';
 import GardensView from './GardensView';
 import CalendarView from './CalendarView';
@@ -10,8 +11,79 @@ import ToolsView from './ToolsView';
 import ReferenceView from './ReferenceView';
 import WeatherView from './WeatherView';
 import AssistantView from './AssistantView';
+import ShaderBackground from './ShaderBackground';
+import FloatingParticles from './FloatingParticles';
+import Gardenscape from './Gardenscape';
+import Logo from './Logo';
 import { useUnits } from './UnitsContext';
+import { useTheme } from './ThemeContext';
 import { formatLengthRange } from './units';
+
+const TABS = [
+  ['plants', 'Plants'],
+  ['gardens', 'My Gardens'],
+  ['calendar', 'Calendar'],
+  ['designer', 'Designer'],
+  ['tasks', 'Tasks'],
+  ['journal', 'Journal'],
+  ['history', 'History'],
+  ['tools', 'Tools'],
+  ['reference', 'Reference'],
+  ['weather', 'Weather'],
+  ['assistant', 'Assistant'],
+];
+
+const THEME_LABEL = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' };
+
+const CATEGORY_CHIPS = [
+  ['all', 'All'],
+  ['vegetable', 'Vegetables'],
+  ['herb', 'Herbs'],
+  ['flower', 'Flowers'],
+  ['native', 'Natives'],
+  ['pollinator', 'Pollinator ★'],
+];
+
+// Per-plant icon for the catalog cards. We match the plant's NAME first (so a
+// carrot shows 🥕 and a sunflower 🌻), then fall back to its type, then category.
+// Order matters: more specific patterns come before broader ones.
+const NAME_EMOJI = [
+  [/sweet ?potato|\byam\b/, '🍠'], [/potato|spud/, '🥔'],
+  [/tomato/, '🍅'], [/carrot/, '🥕'],
+  [/garlic/, '🧄'], [/onion|shallot|leek|scallion/, '🧅'], [/\bchive/, '🌿'],
+  [/chil|chile|chilli|jalap|cayenne|habanero|serrano|hot pepper/, '🌶️'], [/pepper|capsicum/, '🫑'],
+  [/corn|maize/, '🌽'],
+  [/broccoli|cauliflower|romanesco/, '🥦'],
+  [/cabbage|kale|collard|bok ?choy|chard|spinach|arugula|mustard|endive|radicchio/, '🥬'], [/lettuce/, '🥬'],
+  [/zucchini|courgette/, '🥒'], [/cucumber|gherkin/, '🥒'],
+  [/eggplant|aubergine/, '🍆'],
+  [/pumpkin/, '🎃'], [/squash|gourd|marrow/, '🎃'],
+  [/\bpeas?\b|snap pea|snow pea/, '🫛'], [/bean|lentil|chickpea|soy/, '🫘'],
+  [/mushroom|shiitake|oyster/, '🍄'],
+  [/strawberr/, '🍓'], [/blueberr/, '🫐'], [/grape/, '🍇'],
+  [/watermelon/, '🍉'], [/melon|cantaloupe|honeydew/, '🍈'],
+  [/lemon/, '🍋'], [/lime/, '🍋'], [/orange|mandarin|citrus|tangerine/, '🍊'],
+  [/apple/, '🍎'], [/pear/, '🍐'], [/peach|nectarine|apricot/, '🍑'], [/cherry/, '🍒'],
+  [/olive/, '🫒'], [/avocado/, '🥑'], [/ginger|turmeric/, '🫚'], [/peanut/, '🥜'], [/coconut/, '🥥'],
+  [/sunflower/, '🌻'], [/\brose\b|rose /, '🌹'], [/tulip/, '🌷'], [/daffodil|narcissus|hyacinth|crocus|allium/, '🌷'],
+  [/daisy|chamomile|aster|cosmos|zinnia|coneflower|echinacea|marigold|calendula|chrysanth/, '🌼'],
+  [/hibiscus|peony|dahlia|poppy|geranium|petunia/, '🌺'], [/lavender|salvia|delphinium|foxglove|lupine/, '🪻'],
+  [/lotus|water ?lily/, '🪷'], [/orchid/, '🌸'], [/cactus|succulent|aloe|agave/, '🌵'],
+  [/fern|hosta/, '🌿'],
+  [/basil|mint|oregano|thyme|rosemary|sage|parsley|cilantro|coriander|\bdill\b|tarragon|fennel|marjoram|lemongrass|stevia|catnip/, '🌿'],
+  [/wheat|barley|\boat|\brye\b|sorghum|millet|grain|grass|bamboo|reed/, '🌾'], [/clover/, '🍀'],
+];
+const TYPE_EMOJI = {
+  leafy: '🥬', root: '🥕', allium: '🧅', legume: '🫛', brassica: '🥦',
+  fruiting: '🍅', grass: '🌾', fern: '🌿', bulb: '🌷', vine: '🍇',
+};
+function emojiFor(p) {
+  const n = (p.name || '').toLowerCase();
+  for (const [re, e] of NAME_EMOJI) if (re.test(n)) return e;
+  if (p.category === 'herb') return '🌿';
+  if (p.category === 'flower') return TYPE_EMOJI[p.type] || '🌸';
+  return TYPE_EMOJI[p.type] || '🥗';
+}
 
 function App() {
   const [view, setView] = useState('plants');
@@ -23,7 +95,10 @@ function App() {
     return saved ? JSON.parse(saved) : [];
   });
   const [showWishlistOnly, setShowWishlistOnly] = useState(false);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
   const { system, toggle } = useUnits();
+  const { mode, cycle } = useTheme();
 
   useEffect(() => {
     fetch('http://localhost:3001/api/plants')
@@ -54,287 +129,255 @@ function App() {
 
   // The navigation bar appears on every screen.
   const nav = (
-    <nav style={{ marginBottom: '1rem' }}>
-      <button onClick={() => setView('plants')} disabled={view === 'plants'}>
-        Plants
-      </button>{' '}
-      <button onClick={() => setView('gardens')} disabled={view === 'gardens'}>
-        My Gardens
-      </button>{' '}
-      <button onClick={() => setView('calendar')} disabled={view === 'calendar'}>
-        Calendar
-      </button>{' '}
-      <button onClick={() => setView('designer')} disabled={view === 'designer'}>
-        Designer
-      </button>{' '}
-      <button onClick={() => setView('tasks')} disabled={view === 'tasks'}>
-        Tasks
-      </button>{' '}
-      <button onClick={() => setView('journal')} disabled={view === 'journal'}>
-        Journal
-      </button>{' '}
-      <button onClick={() => setView('history')} disabled={view === 'history'}>
-        History
-      </button>{' '}
-      <button onClick={() => setView('tools')} disabled={view === 'tools'}>
-        Tools
-      </button>{' '}
-      <button onClick={() => setView('reference')} disabled={view === 'reference'}>
-        Reference
-      </button>{' '}
-      <button onClick={() => setView('weather')} disabled={view === 'weather'}>
-        Weather
-      </button>{' '}
-      <button onClick={() => setView('assistant')} disabled={view === 'assistant'}>
-        Assistant
-      </button>{' '}
-      <button onClick={toggle} title="Switch measurement units">
-        Units: {system === 'metric' ? 'Metric (cm, °C)' : 'Imperial (in, °F)'}
+    <nav>
+      <Logo onClick={() => { setView('plants'); setSelected(null); }} />
+      {TABS.map(([key, label]) => (
+        <button key={key} onClick={() => setView(key)} disabled={view === key}>
+          {label}
+        </button>
+      ))}
+      <button
+        className="nav-spacer nav-toggle"
+        onClick={toggle}
+        title="Switch measurement units"
+      >
+        {system === 'metric' ? 'cm · °C' : 'in · °F'}
+      </button>
+      <button className="nav-toggle" onClick={cycle} title="Switch theme (auto / light / dark)">
+        {THEME_LABEL[mode]}
       </button>
     </nav>
   );
 
-  // The Gardens area is a separate component.
-  if (view === 'gardens') {
-    return (
-      <div>
-        {nav}
-        <GardensView />
-      </div>
-    );
-  }
+  // ----- The Plants area (catalog / detail / wishlist) -----
+  function renderPlants() {
+    if (loading) return <p>Loading the catalog…</p>;
 
-  // The Calendar area is a separate component.
-  if (view === 'calendar') {
-    return (
-      <div>
-        {nav}
-        <CalendarView />
-      </div>
-    );
-  }
-
-  // The bed designer is a separate component.
-  if (view === 'designer') {
-    return (
-      <div>
-        {nav}
-        <BedDesigner />
-      </div>
-    );
-  }
-
-  // The tasks list is a separate component.
-  if (view === 'tasks') {
-    return (
-      <div>
-        {nav}
-        <TasksView />
-      </div>
-    );
-  }
-
-  // The journal is a separate component.
-  if (view === 'journal') {
-    return (
-      <div>
-        {nav}
-        <JournalView />
-      </div>
-    );
-  }
-
-  // The history view rolls up plantings and journal entries by season.
-  if (view === 'history') {
-    return (
-      <div>
-        {nav}
-        <HistoryView />
-      </div>
-    );
-  }
-
-  // The tools tab holds calculators (fertilizer, more to come).
-  if (view === 'tools') {
-    return (
-      <div>
-        {nav}
-        <ToolsView />
-      </div>
-    );
-  }
-
-  // The reference tab is the pest & disease catalog.
-  if (view === 'reference') {
-    return (
-      <div>
-        {nav}
-        <ReferenceView />
-      </div>
-    );
-  }
-
-  // The weather tab — current/forecast/frost-alerts per garden (Phase 9).
-  if (view === 'weather') {
-    return (
-      <div>
-        {nav}
-        <WeatherView />
-      </div>
-    );
-  }
-
-  // The assistant tab — the scoped AI agent (gardening Q&A + photo diagnosis).
-  if (view === 'assistant') {
-    return (
-      <div>
-        {nav}
-        <AssistantView />
-      </div>
-    );
-  }
-
-  // ----- Plants area -----
-
-  if (loading) {
-    return (
-      <div>
-        {nav}
-        <p>Loading the catalog…</p>
-      </div>
-    );
-  }
-
-  if (selected) {
-    const isWished = wishlist.includes(selected.id);
-    return (
-      <div>
-        {nav}
-        <button onClick={() => setSelected(null)}>← Back to the catalog</button>
-        <h1>{selected.name}</h1>
-        <button onClick={() => toggleWishlist(selected.id)}>
-          {isWished ? '★ On your wishlist' : '☆ Add to wishlist'}
-        </button>
-        <p>{selected.category} · {selected.type} · {selected.frostTolerance}</p>
-        <ul>
-          <li>Sun: {selected.sun}</li>
-          <li>Spacing: {formatLengthRange(selected.spacingCmMin, selected.spacingCmMax, system)}</li>
-          {selected.daysToMaturityMin && (
-            <li>Days to maturity: {selected.daysToMaturityMin}–{selected.daysToMaturityMax}</li>
-          )}
-          <li>Start method: {selected.startMethod}</li>
-          <li>Family: {selected.family}</li>
-          <li>Native to North America: {selected.native ? 'yes' : 'no'}</li>
-          <li>Pollinator value: {selected.pollinatorValue}</li>
-        </ul>
-        <p>{selected.notes}</p>
-
-        {/* Verified care tips from cooperative-extension publications. */}
-        {/* If the catalog has no verified tip for this plant, we show */}
-        {/* nothing rather than guess — better empty than wrong. */}
-        {selected.careTips && (
-          <div style={{ marginTop: 12, padding: '10px 14px', background: '#f4f7ee', border: '1px solid #d6e0c8', borderRadius: 8 }}>
-            <h3 style={{ margin: '0 0 6px', fontSize: 14, textTransform: 'uppercase', color: '#244f30', letterSpacing: 0.5 }}>
-              Care tips
-            </h3>
-            <p style={{ margin: 0 }}>{selected.careTips}</p>
-            {selected.careTipsSources && selected.careTipsSources.length > 0 && (
-              <p style={{ marginTop: 8, marginBottom: 0, fontSize: 12, color: '#555' }}>
-                Sources:{' '}
-                {selected.careTipsSources.map((src, i) => (
-                  <span key={src.url}>
-                    {i > 0 && '; '}
-                    <a href={src.url} target="_blank" rel="noopener noreferrer">
-                      {src.name}
-                    </a>
-                  </span>
-                ))}
-              </p>
+    if (selected) {
+      const isWished = wishlist.includes(selected.id);
+      return (
+        <div className="view-surface">
+          <button onClick={() => setSelected(null)}>← Back to the catalog</button>
+          <h1>{selected.name}</h1>
+          <button onClick={() => toggleWishlist(selected.id)}>
+            {isWished ? '★ On your wishlist' : '☆ Add to wishlist'}
+          </button>
+          <p>{selected.category} · {selected.type} · {selected.frostTolerance}</p>
+          <ul>
+            <li>Sun: {selected.sun}</li>
+            <li>Spacing: {formatLengthRange(selected.spacingCmMin, selected.spacingCmMax, system)}</li>
+            {selected.daysToMaturityMin && (
+              <li>Days to maturity: {selected.daysToMaturityMin}–{selected.daysToMaturityMax}</li>
             )}
-          </div>
-        )}
+            <li>Start method: {selected.startMethod}</li>
+            <li>Family: {selected.family}</li>
+            <li>Native to North America: {selected.native ? 'yes' : 'no'}</li>
+            <li>Pollinator value: {selected.pollinatorValue}</li>
+          </ul>
+          <p>{selected.notes}</p>
 
-        {/* Watch out for — the pest/disease entries that list this */}
-        {/* plant as a common host. Click the Reference tab for full detail. */}
-        {selected.pestDiseases && selected.pestDiseases.length > 0 && (
-          <div style={{ marginTop: 16 }}>
-            <h3 style={{ marginBottom: 6 }}>Watch out for</h3>
-            <ul style={{ listStyle: 'none', padding: 0 }}>
-              {selected.pestDiseases.map((pd) => (
-                <li
-                  key={pd.id}
-                  style={{
-                    padding: '6px 10px',
-                    marginBottom: 6,
-                    border: '1px solid #eee',
-                    borderRadius: 6,
-                    fontSize: 13,
-                  }}
-                >
-                  <strong>{pd.name}</strong>{' '}
-                  <span style={{ fontSize: 11, color: '#888', textTransform: 'uppercase' }}>
-                    {pd.kind} · {pd.severity}
-                  </span>
-                  <div style={{ color: '#555', marginTop: 2 }}>
-                    {pd.symptoms.length > 120 ? pd.symptoms.slice(0, 120) + '…' : pd.symptoms}
-                  </div>
+          {/* Verified care tips from cooperative-extension publications. */}
+          {selected.careTips && (
+            <div style={{ marginTop: 12, padding: '10px 14px', background: 'var(--glass-bg-2)', border: '1px solid var(--glass-brd)', borderRadius: 8 }}>
+              <h3 style={{ margin: '0 0 6px', fontSize: 14, textTransform: 'uppercase', color: 'var(--green-bright)', letterSpacing: 0.5 }}>
+                Care tips
+              </h3>
+              <p style={{ margin: 0 }}>{selected.careTips}</p>
+              {selected.careTipsSources && selected.careTipsSources.length > 0 && (
+                <p style={{ marginTop: 8, marginBottom: 0, fontSize: 12, color: 'var(--text-muted)' }}>
+                  Sources:{' '}
+                  {selected.careTipsSources.map((src, i) => (
+                    <span key={src.url}>
+                      {i > 0 && '; '}
+                      <a href={src.url} target="_blank" rel="noopener noreferrer">
+                        {src.name}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Watch out for — pest/disease entries that host this plant. */}
+          {selected.pestDiseases && selected.pestDiseases.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <h3 style={{ marginBottom: 6 }}>Watch out for</h3>
+              <ul style={{ listStyle: 'none', padding: 0 }}>
+                {selected.pestDiseases.map((pd) => (
+                  <li
+                    key={pd.id}
+                    style={{
+                      padding: '6px 10px',
+                      marginBottom: 6,
+                      border: '1px solid var(--glass-brd)',
+                      borderRadius: 6,
+                      fontSize: 13,
+                    }}
+                  >
+                    <strong>{pd.name}</strong>{' '}
+                    <span style={{ fontSize: 11, color: 'var(--text-faint)', textTransform: 'uppercase' }}>
+                      {pd.kind} · {pd.severity}
+                    </span>
+                    <div style={{ color: 'var(--text-muted)', marginTop: 2 }}>
+                      {pd.symptoms.length > 120 ? pd.symptoms.slice(0, 120) + '…' : pd.symptoms}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: -2 }}>
+                Full symptoms, organic treatments, and prevention live in the Reference tab.
+              </p>
+            </div>
+          )}
+
+          <h2>Varieties</h2>
+          {selected.varieties.length === 0 ? (
+            <p>No varieties listed yet.</p>
+          ) : (
+            <ul>
+              {selected.varieties.map((v) => (
+                <li key={v.id}>
+                  <strong>{v.name}</strong>
+                  {v.daysToMaturity ? ` — ${v.daysToMaturity} days` : ''} · {v.traits}
                 </li>
               ))}
             </ul>
-            <p style={{ fontSize: 11, color: '#777', marginTop: -2 }}>
-              Full symptoms, organic treatments, and prevention live in the Reference tab.
-            </p>
-          </div>
-        )}
+          )}
+        </div>
+      );
+    }
 
-        <h2>Varieties</h2>
-        {selected.varieties.length === 0 ? (
-          <p>No varieties listed yet.</p>
-        ) : (
-          <ul>
-            {selected.varieties.map((v) => (
-              <li key={v.id}>
-                <strong>{v.name}</strong>
-                {v.daysToMaturity ? ` — ${v.daysToMaturity} days` : ''} · {v.traits}
-              </li>
+    const q = query.trim().toLowerCase();
+    const visiblePlants = plants.filter((p) => {
+      if (showWishlistOnly && !wishlist.includes(p.id)) return false;
+      if (category === 'native' && !p.native) return false;
+      if (category === 'pollinator' && p.pollinatorValue !== 'high') return false;
+      if (['vegetable', 'herb', 'flower'].includes(category) && p.category !== category) return false;
+      if (q && !`${p.name} ${p.type} ${p.family || ''}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    return (
+      <div>
+        <div className="catalog-controls">
+          <div className="search-wrap">
+            <span className="ico">⌕</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search plants, families, types…"
+              aria-label="Search the plant catalog"
+            />
+          </div>
+          <div className="filter-row">
+            {CATEGORY_CHIPS.map(([key, label]) => (
+              <button
+                key={key}
+                className={`chip${category === key ? ' active' : ''}`}
+                onClick={() => setCategory(key)}
+              >
+                {label}
+              </button>
             ))}
+            <button
+              className={`chip${showWishlistOnly ? ' active' : ''}`}
+              onClick={() => setShowWishlistOnly((v) => !v)}
+            >
+              ★ Saved
+            </button>
+          </div>
+        </div>
+
+        {visiblePlants.length === 0 ? (
+          <div className="view-surface catalog-empty">
+            {showWishlistOnly && wishlist.length === 0
+              ? 'Your wishlist is empty. Tap ☆ on any plant to save it.'
+              : 'No plants match those filters yet — try a different search or category.'}
+          </div>
+        ) : (
+          <ul className="plant-grid">
+            {visiblePlants.map((plant, i) => {
+              const wished = wishlist.includes(plant.id);
+              return (
+                <li
+                  key={plant.id}
+                  className="plant-card"
+                  style={{ animationDelay: `${Math.min(i * 12, 360)}ms` }}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openPlant(plant.id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlant(plant.id); } }}
+                >
+                  <button
+                    className={`star-btn${wished ? ' on' : ''}`}
+                    onClick={(e) => { e.stopPropagation(); toggleWishlist(plant.id); }}
+                    title={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+                    aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+                  >
+                    {wished ? '★' : '☆'}
+                  </button>
+                  <div className="emoji" aria-hidden="true">{emojiFor(plant)}</div>
+                  <div>
+                    <h3>{plant.name}</h3>
+                    <div className="sub">{plant.category} · {plant.type}</div>
+                  </div>
+                  <div className="badges">
+                    {plant.sun && <span className="badge">☀ {plant.sun}</span>}
+                    {plant.daysToMaturityMin && (
+                      <span className="badge">🌱 {plant.daysToMaturityMin}–{plant.daysToMaturityMax || plant.daysToMaturityMin}d</span>
+                    )}
+                    {plant.native && <span className="badge native">🍃 Native</span>}
+                    {plant.pollinatorValue === 'high' && <span className="badge bee">🐝 Pollinator</span>}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
     );
   }
 
-  const visiblePlants = showWishlistOnly
-    ? plants.filter((plant) => wishlist.includes(plant.id))
-    : plants;
+  function renderView() {
+    switch (view) {
+      case 'gardens':   return <GardensView />;
+      case 'calendar':  return <CalendarView />;
+      case 'designer':  return <BedDesigner />;
+      case 'tasks':     return <TasksView />;
+      case 'journal':   return <JournalView />;
+      case 'history':   return <HistoryView />;
+      case 'tools':     return <ToolsView />;
+      case 'reference': return <ReferenceView />;
+      case 'weather':   return <WeatherView />;
+      case 'assistant': return <AssistantView />;
+      default:          return renderPlants();
+    }
+  }
+
+  // The detail view should animate too, so key on view + selected plant.
+  const animKey = view === 'plants' ? `plants:${selected?.id || 'list'}` : view;
 
   return (
-    <div>
+    <>
+      <ShaderBackground />
+      <div className="ambient" aria-hidden="true" />
+      <Gardenscape />
+      <FloatingParticles />
       {nav}
-      <h1>Garden Planner</h1>
-      <p>
-        {plants.length} plants in the catalog · {wishlist.length} on your wishlist
-      </p>
-      <button onClick={() => setShowWishlistOnly((v) => !v)}>
-        {showWishlistOnly ? 'Show all plants' : 'Show my wishlist only'}
-      </button>
-      {visiblePlants.length === 0 ? (
-        <p>Your wishlist is empty. Tap ☆ next to a plant to add it.</p>
-      ) : (
-        <ul>
-          {visiblePlants.map((plant) => (
-            <li key={plant.id}>
-              <button onClick={() => toggleWishlist(plant.id)}>
-                {wishlist.includes(plant.id) ? '★' : '☆'}
-              </button>
-              {' '}
-              <button onClick={() => openPlant(plant.id)}>{plant.name}</button>
-              {' '}— {plant.category}, {plant.type}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={animKey}
+          initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {renderView()}
+        </motion.main>
+      </AnimatePresence>
+    </>
   );
 }
 

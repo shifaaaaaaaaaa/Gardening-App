@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useToast } from './ToastContext';
 
 // The kinds of growing space the app supports.
 const CONTEXTS = [
@@ -14,6 +15,7 @@ const CONTEXTS = [
 const API = 'http://localhost:3001';
 
 function GardensView() {
+  const { undoToast } = useToast();
   const [gardens, setGardens] = useState([]);
   const [zones, setZones] = useState([]);
   const [plants, setPlants] = useState([]);
@@ -143,17 +145,15 @@ function GardensView() {
   }
 
   function removeGarden(garden) {
-    // The big one — wipes seasons, plantings, tasks, beds, placements, history,
-    // seed inventory, and journal entries. Confirm hard.
-    if (
-      !window.confirm(
-        `Remove "${garden.name}" and EVERYTHING in it (seasons, beds, plantings, tasks, seed inventory, journal entries)? This can't be undone.`
-      )
-    )
-      return;
-    fetch(`${API}/api/gardens/${garden.id}`, { method: 'DELETE' }).then(() => {
-      setSelectedId(null);
-      reloadGardens();
+    // Deferred delete with an Undo window. We remove the garden from the UI
+    // immediately and leave the detail view; the real (cascading) DELETE only
+    // fires when the toast times out. Undo simply reloads — the garden is still
+    // on the server until then — so nothing is lost.
+    setSelectedId(null);
+    setGardens((gs) => gs.filter((g) => g.id !== garden.id));
+    undoToast(`Removed "${garden.name}".`, {
+      onCommit: () => fetch(`${API}/api/gardens/${garden.id}`, { method: 'DELETE' }),
+      onUndo: () => reloadGardens(),
     });
   }
 
@@ -298,7 +298,7 @@ function GardensView() {
                 <div style={{ marginTop: 4 }}>
                   <em>Plantings ({s.plantings.length}):</em>{' '}
                   {s.plantings.length === 0 ? (
-                    <span style={{ color: '#888' }}>none yet — add from Calendar or Designer.</span>
+                    <span style={{ color: 'var(--text-faint)' }}>none yet — add from Calendar or Designer.</span>
                   ) : (
                     <ul style={{ marginTop: 4 }}>
                       {s.plantings.map((p) => (
@@ -406,13 +406,13 @@ function GardensView() {
             ))}
           </ul>
         )}
-        <p style={{ fontSize: '12px', color: '#888' }}>
+        <p style={{ fontSize: '12px', color: 'var(--text-faint)' }}>
           Beds and their plant placements are designed in the Designer tab.
         </p>
 
         <h3>Soil tests</h3>
         {(!selected.soilTests || selected.soilTests.length === 0) ? (
-          <p style={{ color: '#888', fontSize: 13 }}>
+          <p style={{ color: 'var(--text-faint)', fontSize: 13 }}>
             No soil tests yet. Record a pH reading or a full NPK panel below to track soil
             health year over year.
           </p>
@@ -421,7 +421,7 @@ function GardensView() {
             {selected.soilTests.map((t) => (
               <li
                 key={t.id}
-                style={{ padding: '6px 0', borderBottom: '1px solid #eee', fontSize: 13 }}
+                style={{ padding: '6px 0', borderBottom: '1px solid var(--glass-brd)', fontSize: 13 }}
               >
                 <strong>
                   {new Date(t.date).toLocaleDateString('en-US', {
@@ -448,7 +448,7 @@ function GardensView() {
             ))}
           </ul>
         )}
-        <div style={{ marginTop: 8, padding: '10px 12px', background: '#f7f5ee', borderRadius: 6 }}>
+        <div style={{ marginTop: 8, padding: '10px 12px', background: 'var(--glass-bg-2)', borderRadius: 6 }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <label>
               Date:{' '}
@@ -529,7 +529,7 @@ function GardensView() {
             </label>{' '}
             <button onClick={() => addSoilTest(selected)}>Add soil test</button>
           </div>
-          <div style={{ marginTop: 6, fontSize: 11, color: '#777' }}>
+          <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-muted)' }}>
             Tip: any field is optional. You can record just a pH reading, or paste a full lab
             panel. Use either text (low / medium / high) or numbers — both are kept as you typed.
           </div>
@@ -538,7 +538,7 @@ function GardensView() {
         <hr style={{ margin: '24px 0' }} />
         <button
           onClick={() => removeGarden(selected)}
-          style={{ color: '#a00' }}
+          style={{ color: 'var(--danger)' }}
           title="Delete this garden and everything in it"
         >
           Remove garden

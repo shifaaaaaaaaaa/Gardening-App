@@ -129,8 +129,8 @@ function CategoryBadge({ label, count }) {
     <span
       style={{
         display: 'inline-block',
-        background: '#eef2e9',
-        color: '#3a4a32',
+        background: 'color-mix(in oklab, var(--green) 14%, var(--glass-bg-2))',
+        color: 'var(--green-bright)',
         borderRadius: 10,
         padding: '1px 8px',
         marginRight: 6,
@@ -198,7 +198,7 @@ function HistoryView() {
   return (
     <div>
       <h2>Season history</h2>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         A year-by-year roll-up of what you planted, what you logged, and what was
         harvested. Lessons live in the details — click a season to expand.
       </p>
@@ -228,31 +228,31 @@ function HistoryView() {
           flexWrap: 'wrap',
           marginBottom: 14,
           padding: '10px 12px',
-          background: '#f6f7f2',
+          background: 'var(--glass-bg-2)',
           borderRadius: 8,
         }}
       >
         <div>
           <div style={{ fontSize: 22, fontWeight: 700 }}>{allRows.length}</div>
-          <div style={{ fontSize: 11, color: '#666' }}>SEASONS</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>SEASONS</div>
         </div>
         <div>
           <div style={{ fontSize: 22, fontWeight: 700 }}>{totals.plantings}</div>
-          <div style={{ fontSize: 11, color: '#666' }}>PLANTINGS</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>PLANTINGS</div>
         </div>
         <div>
           <div style={{ fontSize: 22, fontWeight: 700 }}>{totals.harvests}</div>
-          <div style={{ fontSize: 11, color: '#666' }}>HARVESTS LOGGED</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>HARVESTS LOGGED</div>
         </div>
         <div>
           <div style={{ fontSize: 22, fontWeight: 700 }}>{totals.issues}</div>
-          <div style={{ fontSize: 11, color: '#666' }}>ISSUES LOGGED</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>ISSUES LOGGED</div>
         </div>
         <div>
           <div style={{ fontSize: 22, fontWeight: 700 }}>
             {totals.tasks ? Math.round((totals.tasksDone / totals.tasks) * 100) : 0}%
           </div>
-          <div style={{ fontSize: 11, color: '#666' }}>TASKS DONE</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>TASKS DONE</div>
         </div>
       </div>
 
@@ -266,10 +266,10 @@ function HistoryView() {
               <li
                 key={row.season.id}
                 style={{
-                  border: '1px solid #ddd',
+                  border: '1px solid var(--glass-brd)',
                   borderRadius: 8,
                   marginBottom: 10,
-                  background: 'white',
+                  background: 'var(--glass-bg-2)',
                 }}
               >
                 {/* Header row — click to expand. */}
@@ -284,12 +284,12 @@ function HistoryView() {
                     flexWrap: 'wrap',
                   }}
                 >
-                  <div style={{ fontSize: 20, fontWeight: 700, color: '#244f30' }}>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--green-bright)' }}>
                     {row.season.year}
                   </div>
                   <div style={{ flex: 1, minWidth: 140 }}>
                     <div style={{ fontWeight: 600 }}>{row.garden.name}</div>
-                    <div style={{ fontSize: 12, color: '#666' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                       {row.season.lastSpringFrost && row.season.firstFallFrost
                         ? `Frost dates: ${row.season.lastSpringFrost} → ${row.season.firstFallFrost}`
                         : 'No frost dates set'}
@@ -298,12 +298,12 @@ function HistoryView() {
                         : ''}
                     </div>
                   </div>
-                  <div style={{ fontSize: 13, color: '#444' }}>
+                  <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                     {pluralize(row.plantings.length, 'planting')} ·{' '}
                     {pluralize(row.harvests.length, 'harvest', 'harvests')} ·{' '}
                     {pluralize(row.issues.length, 'issue')}
                   </div>
-                  <div style={{ fontSize: 16, color: '#888', marginLeft: 4 }}>
+                  <div style={{ fontSize: 16, color: 'var(--text-faint)', marginLeft: 4 }}>
                     {isOpen ? '▾' : '▸'}
                   </div>
                 </div>
@@ -313,7 +313,7 @@ function HistoryView() {
                   <div
                     style={{
                       padding: '0 14px 14px',
-                      borderTop: '1px solid #eee',
+                      borderTop: '1px solid var(--glass-brd)',
                       marginTop: 2,
                     }}
                   >
@@ -321,7 +321,7 @@ function HistoryView() {
                     <div style={{ margin: '10px 0 4px' }}>
                       <strong style={{ fontSize: 13 }}>Journal by category:</strong>{' '}
                       {Object.keys(row.byCategory).length === 0 ? (
-                        <span style={{ color: '#888', fontSize: 13 }}>none logged yet</span>
+                        <span style={{ color: 'var(--text-faint)', fontSize: 13 }}>none logged yet</span>
                       ) : (
                         Object.entries(row.byCategory)
                           .sort((a, b) => b[1] - a[1])
@@ -335,7 +335,7 @@ function HistoryView() {
                     <div style={{ margin: '12px 0 4px' }}>
                       <strong style={{ fontSize: 13 }}>Top crops by harvest:</strong>
                       {row.topCrops.length === 0 ? (
-                        <span style={{ color: '#888', fontSize: 13 }}>
+                        <span style={{ color: 'var(--text-faint)', fontSize: 13 }}>
                           {' '}
                           no harvests logged this season
                         </span>
@@ -359,7 +359,7 @@ function HistoryView() {
                     <div style={{ margin: '12px 0 4px' }}>
                       <strong style={{ fontSize: 13 }}>Plantings:</strong>
                       {row.plantings.length === 0 ? (
-                        <span style={{ color: '#888', fontSize: 13 }}> none</span>
+                        <span style={{ color: 'var(--text-faint)', fontSize: 13 }}> none</span>
                       ) : (
                         <ul style={{ margin: '4px 0 0 18px', fontSize: 13 }}>
                           {row.plantings.map((p) => (
@@ -390,7 +390,7 @@ function HistoryView() {
                             </li>
                           ))}
                           {row.issues.length > 10 && (
-                            <li style={{ color: '#888' }}>
+                            <li style={{ color: 'var(--text-faint)' }}>
                               … and {row.issues.length - 10} more in the journal
                             </li>
                           )}

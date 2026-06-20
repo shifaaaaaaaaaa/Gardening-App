@@ -51,6 +51,21 @@ It supports **multiple users**, because the goal is to publish it for gardeners 
 28. **Freeform bed shapes** (future enhancement) — beyond rectangular beds, support irregular plot shapes such as L-shaped, triangular, or curved-border beds with shape-drawing tools, so a gardener with an oddly shaped plot can represent it exactly rather than approximating it with several rectangles.
 29. **Garden Assistant (scoped AI agent)** — a conversational assistant, built on an open-source vision/chat LLM reached through a swappable provider (OpenRouter free tier by default; local Ollama supported), that does three things: (a) answers general gardening questions, (b) diagnoses likely plant diseases, pests, and disorders from a user-uploaded photo (advisory only — always pointing to a local extension service for confirmation), and (c) is *app-aware* — it knows the app's own features and the gardener's own gardens/seasons/plantings, so it can give personalized answers and point to the right screen. The agent is deliberately **scoped to gardening only** by its system prompt, **rate-limited** (a per-user daily cap plus a global hourly ceiling to protect the free-tier quota), and **integrated** with the existing pest/disease Reference library and the photo journal. A **developer feedback loop** captures every reasonable question the agent can't confidently answer into a review list, so the app can be improved over time. Built as a clean stub that activates the moment an API key is added — no key, no breakage.
 
+30. **Smart bed auto-planner** — given a bed, goals, and budget, auto-generates an optimal planting layout that respects spacing, companion relationships, the bed's crop-rotation history, and its actual sun exposure. The headline differentiator: it turns the app's existing catalog/companion/rotation/spacing data into a finished plan, not just guidance.
+31. **Yield & harvest forecasting** — estimates expected yield (kg/lb) per crop from spacing and variety, projects a week-by-week harvest calendar across the season, and a value/ROI dashboard ("$ grown vs. spent", cost-per-kg, best performers) that refines against the journal's actual harvest logs over seasons.
+32. **Proactive notifications** — push and email alerts derived from the existing task + weather engines: "frost tonight — cover beds", "start tomatoes indoors this week", "water today". Makes the planner reach out rather than wait to be opened; the on-frost alert lists exactly which beds/plants to protect.
+33. **Seed-packet OCR scan** — photograph a seed packet to auto-add it to the seed inventory with variety, days-to-maturity, and sow timing pre-filled, reusing the Garden Assistant's vision pipeline.
+34. **In-app seed & supply sourcing** — order seeds and gardening supplies from within the app, sourced *only* from independent, GMO-free seed houses (e.g. West Coast Seeds; Safe Seed Pledge signatories such as Baker Creek, High Mowing Organic Seeds, Hudson Valley Seed Co., Adaptive Seeds, Uprising Seeds), chosen for region and ethos — deliberately **not** Amazon or mass-market chains. The shopping list (feature 5) maps each item to a recommended independent supplier. MVP: a curated, vetted supplier directory with shopping-list handoff and affiliate links where vendors offer them. Upgrade path: a true in-app cart via the Shopify Storefront API for the many seed houses that run on Shopify. This closes the loop from plan → shopping list → owned seed (feature 14) and reinforces the app's sustainability-first identity.
+35. **Continuous-harvest succession planner** — beyond *showing* succession crops (feature 3), this actively designs a re-sowing schedule that keeps a bed producing all season ("keep me in salad May–October"), spacing the sowings to the plant's interval and stopping before fall frost.
+36. **"Grow what you eat" sizing** — enter the household's typical weekly consumption of a crop and the planner computes how many plants/beds to grow for that level of self-sufficiency, feeding the budget and shopping list.
+37. **Sun/shade mapping per bed** — log a bed's *actual* observed sun-hours through the day and season (deepening the current sun-exposure label), then recommend or flag plants by each bed's real light.
+38. **Variety recommender & disease-resistance data** — recommend the best varieties for the gardener's zone, season length, and space, and record disease-resistance codes (e.g. VFN) on the variety record so the recommender and the pest/disease reference can use them.
+39. **Pollination & seed-starting tracker** — hand-pollination reminders for crops that need them (e.g. squash), plus an indoor seed-starting tracker that records germination by tray/cell and germination rates over time.
+40. **Dashboard / "Today" home screen** — a landing hub that pulls together today's weather, today's and this week's tasks, active frost/watering alerts, and recent journal activity in one glance, so opening the app answers "what do I do today?".
+41. **Growth photo time-lapse** — stitch a plant's or bed's dated journal photos (feature 13) into a scrubbable growth timeline / time-lapse.
+42. **Shared gardens & collaboration** — a read-only public garden page to share a plan, plus multi-user collaboration on a single garden (family plots, community-garden teams), building on the per-user accounts of feature 16.
+43. **Expanded climate models & hemispheres** — support climate/zone systems beyond USDA — Canada's NRC zones, UK RHS, Australian zones, and AHS *heat* zones — and full Southern-Hemisphere season handling, so the app's frost-anchored engine works correctly anywhere in the world.
+
 *Deliberately out of scope (your decision): photo **plant identification** (naming an unknown plant from a photo) — that belongs to a different category of app and is best treated as a separate project later. Note: photo **disease/pest diagnosis** was originally out of scope too, but was brought in deliberately as feature 29 above via the scoped Garden Assistant.*
 
 ---
@@ -190,11 +205,23 @@ Phase 0 is complete. The remaining phases each end with something usable and tea
 
 **Phase 9 — Weather intelligence.** Open-Meteo integration; current and forecast conditions; frost alerts; weather-aware watering guidance; Perenual enrichment for photos and care info.
 
-**Phase 10 — Polish, design & deploy (web).** Apply the earthy-green design, switch to Supabase Postgres, deploy to free hosting.
+**Phase 10 — Immersive design system & UX.** The look-and-feel overhaul of section 14: a theming layer (dark + light, auto-following the system, with a toggle), the earthy-ethereal "moonlit night-garden" palette, glassmorphism components, a GPU-accelerated WebGL ambient background, and spring-physics motion/micro-interactions — held to the performance, accessibility, and offline guardrails. (This replaces the old "apply the earthy-green design" step and grows it substantially.)
 
-**Phase 11 — Package for the app stores.** Wrap with Capacitor, set up developer accounts, submit to the App Store and Google Play.
+**Phase 11 — Planning intelligence.** The smart bed auto-planner (feature 30), the continuous-harvest succession planner (35), "grow what you eat" sizing (36), and per-bed sun/shade mapping (37).
 
-A usable single-user app arrives around the end of Phase 7; Phases 8–11 make it multi-user, weather-smart, online, and published. This is a larger project than the original vegetable-planner scope — the weekly work plan breaks it into one-hour sessions and estimates the timeline.
+**Phase 12 — Outcomes & insight.** Yield + harvest-by-week forecasting and the value/ROI dashboard (31), the "Today" home dashboard (40), and the growth photo time-lapse (41).
+
+**Phase 13 — Proactive & knowledge.** Push/email notifications (32), the variety recommender with disease-resistance data (38), the pollination & seed-starting tracker (39), and seed-packet OCR import (33).
+
+**Phase 14 — Sourcing & reach.** In-app sourcing from independent GMO-free seed houses (34), expanded climate models and Southern-Hemisphere support (43), and shared gardens with multi-user collaboration (42).
+
+**Phase 15 — Deploy (web).** Make the API base URL configurable, switch the database to Supabase Postgres, deploy the backend to Render and the frontend to Vercel, and verify the live site end-to-end. (This is the deployment half of the original Phase 10.)
+
+**Phase 16 — Package for the app stores.** Wrap with Capacitor, set up developer accounts, submit to the App Store and Google Play.
+
+A usable single-user app arrives around the end of Phase 7; Phase 8 makes it multi-user; Phase 9 (done) made it weather-smart. By decision (June 2026) the full best-in-class feature set (features 30–43) and the immersive design overhaul are now built **before** deployment, so Phases 10–14 precede going online (Phase 15) and publishing (Phase 16).
+
+**Scope honesty.** This is a major, deliberate expansion. The original plan was ~108 one-hour sessions; Phases 10–14 plus the immersive UX roughly add another large block on top — realistically many additional months at the 2–3-sessions-a-week pace. That is a fine choice for a best-in-class goal, but it should be a conscious one: each of these phases (especially the auto-planner, forecasting, notifications, and the WebGL/motion overhaul) is a substantial feature in its own right. The weekly work plan will be re-expanded into one-hour sessions to match.
 
 ---
 
@@ -224,13 +251,21 @@ The software is all free, open-source (React, Node, Express, Vite, Prisma, Capac
 
 ## 14. Design direction — earthy, organic, green
 
-A natural-green palette — deep leafy green for primary actions, soft sage for panels — warmed with earth tones (terracotta, clay, bark brown) on a warm off-white "paper" background. Clean, friendly typography; generous spacing; rounded corners, soft shadows, simple line-style plant icons. Text contrast is checked deliberately, since earthy palettes are easy to make beautiful but easy to make hard to read. Share any apps or images whose look you like and we'll match the direction.
+A natural-green palette — deep leafy green for primary actions, soft sage for panels — warmed with earth tones (terracotta, clay, bark brown) on a warm off-white "paper" background. Clean, friendly typography; generous spacing; rounded corners, soft shadows, simple line-style plant icons. Text contrast is checked deliberately, since earthy palettes are easy to make beautiful but easy to make hard to read.
+
+**Elevated direction (settled).** The look is *earthy but ethereal and other-worldly* — a "moonlit night-garden": deep loam/forest-charcoal backgrounds with bioluminescent accents (moss-glow green, moonlit sage, dewy aqua), **glassmorphism** (frosted translucent panels and buttons with luminous 1px borders), and **both a dark and a light theme that auto-follow the system setting**, with a manual toggle (mirroring the existing Units toggle). The UX target is **cinematic and immersive — "Unreal-Engine-like" within web limits**: a GPU-accelerated WebGL ambient background (soft aurora / drifting particles / depth), subtle parallax and 3D tilt on cards, spring-physics motion and micro-interactions (a motion library such as Framer Motion), and layered lighting/shadow for real depth. *Honest constraints:* this is a 2D web/mobile app, not a real-time game engine, so "Unreal-like" means cinematic depth, lighting, and motion — not literal 3D-world rendering. Every effect is held to three guardrails: **performance** (must stay smooth on a mid-range phone), **accessibility** (`prefers-reduced-motion` is honored; contrast is checked), and the **offline goal** (no blocking on network assets or web fonts). The whole aesthetic is built for the audience below.
 
 ---
 
 ## 15. Decisions — settled and open
 
-**Settled:** a best-in-class garden *planner*; all plant types (vegetables, herbs, flowers); all garden scales (balcony to homestead); hardiness-zone flexibility; the full feature set in section 2; curated catalog with API enrichment; multi-user; an eventual App Store / Play Store release; free-tier-first; an earthy-green design. Photo **disease/pest diagnosis** is now in scope via the scoped Garden Assistant (feature 29); photo **plant identification** remains deliberately excluded for now.
+**Settled:** a best-in-class garden *planner*; all plant types (vegetables, herbs, flowers); all garden scales (balcony to homestead); hardiness-zone flexibility; the full feature set in section 2 (now features 1–43); curated catalog with API enrichment; multi-user; an eventual App Store / Play Store release; free-tier-first. Photo **disease/pest diagnosis** is now in scope via the scoped Garden Assistant (feature 29); photo **plant identification** remains deliberately excluded for now.
+
+*Decisions added June 2026:*
+- **Target audience & brand.** Built for the *crunchy, Patagonia-type* gardener: sustainability-first, organic and regenerative, heirloom/open-pollinated and native-leaning, GMO-free, and pointedly anti-mass-market. This shapes the voice, the defaults (organic treatments, native and pollinator emphasis, seed-saving), and the curated independent sourcing of feature 34.
+- **Design & UX.** The elevated direction in section 14: earthy-but-ethereal "moonlit night-garden", glassmorphism, dark + light themes auto-following the system, and a cinematic, immersive, "Unreal-Engine-like" (within web limits) motion/depth treatment — under firm performance, accessibility, and offline guardrails.
+- **Full feature set before deployment.** Features 30–43 and the immersive design overhaul are all built before going online (see the revised phase roadmap in section 9).
+- **Deployment stack.** Frontend to **Vercel**; backend to **Render**; database and auth on **Supabase (Postgres)** — all free-tier. Requires the API base URL to become a build-time env var (it is currently hardcoded to `localhost:3001`).
 
 **Open — none block progress:**
 

@@ -205,8 +205,8 @@ function TypeCombobox({
             top: '100%',
             left: 0,
             zIndex: 10,
-            background: 'white',
-            border: '1px solid #ccc',
+            background: 'var(--glass-bg-2)',
+            border: '1px solid var(--glass-brd)',
             borderRadius: 4,
             boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
             maxHeight: 320,
@@ -228,17 +228,17 @@ function TypeCombobox({
             </div>
           )}
           {grouped.length === 0 && !canAddCustom && (
-            <div style={{ padding: '6px 10px', color: '#888' }}>No matches.</div>
+            <div style={{ padding: '6px 10px', color: 'var(--text-faint)' }}>No matches.</div>
           )}
           {grouped.map((cat) => (
             <div key={cat.value}>
               <div
                 style={{
                   padding: '4px 10px',
-                  background: '#f4f4f4',
+                  background: 'var(--glass-bg-2)',
                   fontSize: '11px',
                   textTransform: 'uppercase',
-                  color: '#666',
+                  color: 'var(--text-muted)',
                   letterSpacing: 0.5,
                 }}
               >
@@ -251,7 +251,7 @@ function TypeCombobox({
                   style={{
                     padding: '6px 10px',
                     cursor: 'pointer',
-                    background: value === t.value ? '#e8f0ff' : 'transparent',
+                    background: value === t.value ? 'color-mix(in oklab, var(--aqua) 12%, var(--glass-bg-2))' : 'transparent',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -274,7 +274,7 @@ function TypeCombobox({
                         marginLeft: 8,
                         background: 'transparent',
                         border: 'none',
-                        color: '#a00',
+                        color: 'var(--danger)',
                         cursor: 'pointer',
                       }}
                     >
@@ -291,8 +291,8 @@ function TypeCombobox({
               style={{
                 padding: '8px 10px',
                 cursor: 'pointer',
-                borderTop: '1px solid #eee',
-                color: '#066',
+                borderTop: '1px solid var(--glass-brd)',
+                color: 'var(--aqua)',
                 fontWeight: 500,
               }}
             >
@@ -476,7 +476,7 @@ function JournalView() {
               key={e.id}
               style={{
                 padding: '8px 0',
-                borderBottom: '1px solid #eee',
+                borderBottom: '1px solid var(--glass-brd)',
                 display: 'flex',
                 gap: 10,
                 alignItems: 'flex-start',
@@ -493,7 +493,7 @@ function JournalView() {
                     height: 64,
                     objectFit: 'cover',
                     borderRadius: 4,
-                    border: '1px solid #ddd',
+                    border: '1px solid var(--glass-brd)',
                     cursor: 'zoom-in',
                     flexShrink: 0,
                   }}
@@ -590,7 +590,7 @@ function JournalView() {
             />
           </label>
           {photoError && (
-            <span style={{ color: '#a00', marginLeft: 8 }}>{photoError}</span>
+            <span style={{ color: 'var(--danger)', marginLeft: 8 }}>{photoError}</span>
           )}
           {entryPhoto && (
             <div style={{ marginTop: 6 }}>
@@ -600,7 +600,7 @@ function JournalView() {
                 style={{
                   maxWidth: 140,
                   maxHeight: 140,
-                  border: '1px solid #ccc',
+                  border: '1px solid var(--glass-brd)',
                   borderRadius: 4,
                   display: 'block',
                 }}

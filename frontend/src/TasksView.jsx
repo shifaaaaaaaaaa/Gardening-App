@@ -12,9 +12,9 @@ function formatDate(iso) {
 }
 
 const SEVERITY_COLORS = {
-  'hard-frost': '#a83434',
-  frost: '#c1683f',
-  'frost-risk': '#cf9b34',
+  'hard-frost': 'var(--danger)',
+  frost: 'var(--terracotta)',
+  'frost-risk': 'var(--gold)',
 };
 
 function formatDayLabel(iso) {
@@ -136,12 +136,12 @@ function TasksView() {
         <label
           style={{
             textDecoration: t.done ? 'line-through' : 'none',
-            color: t.done ? '#999' : 'inherit',
+            color: t.done ? 'var(--text-faint)' : 'inherit',
           }}
         >
           <input type="checkbox" checked={t.done} onChange={() => toggleDone(t)} />{' '}
           {t.label}{' '}
-          <span style={{ color: '#888', fontSize: '12px' }}>· {formatDate(t.dueDate)}</span>
+          <span style={{ color: 'var(--text-faint)', fontSize: '12px' }}>· {formatDate(t.dueDate)}</span>
         </label>
       </li>
     );
@@ -154,7 +154,7 @@ function TasksView() {
           {title} ({items.length})
         </h3>
         {items.length === 0 ? (
-          <p style={{ color: '#888', margin: 0 }}>{emptyText}</p>
+          <p style={{ color: 'var(--text-faint)', margin: 0 }}>{emptyText}</p>
         ) : (
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {items.map(taskItem)}
@@ -174,13 +174,13 @@ function TasksView() {
         <div
           style={{
             padding: '10px 14px',
-            background: '#fce8d9',
-            border: `1px solid ${SEVERITY_COLORS[weatherSummary.alerts[0].severity] || '#cf9b34'}`,
+            background: 'color-mix(in oklab, var(--danger) 16%, var(--glass-bg-2))',
+            border: `1px solid ${SEVERITY_COLORS[weatherSummary.alerts[0].severity] || 'var(--gold)'}`,
             borderRadius: 8,
             marginBottom: 14,
           }}
         >
-          <strong style={{ color: SEVERITY_COLORS[weatherSummary.alerts[0].severity] || '#c1683f' }}>
+          <strong style={{ color: SEVERITY_COLORS[weatherSummary.alerts[0].severity] || 'var(--terracotta)' }}>
             ❄️ Frost in the forecast — {weatherSummary.alerts.length} cold night
             {weatherSummary.alerts.length === 1 ? '' : 's'}:
           </strong>
@@ -191,7 +191,7 @@ function TasksView() {
               </li>
             ))}
           </ul>
-          <div style={{ fontSize: 12, color: '#555', marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
             Cover tender plants overnight or hold off transplanting. Full forecast on the Weather tab.
           </div>
         </div>
@@ -203,13 +203,13 @@ function TasksView() {
         <div
           style={{
             padding: '10px 14px',
-            background: '#eef4f9',
-            border: '1px solid #c8d6e0',
+            background: 'color-mix(in oklab, var(--aqua) 12%, var(--glass-bg-2))',
+            border: '1px solid var(--glass-brd)',
             borderRadius: 8,
             marginBottom: 14,
           }}
         >
-          <strong style={{ color: '#1f4a6b' }}>💧 Watering this week</strong>
+          <strong style={{ color: 'var(--aqua)' }}>💧 Watering this week</strong>
           <div style={{ marginTop: 4, fontSize: 13 }}>
             {weatherSummary.watering.recommendation}
           </div>
@@ -217,7 +217,7 @@ function TasksView() {
       )}
 
       <button onClick={generate}>Generate tasks from the calendar</button>
-      <p style={{ fontSize: '12px', color: '#888', margin: '4px 0 0' }}>
+      <p style={{ fontSize: '12px', color: 'var(--text-faint)', margin: '4px 0 0' }}>
         Changed your plan (added a plant, switched to a bought seedling)? Regenerate
         to refresh this list.
       </p>
@@ -281,7 +281,7 @@ function TasksView() {
             </h3>
             {showCompleted &&
               (completed.length === 0 ? (
-                <p style={{ color: '#888', margin: 0 }}>Nothing completed yet.</p>
+                <p style={{ color: 'var(--text-faint)', margin: 0 }}>Nothing completed yet.</p>
               ) : (
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                   {completed.map(taskItem)}

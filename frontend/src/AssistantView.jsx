@@ -46,8 +46,8 @@ function fileToShrunkenDataUrl(file, maxDim = 1024, quality = 0.8) {
 }
 
 const card = {
-  border: '1px solid #d6e0c8',
-  background: '#f4f7ee',
+  border: '1px solid var(--glass-brd)',
+  background: 'var(--glass-bg-2)',
   borderRadius: 8,
   padding: '12px 14px',
   marginTop: 12,
@@ -56,19 +56,19 @@ const heading = {
   margin: '0 0 6px',
   fontSize: 13,
   textTransform: 'uppercase',
-  color: '#244f30',
+  color: 'var(--green-bright)',
   letterSpacing: 0.5,
 };
 
 function ConfidenceBar({ value }) {
   const pct = Math.round((value || 0) * 100);
-  const color = pct >= 70 ? '#3f7d4a' : pct >= 45 ? '#cf9b34' : '#c1683f';
+  const color = pct >= 70 ? 'var(--green-bright)' : pct >= 45 ? 'var(--gold)' : 'var(--terracotta)';
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-      <span style={{ width: 80, height: 8, background: '#e3e3d8', borderRadius: 4, overflow: 'hidden' }}>
+      <span style={{ width: 80, height: 8, background: 'var(--glass-brd)', borderRadius: 4, overflow: 'hidden' }}>
         <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: color }} />
       </span>
-      <span style={{ fontSize: 12, color: '#555' }}>{pct}%</span>
+      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{pct}%</span>
     </span>
   );
 }
@@ -192,14 +192,14 @@ export default function AssistantView() {
   return (
     <div style={{ maxWidth: 760 }}>
       <h1>Garden Assistant</h1>
-      <p style={{ color: '#555', marginTop: -8 }}>
+      <p style={{ color: 'var(--text-muted)', marginTop: -8 }}>
         Ask any gardening question, or upload a photo of a struggling plant for a diagnosis. The
         assistant knows this app and your gardens — and stays strictly on gardening.
       </p>
 
       {/* Setup / status banner */}
       {status && !status.configured && (
-        <div style={{ ...card, background: '#fdf6e9', borderColor: '#e6d6ad' }}>
+        <div style={{ ...card, background: 'color-mix(in oklab, var(--gold) 16%, var(--glass-bg-2))', borderColor: 'var(--gold)' }}>
           <h3 style={heading}>Assistant not set up yet</h3>
           <p style={{ margin: 0, fontSize: 14 }}>
             {status.note} Add a free OpenRouter key to <code>backend/.env</code> as
@@ -211,7 +211,7 @@ export default function AssistantView() {
       )}
 
       {status?.configured && (
-        <p style={{ fontSize: 12, color: '#777' }}>
+        <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>
           Model: {status.model} · via {status.provider}
           {rl && ` · ${rl.userRemaining}/${rl.userLimit} questions left today`}
         </p>
@@ -221,7 +221,7 @@ export default function AssistantView() {
       <div style={{ marginTop: 8 }}>
         {gardens.length > 0 && (
           <div style={{ marginBottom: 8 }}>
-            <label style={{ fontSize: 13, color: '#444' }}>
+            <label style={{ fontSize: 13, color: 'var(--text-muted)' }}>
               Garden context (optional):{' '}
               <select value={gardenId} onChange={(e) => setGardenId(e.target.value)}>
                 <option value="">None — general question</option>
@@ -253,7 +253,7 @@ export default function AssistantView() {
               <img
                 src={imageDataUrl}
                 alt="to diagnose"
-                style={{ height: 40, borderRadius: 4, border: '1px solid #ccc' }}
+                style={{ height: 40, borderRadius: 4, border: '1px solid var(--glass-brd)' }}
               />
               <button onClick={() => setImageDataUrl(null)} style={{ fontSize: 12 }}>
                 remove
@@ -261,14 +261,14 @@ export default function AssistantView() {
             </span>
           )}
         </div>
-        {imgError && <p style={{ color: '#a00', fontSize: 13 }}>{imgError}</p>}
+        {imgError && <p style={{ color: 'var(--danger)', fontSize: 13 }}>{imgError}</p>}
 
         <div style={{ marginTop: 10 }}>
           <button
             onClick={ask}
             disabled={asking || !status?.configured || (!question.trim() && !imageDataUrl)}
             style={{
-              background: '#3f7d4a',
+              background: 'var(--green-bright)',
               color: 'white',
               border: 'none',
               borderRadius: 6,
@@ -283,7 +283,7 @@ export default function AssistantView() {
       </div>
 
       {error && (
-        <div style={{ ...card, background: '#fbeaea', borderColor: '#e6b3b3' }}>
+        <div style={{ ...card, background: 'color-mix(in oklab, var(--danger) 16%, var(--glass-bg-2))', borderColor: 'var(--glass-brd)' }}>
           <p style={{ margin: 0 }}>{error}</p>
         </div>
       )}
@@ -304,8 +304,8 @@ export default function AssistantView() {
                 <div
                   key={i}
                   style={{
-                    background: 'white',
-                    border: '1px solid #e0e0d4',
+                    background: 'var(--glass-bg-2)',
+                    border: '1px solid var(--glass-brd)',
                     borderRadius: 6,
                     padding: '8px 10px',
                     marginBottom: 8,
@@ -314,14 +314,14 @@ export default function AssistantView() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                     <strong>
                       {c.name}{' '}
-                      <span style={{ fontSize: 11, color: '#888', textTransform: 'uppercase' }}>
+                      <span style={{ fontSize: 11, color: 'var(--text-faint)', textTransform: 'uppercase' }}>
                         {c.kind}
                       </span>
                     </strong>
                     <ConfidenceBar value={c.confidence} />
                   </div>
                   {c.reasoning && (
-                    <div style={{ fontSize: 13, color: '#555', marginTop: 4 }}>{c.reasoning}</div>
+                    <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{c.reasoning}</div>
                   )}
                   {c.organicTreatment && (
                     <div style={{ fontSize: 13, marginTop: 4 }}>
@@ -330,7 +330,7 @@ export default function AssistantView() {
                   )}
                 </div>
               ))}
-              <p style={{ fontSize: 12, color: '#8a6d3b', background: '#fdf6e9', padding: '6px 10px', borderRadius: 6, margin: '4px 0 0' }}>
+              <p style={{ fontSize: 12, color: 'var(--gold)', background: 'color-mix(in oklab, var(--gold) 16%, var(--glass-bg-2))', padding: '6px 10px', borderRadius: 6, margin: '4px 0 0' }}>
                 ⚠ Advisory only — confirm with your local cooperative-extension service or a master
                 gardener before applying any treatment.
               </p>
@@ -346,8 +346,8 @@ export default function AssistantView() {
                     key={r.id}
                     style={{
                       fontSize: 12,
-                      background: '#eef3e6',
-                      border: '1px solid #d6e0c8',
+                      background: 'color-mix(in oklab, var(--green) 14%, var(--glass-bg-2))',
+                      border: '1px solid var(--glass-brd)',
                       borderRadius: 12,
                       padding: '3px 10px',
                     }}
@@ -362,12 +362,12 @@ export default function AssistantView() {
           {gardenId && result.kind === 'diagnosis' && (
             <div style={{ marginTop: 12 }}>
               <button onClick={logToJournal}>Log this to the garden journal</button>
-              {logNote && <span style={{ marginLeft: 8, fontSize: 13, color: '#3f7d4a' }}>{logNote}</span>}
+              {logNote && <span style={{ marginLeft: 8, fontSize: 13, color: 'var(--green-bright)' }}>{logNote}</span>}
             </div>
           )}
 
           {result.loggedFeedback && (
-            <p style={{ fontSize: 12, color: '#777', marginTop: 12, marginBottom: 0 }}>
+            <p style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 12, marginBottom: 0 }}>
               I wasn't fully confident here, so I've flagged this question for the developer to improve
               the assistant.
             </p>
@@ -376,14 +376,14 @@ export default function AssistantView() {
       )}
 
       {/* Developer feedback loop */}
-      <div style={{ marginTop: 24, borderTop: '1px solid #e3e3d8', paddingTop: 12 }}>
+      <div style={{ marginTop: 24, borderTop: '1px solid var(--glass-brd)', paddingTop: 12 }}>
         <button onClick={toggleDev} style={{ fontSize: 13 }}>
           {showDev ? '▾' : '▸'} Developer: questions the assistant couldn't answer
         </button>
         {showDev && (
           <div style={{ marginTop: 8 }}>
             {feedback.length === 0 ? (
-              <p style={{ fontSize: 13, color: '#777' }}>
+              <p style={{ fontSize: 13, color: 'var(--text-faint)' }}>
                 Nothing logged yet. When the assistant can't confidently answer a real gardening
                 question, it shows up here so you know what to build or teach it next.
               </p>
@@ -393,7 +393,7 @@ export default function AssistantView() {
                   <li
                     key={f.id}
                     style={{
-                      border: '1px solid #eee',
+                      border: '1px solid var(--glass-brd)',
                       borderRadius: 6,
                       padding: '8px 10px',
                       marginBottom: 6,
@@ -403,7 +403,7 @@ export default function AssistantView() {
                     <div style={{ fontSize: 14 }}>
                       <strong>{f.question}</strong> {f.hadImage && <span title="had a photo">📷</span>}
                     </div>
-                    <div style={{ fontSize: 12, color: '#777', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 2 }}>
                       {f.reason || 'no reason given'}
                       {f.confidence != null && ` · confidence ${Math.round(f.confidence * 100)}%`}
                       {' · '}

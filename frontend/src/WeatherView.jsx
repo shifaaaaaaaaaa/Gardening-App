@@ -56,13 +56,13 @@ function CitySearch({ onPick }) {
       <button onClick={search} disabled={searching || q.trim().length < 2}>
         {searching ? 'Searching…' : 'Search'}
       </button>
-      {error && <span style={{ color: '#a00', marginLeft: 8 }}>{error}</span>}
+      {error && <span style={{ color: 'var(--danger)', marginLeft: 8 }}>{error}</span>}
       {results.length > 0 && (
         <ul style={{ marginTop: 8, padding: 0, listStyle: 'none' }}>
           {results.map((r, i) => (
             <li
               key={`${r.latitude}-${r.longitude}-${i}`}
-              style={{ padding: '6px 8px', borderBottom: '1px solid #eee', cursor: 'pointer' }}
+              style={{ padding: '6px 8px', borderBottom: '1px solid var(--glass-brd)', cursor: 'pointer' }}
               onClick={() => {
                 onPick(r);
                 setResults([]);
@@ -72,7 +72,7 @@ function CitySearch({ onPick }) {
               <strong>{r.name}</strong>
               {r.admin1 ? `, ${r.admin1}` : ''}
               {r.country ? `, ${r.country}` : ''} ·{' '}
-              <span style={{ color: '#888', fontSize: 12 }}>
+              <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>
                 {r.latitude.toFixed(2)}, {r.longitude.toFixed(2)}
               </span>
             </li>
@@ -91,8 +91,12 @@ function FrostBanner({ alerts }) {
     return acc || a.severity;
   }, null);
   const bg =
-    worst === 'hard-frost' ? '#fbe2dc' : worst === 'frost' ? '#fce8d9' : '#fcf3d6';
-  const border = SEVERITY_COLORS[worst] || '#cf9b34';
+    worst === 'hard-frost'
+      ? 'color-mix(in oklab, var(--danger) 16%, var(--glass-bg-2))'
+      : worst === 'frost'
+      ? 'color-mix(in oklab, var(--terracotta) 16%, var(--glass-bg-2))'
+      : 'color-mix(in oklab, var(--gold) 16%, var(--glass-bg-2))';
+  const border = SEVERITY_COLORS[worst] || 'var(--gold)';
   return (
     <div
       style={{
@@ -116,7 +120,7 @@ function FrostBanner({ alerts }) {
           </li>
         ))}
       </ul>
-      <div style={{ marginTop: 4, fontSize: 12, color: '#555' }}>
+      <div style={{ marginTop: 4, fontSize: 12, color: 'var(--text-muted)' }}>
         Cover tender plants overnight, or hold off transplanting until past the danger.
       </div>
     </div>
@@ -131,8 +135,8 @@ function CurrentCard({ current, units, system }) {
     <div
       style={{
         padding: '14px 18px',
-        background: '#f4f7ee',
-        border: '1px solid #d6e0c8',
+        background: 'color-mix(in oklab, var(--green) 14%, var(--glass-bg-2))',
+        border: '1px solid var(--glass-brd)',
         borderRadius: 8,
         marginBottom: 14,
         display: 'flex',
@@ -143,11 +147,11 @@ function CurrentCard({ current, units, system }) {
     >
       <div style={{ fontSize: 48 }}>{current.codeDesc?.icon || '·'}</div>
       <div style={{ flex: 1, minWidth: 160 }}>
-        <div style={{ fontSize: 14, color: '#666' }}>{current.codeDesc?.label || ''}</div>
-        <div style={{ fontSize: 32, fontWeight: 700, color: '#244f30', lineHeight: 1 }}>{temp}</div>
-        <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>feels like {feels}</div>
+        <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{current.codeDesc?.label || ''}</div>
+        <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--green-bright)', lineHeight: 1 }}>{temp}</div>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>feels like {feels}</div>
       </div>
-      <div style={{ fontSize: 13, color: '#444' }}>
+      <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
         <div>Humidity: {current.relative_humidity_2m}%</div>
         <div>Wind: {Math.round(current.wind_speed_10m)} {units.windSpeed}</div>
         {current.precipitation > 0 && (
@@ -170,22 +174,22 @@ function DailyStrip({ daily, system }) {
               flex: '0 0 auto',
               width: 96,
               padding: '10px 8px',
-              background: 'white',
-              border: '1px solid #ddd',
+              background: 'var(--glass-bg-2)',
+              border: '1px solid var(--glass-brd)',
               borderRadius: 8,
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: 11, color: '#666' }}>{formatDayLabel(d.date)}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{formatDayLabel(d.date)}</div>
             <div style={{ fontSize: 22, margin: '2px 0' }}>{d.codeDesc?.icon || '·'}</div>
             <div style={{ fontSize: 12 }}>
               <strong>{formatTemp(d.maxC, system)}</strong>{' '}
-              <span style={{ color: '#888' }}>{formatTemp(d.minC, system)}</span>
+              <span style={{ color: 'var(--text-faint)' }}>{formatTemp(d.minC, system)}</span>
             </div>
-            <div style={{ fontSize: 11, color: '#3060a0', marginTop: 2 }}>
+            <div style={{ fontSize: 11, color: 'var(--aqua)', marginTop: 2 }}>
               {d.precipMm != null ? fmtPrecip(d.precipMm, system) : '—'}
               {d.popPct != null && d.popPct > 0 && (
-                <span style={{ color: '#888' }}> · {d.popPct}%</span>
+                <span style={{ color: 'var(--text-faint)' }}> · {d.popPct}%</span>
               )}
             </div>
           </div>
@@ -201,15 +205,15 @@ function WateringCard({ watering, system }) {
     <div
       style={{
         padding: '12px 16px',
-        background: '#eef4f9',
-        border: '1px solid #c8d6e0',
+        background: 'color-mix(in oklab, var(--aqua) 12%, var(--glass-bg-2))',
+        border: '1px solid var(--glass-brd)',
         borderRadius: 8,
         marginBottom: 14,
       }}
     >
-      <strong style={{ color: '#1f4a6b' }}>💧 Watering this week</strong>
+      <strong style={{ color: 'var(--aqua)' }}>💧 Watering this week</strong>
       <div style={{ marginTop: 6, fontSize: 14 }}>{watering.recommendation}</div>
-      <div style={{ marginTop: 4, fontSize: 12, color: '#555' }}>
+      <div style={{ marginTop: 4, fontSize: 12, color: 'var(--text-muted)' }}>
         Forecast rain: {fmtPrecip(watering.precipMm, system)} · Evapotranspiration:{' '}
         {fmtPrecip(watering.etMm, system)} · Target ~{fmtPrecip(watering.targetMm, system)}.
       </div>
@@ -302,7 +306,7 @@ function WeatherView() {
 
       {/* If no location yet, show the city-search picker. */}
       {!hasLocation && (
-        <div style={{ padding: 14, background: '#fcf3d6', border: '1px solid #e1c98a', borderRadius: 8 }}>
+        <div style={{ padding: 14, background: 'color-mix(in oklab, var(--gold) 16%, var(--glass-bg-2))', border: '1px solid var(--glass-brd)', borderRadius: 8 }}>
           <strong>Set this garden's location to see weather.</strong>
           <p style={{ marginTop: 6, fontSize: 13 }}>
             Search for the nearest city — we use the coordinates to fetch a free forecast from
@@ -314,7 +318,7 @@ function WeatherView() {
 
       {hasLocation && (
         <>
-          <div style={{ fontSize: 13, color: '#666', marginBottom: 10 }}>
+          <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 10 }}>
             Showing weather for <strong>{garden.locationName || 'this garden'}</strong> (
             {garden.latitude.toFixed(2)}, {garden.longitude.toFixed(2)}){' · '}
             <button
@@ -332,7 +336,7 @@ function WeatherView() {
             </button>
           </div>
           {weatherLoading && <p>Loading forecast…</p>}
-          {error && <p style={{ color: '#a00' }}>Weather error: {error}</p>}
+          {error && <p style={{ color: 'var(--danger)' }}>Weather error: {error}</p>}
           {weather && (
             <>
               <FrostBanner alerts={weather.alerts} />

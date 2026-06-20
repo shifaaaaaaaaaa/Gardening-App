@@ -3,9 +3,9 @@ import { useState, useEffect } from 'react';
 const API = 'http://localhost:3001';
 
 const SEVERITY_COLORS = {
-  low: '#7d9c4f',
-  medium: '#cf9b34',
-  high: '#c1683f',
+  low: 'var(--green)',
+  medium: 'var(--gold)',
+  high: 'var(--terracotta)',
 };
 
 function ReferenceView() {
@@ -54,12 +54,12 @@ function ReferenceView() {
       <div>
         <button onClick={() => setSelected(null)}>← Back to the reference list</button>
         <h2 style={{ marginBottom: 0 }}>{selected.name}</h2>
-        <p style={{ marginTop: 4, color: '#666' }}>
+        <p style={{ marginTop: 4, color: 'var(--text-muted)' }}>
           {selected.kind === 'pest' ? 'Pest' : 'Disease'}
           {selected.scientificName ? ` · ${selected.scientificName}` : ''} · severity:{' '}
           <span
             style={{
-              color: SEVERITY_COLORS[selected.severity] || '#666',
+              color: SEVERITY_COLORS[selected.severity] || 'var(--text-muted)',
               fontWeight: 600,
               textTransform: 'capitalize',
             }}
@@ -89,7 +89,7 @@ function ReferenceView() {
         )}
 
         {selected.sources && selected.sources.length > 0 && (
-          <p style={{ fontSize: 12, color: '#555', marginTop: 16 }}>
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 16 }}>
             Sources:{' '}
             {selected.sources.map((src, i) => (
               <span key={src.url}>
@@ -109,7 +109,7 @@ function ReferenceView() {
   return (
     <div>
       <h2>Pest & disease reference</h2>
-      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: -6 }}>
         {entries.length} entries curated from extension-service publications. Filter by what
         kind of problem it is, by host plant, or search the text.
       </p>
@@ -156,9 +156,9 @@ function ReferenceView() {
               style={{
                 padding: '10px 12px',
                 marginBottom: 8,
-                border: '1px solid #ddd',
+                border: '1px solid var(--glass-brd)',
                 borderRadius: 8,
-                background: 'white',
+                background: 'var(--glass-bg-2)',
                 cursor: 'pointer',
               }}
               onClick={() => setSelected(e)}
@@ -168,7 +168,7 @@ function ReferenceView() {
                 <span
                   style={{
                     fontSize: 11,
-                    color: SEVERITY_COLORS[e.severity] || '#666',
+                    color: SEVERITY_COLORS[e.severity] || 'var(--text-muted)',
                     textTransform: 'uppercase',
                     fontWeight: 600,
                     letterSpacing: 0.5,
@@ -177,12 +177,12 @@ function ReferenceView() {
                   {e.kind} · {e.severity}
                 </span>
               </div>
-              <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                 {e.scientificName && <em>{e.scientificName} · </em>}
                 {e.hosts.slice(0, 5).map((h) => h.name).join(', ')}
                 {e.hosts.length > 5 ? '…' : ''}
               </div>
-              <div style={{ fontSize: 13, marginTop: 4, color: '#333' }}>
+              <div style={{ fontSize: 13, marginTop: 4, color: 'var(--text)' }}>
                 {e.symptoms.length > 140 ? e.symptoms.slice(0, 140) + '…' : e.symptoms}
               </div>
             </li>

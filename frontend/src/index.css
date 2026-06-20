@@ -1,111 +1,281 @@
+/* ============================================================
+   Garden Planner — immersive design system (Phase 10)
+   ------------------------------------------------------------
+   "Earthy but ethereal" — a moonlit night-garden. Two themes,
+   selected by <html data-theme="dark|light"> (set in
+   ThemeContext.jsx). Glassmorphism + bioluminescent accents over
+   a live WebGL aurora (ShaderBackground.jsx). No web fonts, so
+   the app stays fast and works offline (feature 24).
+   ============================================================ */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* --- Shape, depth, type (theme-independent) --- */
+  --radius:      16px;
+  --radius-sm:   11px;
+  --radius-pill: 999px;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);  /* gentle "out-expo" feel */
+
+  font: 16px/1.55 var(--sans);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* ============================================================
+   DARK — the moonlit night-garden (the hero theme)
+   Deep loam & forest-charcoal, bioluminescent moss/dew accents.
+   ============================================================ */
+:root,
+[data-theme='dark'] {
+  --bg-0:        #0a110d;   /* deepest loam (behind the aurora)   */
+  --bg-1:        #0e1712;   /* base page                          */
+  --bg-2:        #13201a;   /* raised                             */
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+  --text:        #e9f1e7;   /* moonlit off-white                  */
+  --text-muted:  #9db2a4;   /* lichen grey-green                  */
+  --text-faint:  #6f8579;
+
+  --green:       #46c07d;   /* moss-glow — primary action         */
+  --green-bright:#6fe3a3;   /* hover / glow                       */
+  --green-deep:  #2f8a5a;
+  --aqua:        #7cf7d8;   /* dewdrop highlight                  */
+  --terracotta:  #e08a5b;   /* warm earth accent                  */
+  --gold:        #e9c87a;   /* firefly / harvest accent           */
+  --danger:      #ef7d72;
+
+  /* Glass materials */
+  --glass-bg:    rgba(24, 38, 31, 0.46);
+  --glass-bg-2:  rgba(30, 47, 39, 0.62);   /* more opaque for content */
+  --glass-brd:   rgba(132, 224, 173, 0.20);
+  --glass-hi:    rgba(180, 255, 214, 0.10); /* top inner highlight    */
+  --field-bg:    rgba(10, 18, 14, 0.55);
+
+  --shadow:      0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  --glow:        0 0 0 1px rgba(132, 224, 173, 0.10),
+                 0 8px 40px -10px rgba(70, 192, 125, 0.30);
+
+  color: var(--text);
+  background: var(--bg-1);
 }
 
+/* ============================================================
+   LIGHT — earthy paper (still ethereal, but daytime)
+   ============================================================ */
+[data-theme='light'] {
+  --bg-0:        #efeadd;
+  --bg-1:        #f5f1e7;
+  --bg-2:        #fbf8f0;
+
+  --text:        #21271f;
+  --text-muted:  #5d6a54;
+  --text-faint:  #8a9580;
+
+  --green:       #2f7a47;
+  --green-bright:#3f9a5c;
+  --green-deep:  #235c36;
+  --aqua:        #3aa896;
+  --terracotta:  #c2683f;
+  --gold:        #b98a2e;
+  --danger:      #b23a2e;
+
+  --glass-bg:    rgba(255, 255, 255, 0.55);
+  --glass-bg-2:  rgba(255, 255, 255, 0.72);
+  --glass-brd:   rgba(60, 90, 60, 0.18);
+  --glass-hi:    rgba(255, 255, 255, 0.55);
+  --field-bg:    rgba(255, 255, 255, 0.75);
+
+  --shadow:      0 10px 28px -14px rgba(40, 50, 30, 0.30);
+  --glow:        0 0 0 1px rgba(60, 90, 60, 0.06),
+                 0 8px 30px -12px rgba(47, 122, 71, 0.18);
+
+  color: var(--text);
+  background: var(--bg-1);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
 body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
+  color: var(--text);
+  /* The WebGL aurora sits behind everything; this is the fallback /
+     ambient wash beneath it so the page is never flatly black. */
+  background:
+    radial-gradient(1200px 800px at 18% -10%, color-mix(in oklab, var(--green) 16%, transparent), transparent 60%),
+    radial-gradient(1000px 700px at 110% 10%, color-mix(in oklab, var(--aqua) 12%, transparent), transparent 55%),
+    var(--bg-1);
+  background-attachment: fixed;
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  transition: background-color 0.5s var(--ease), color 0.3s var(--ease);
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
+/* ----- Typography ----- */
+h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; font-weight: 700; }
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem);
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, var(--text), color-mix(in oklab, var(--green-bright) 55%, var(--text)));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+h2 { font-size: 1.4rem; letter-spacing: -0.015em; color: var(--text); }
+h3 { font-size: 1.06rem; font-weight: 650; color: var(--text); }
+p  { margin: 0 0 0.6em; }
+
+a { color: var(--green-bright); text-underline-offset: 3px; text-decoration-color: var(--glass-brd); }
+a:hover { color: var(--aqua); }
+
+/* ----- Glass primitive ----- */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid var(--glass-brd);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-hi);
 }
-p {
-  margin: 0;
+.glass-solid { background: var(--glass-bg-2); }
+
+/* ----- Buttons — hyperrealistic glass -----
+   Layered translucency: a frosted body, a bright specular top edge, a soft
+   inner shadow at the base (like light passing through a curved pane), real
+   drop shadow for lift, and a diagonal gloss that sweeps across on hover. */
+button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  font: 600 0.9rem/1 var(--sans);
+  color: var(--text);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--glass-hi) 75%, transparent), transparent 46%),
+    var(--glass-bg);
+  border: 1px solid var(--glass-brd);
+  border-radius: var(--radius-sm);
+  padding: 0.62em 1.05em;
+  cursor: pointer;
+  backdrop-filter: blur(13px) saturate(1.6);
+  -webkit-backdrop-filter: blur(13px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--glass-hi) 90%, transparent),
+    inset 0 -10px 18px -12px rgba(0, 0, 0, 0.55),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 8px 22px -12px rgba(0, 0, 0, 0.55);
+  transition: transform 0.18s var(--ease), background 0.2s var(--ease),
+              border-color 0.2s var(--ease), box-shadow 0.25s var(--ease), color 0.2s var(--ease);
+}
+/* the moving specular gloss */
+button::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg,
+    transparent 24%,
+    color-mix(in oklab, var(--glass-hi) 95%, transparent) 46%,
+    color-mix(in oklab, #ffffff 30%, transparent) 50%,
+    transparent 62%);
+  opacity: 0.45;
+  transform: translateX(-32%);
+  transition: transform 0.6s var(--ease), opacity 0.3s var(--ease);
+}
+button:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--green) 65%, var(--glass-brd));
+  transform: translateY(-1.5px);
+  color: var(--green-bright);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--glass-hi) 100%, transparent),
+    inset 0 -10px 18px -12px rgba(0, 0, 0, 0.5),
+    var(--glow),
+    0 12px 30px -14px rgba(0, 0, 0, 0.6);
+}
+button:hover:not(:disabled)::before { transform: translateX(34%); opacity: 0.85; }
+button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+button:focus-visible { outline: 2px solid var(--green-bright); outline-offset: 2px; }
+button:disabled { opacity: 0.5; cursor: default; }
+
+button.primary {
+  color: #04130b;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, #ffffff 38%, transparent), transparent 44%),
+    linear-gradient(180deg, var(--green-bright), var(--green));
+  border-color: color-mix(in oklab, var(--green-bright) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -10px 18px -12px rgba(0, 40, 20, 0.5),
+    var(--glow),
+    0 10px 26px -12px color-mix(in oklab, var(--green) 70%, transparent);
+}
+button.primary:hover:not(:disabled) { color: #04130b; filter: brightness(1.07); transform: translateY(-1.5px); }
+button.danger { color: var(--danger); border-color: color-mix(in oklab, var(--danger) 45%, transparent); }
+button.danger:hover:not(:disabled) {
+  color: var(--danger);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glow),
+              0 12px 30px -14px color-mix(in oklab, var(--danger) 55%, transparent);
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* ----- Form controls ----- */
+input, select, textarea {
+  font: 0.95rem var(--sans);
+  color: var(--text);
+  background: var(--field-bg);
+  border: 1px solid var(--glass-brd);
+  border-radius: var(--radius-sm);
+  padding: 0.55em 0.7em;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
+input::placeholder, textarea::placeholder { color: var(--text-faint); }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--green) 28%, transparent);
+}
+label { color: var(--text-muted); }
+option { color: #111; }  /* native dropdown list stays legible */
 
 code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: var(--glass-bg-2);
+  color: var(--aqua);
+  padding: 0.15em 0.45em;
+  border-radius: 6px;
+  border: 1px solid var(--glass-brd);
 }
+
+table { border-collapse: collapse; }
+th, td { text-align: left; }
+hr { border: none; border-top: 1px solid var(--glass-brd); }
+
+::selection { background: color-mix(in oklab, var(--green) 35%, transparent); }
+
+/* ----- Scrollbar (subtle, themed) ----- */
+* { scrollbar-width: thin; scrollbar-color: var(--glass-brd) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--glass-brd); border-radius: 999px; }
+
+/* ----- Respect reduced motion ----- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ----- Undo toast (deferred delete for beds/gardens) ----- */
+.toast {
+  position: fixed; left: 0; right: 0; bottom: 26px; margin: 0 auto;
+  width: fit-content; max-width: calc(100vw - 32px);
+  z-index: 60;
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 14px 12px 20px;
+  border-radius: var(--radius-pill);
+}
+.toast-msg { color: var(--text); font-size: 0.92rem; font-weight: 500; }
+.toast-undo {
+  background: linear-gradient(180deg, var(--green-bright), var(--green));
+  color: #04130b; border: none; border-radius: var(--radius-pill);
+  padding: 0.5em 1.05em; font-weight: 700; flex: none;
+}
+.toast-undo:hover:not(:disabled) { filter: brightness(1.07); color: #04130b; transform: translateY(-1px); }

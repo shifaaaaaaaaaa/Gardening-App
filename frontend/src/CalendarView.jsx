@@ -187,7 +187,7 @@ function CalendarView() {
         </select>{' '}
         <button onClick={applyTemplate}>Apply template</button>
         {applyTemplateId && (
-          <p style={{ fontSize: '12px', color: '#888', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-faint)', margin: '4px 0 0' }}>
             {templates.find((t) => t.id === applyTemplateId)?.description}
           </p>
         )}
@@ -238,7 +238,7 @@ function CalendarView() {
           position: 'relative',
           height: '20px',
           marginLeft: LABEL_WIDTH,
-          borderBottom: '1px solid #ccc',
+          borderBottom: '1px solid var(--glass-brd)',
         }}
       >
         {months.map((month) => (
@@ -248,7 +248,7 @@ function CalendarView() {
               position: 'absolute',
               left: `${dateToPercent(month)}%`,
               fontSize: '12px',
-              color: '#666',
+              color: 'var(--text-muted)',
             }}
           >
             {MONTH_NAMES[month.getMonth()]}
@@ -283,7 +283,7 @@ function CalendarView() {
                 >
                   {row.plantName}
                   {row.batches.length > 1 && (
-                    <span style={{ color: '#888', fontSize: '11px' }}>
+                    <span style={{ color: 'var(--text-faint)', fontSize: '11px' }}>
                       {' '}×{row.batches.length}
                     </span>
                   )}{' '}
@@ -295,7 +295,7 @@ function CalendarView() {
                   position: 'relative',
                   flex: 1,
                   height: '22px',
-                  background: '#f0efe9',
+                  background: 'var(--glass-bg-2)',
                   borderRadius: '4px',
                 }}
               >
@@ -325,7 +325,7 @@ function CalendarView() {
                   marginLeft: LABEL_WIDTH,
                   marginBottom: '10px',
                   padding: '10px',
-                  background: '#f6f4ee',
+                  background: 'var(--glass-bg-2)',
                   borderRadius: '6px',
                   fontSize: '13px',
                 }}
@@ -380,7 +380,7 @@ function CalendarView() {
                         value={toInputDate(e.date)}
                         onChange={(ev) => setOverride(row, e.key, ev.target.value)}
                       />
-                      {e.overridden && <span style={{ color: '#a06a2c' }}> (adjusted)</span>}
+                      {e.overridden && <span style={{ color: 'var(--gold)' }}> (adjusted)</span>}
                     </div>
                   ))}
                 </div>

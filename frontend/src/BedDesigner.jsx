@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DndContext, DragOverlay, useDraggable, useDroppable } from '@dnd-kit/core';
 import { useUnits } from './UnitsContext';
+import { useToast } from './ToastContext';
 import { lengthUnitsFor, defaultBedUnit, unitToCm, cmToUnit } from './units';
 import {
   plantsThatFit,
@@ -31,8 +32,8 @@ function ChipVisual({ name, dragging }) {
       style={{
         display: 'inline-block',
         padding: '3px 8px',
-        background: '#eef2e6',
-        border: '1px solid #c4d2b2',
+        background: 'color-mix(in oklab, var(--green) 14%, var(--glass-bg-2))',
+        border: '1px solid var(--glass-brd)',
         borderRadius: '4px',
         fontSize: '13px',
         cursor: 'grab',
@@ -79,8 +80,8 @@ function BedBox({ bed, pxPerCm, sfg, children }) {
   const gridStyle = sfg
     ? {
         backgroundImage:
-          `repeating-linear-gradient(to right, transparent 0, transparent ${sq - 1}px, #9cae86 ${sq - 1}px, #9cae86 ${sq}px),` +
-          `repeating-linear-gradient(to bottom, transparent 0, transparent ${sq - 1}px, #9cae86 ${sq - 1}px, #9cae86 ${sq}px)`,
+          `repeating-linear-gradient(to right, transparent 0, transparent ${sq - 1}px, var(--green) ${sq - 1}px, var(--green) ${sq}px),` +
+          `repeating-linear-gradient(to bottom, transparent 0, transparent ${sq - 1}px, var(--green) ${sq - 1}px, var(--green) ${sq}px)`,
       }
     : {};
   return (
@@ -89,9 +90,11 @@ function BedBox({ bed, pxPerCm, sfg, children }) {
       style={{
         width: `${Math.max(90, bed.lengthCm * pxPerCm)}px`,
         height: `${Math.max(60, bed.widthCm * pxPerCm)}px`,
-        background: isOver ? '#cfe4bd' : '#e4ead9',
+        background: isOver
+          ? 'color-mix(in oklab, var(--green) 28%, var(--glass-bg-2))'
+          : 'color-mix(in oklab, var(--green) 14%, var(--glass-bg-2))',
         ...gridStyle,
-        border: '2px solid #9cae86',
+        border: '2px solid var(--green)',
         borderRadius: '4px',
         padding: '4px',
         display: 'flex',
@@ -109,6 +112,7 @@ function BedBox({ bed, pxPerCm, sfg, children }) {
 
 function BedDesigner() {
   const { system } = useUnits();
+  const { undoToast } = useToast();
   const [gardens, setGardens] = useState([]);
   const [selectedGardenId, setSelectedGardenId] = useState('');
   const [catalog, setCatalog] = useState([]);
@@ -191,7 +195,22 @@ function BedDesigner() {
   }
 
   function removeBed(id) {
-    fetch(`${API}/api/beds/${id}`, { method: 'DELETE' }).then(load);
+    // Deferred delete with an Undo window. Beds live nested inside `gardens`
+    // state, so we filter the bed out optimistically; the real DELETE (which
+    // also removes its placements/history and unsyncs plantings) only fires
+    // when the toast times out. Undo reloads — the bed is still on the server.
+    let bedName = 'bed';
+    for (const g of gardens) {
+      const b = (g.beds || []).find((x) => x.id === id);
+      if (b) { bedName = b.name; break; }
+    }
+    setGardens((gs) =>
+      gs.map((g) => ({ ...g, beds: (g.beds || []).filter((b) => b.id !== id) }))
+    );
+    undoToast(`Removed "${bedName}".`, {
+      onCommit: () => fetch(`${API}/api/beds/${id}`, { method: 'DELETE' }),
+      onUndo: () => load(),
+    });
   }
 
   function updateBed(id, changes) {
@@ -376,7 +395,7 @@ function BedDesigner() {
       {garden && garden.seasons[0] && garden.seasons[0].plantings.length > 0 && (
         <div>
           <h3>From your season plan</h3>
-          <p style={{ fontSize: '12px', color: '#888', margin: '2px 0' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-faint)', margin: '2px 0' }}>
             Plants added on the Calendar — drag them onto a bed. A ✓ means it is
             already placed somewhere.
           </p>
@@ -389,7 +408,7 @@ function BedDesigner() {
                 <span key={pl.id} style={{ display: 'inline-block', margin: '0 2px' }}>
                   <PlantChip plant={pl.plant} keyPrefix="plan" />
                   {placed && (
-                    <span style={{ color: '#3f7d3f', fontSize: '12px' }}> ✓</span>
+                    <span style={{ color: 'var(--green-bright)', fontSize: '12px' }}> ✓</span>
                   )}
                 </span>
               );
@@ -399,7 +418,7 @@ function BedDesigner() {
       )}
 
       <h3>Plant palette</h3>
-      <p style={{ fontSize: '12px', color: '#888', margin: '2px 0' }}>
+      <p style={{ fontSize: '12px', color: 'var(--text-faint)', margin: '2px 0' }}>
         Drag a plant onto a bed below to place it. Placing it also adds it to your
         season plan, so it gets scheduled.
       </p>
@@ -412,7 +431,7 @@ function BedDesigner() {
         style={{
           maxHeight: '150px',
           overflowY: 'auto',
-          border: '1px solid #ddd',
+          border: '1px solid var(--glass-brd)',
           borderRadius: '4px',
           padding: '4px',
           marginTop: '4px',
@@ -442,7 +461,7 @@ function BedDesigner() {
               <div key={bed.id} style={{ maxWidth: '320px' }}>
                 <div style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '3px' }}>
                   {bed.name}{' '}
-                  <label style={{ fontSize: '11px', fontWeight: 'normal', color: '#666' }}>
+                  <label style={{ fontSize: '11px', fontWeight: 'normal', color: 'var(--text-muted)' }}>
                     <input
                       type="checkbox"
                       checked={sfgOn}
@@ -468,8 +487,8 @@ function BedDesigner() {
                       <span
                         key={pl.id}
                         style={{
-                          background: '#fff',
-                          border: `1px solid ${over ? '#b3402f' : '#b9c8a4'}`,
+                          background: 'var(--glass-bg-2)',
+                          border: `1px solid ${over ? 'var(--danger)' : 'var(--green)'}`,
                           borderRadius: '3px',
                           fontSize: '11px',
                           padding: '1px 4px',
@@ -477,7 +496,7 @@ function BedDesigner() {
                         }}
                       >
                         {pl.plant.name} ×{pl.quantity}
-                        <span style={{ color: '#888' }}>{info}</span>
+                        <span style={{ color: 'var(--text-faint)' }}>{info}</span>
                         {over && <span title="More than the bed fits"> ⚠</span>}{' '}
                         <button
                           onClick={() => removePlacement(pl.id)}
@@ -491,7 +510,7 @@ function BedDesigner() {
                   })}
                 </BedBox>
 
-                <div style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                   <input
                     key={`${bed.id}-len-${bedUnit}`}
                     type="number"
@@ -518,7 +537,7 @@ function BedDesigner() {
                 </div>
 
                 {sfgOn && (
-                  <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-faint)', marginTop: '2px' }}>
                     {squares.cols} × {squares.rows} = {squares.total} square feet
                   </div>
                 )}
@@ -528,7 +547,7 @@ function BedDesigner() {
                     {hints.map((h, i) => (
                       <li
                         key={i}
-                        style={{ color: h.type === 'avoid' ? '#b3402f' : '#3f7d3f' }}
+                        style={{ color: h.type === 'avoid' ? 'var(--danger)' : 'var(--green-bright)' }}
                       >
                         {h.type === 'avoid' ? '⚠' : '✓'} {h.a} & {h.b} —{' '}
                         {h.type === 'avoid' ? 'keep apart' : 'good companions'}
@@ -541,7 +560,7 @@ function BedDesigner() {
                 {rotation.warnings.length > 0 && (
                   <ul style={{ fontSize: '11px', margin: '4px 0 0', paddingLeft: '18px' }}>
                     {rotation.warnings.map((w, i) => (
-                      <li key={i} style={{ color: '#b3402f' }}>
+                      <li key={i} style={{ color: 'var(--danger)' }}>
                         ⟳ {w.plant} ({w.family}) — this family grew here in {w.lastGrown};
                         rotate it to another bed.
                       </li>
@@ -562,7 +581,7 @@ function BedDesigner() {
                   <div
                     style={{
                       fontSize: '11px',
-                      background: '#f6f4ee',
+                      background: 'var(--glass-bg-2)',
                       borderRadius: '6px',
                       padding: '8px',
                       marginTop: '4px',
