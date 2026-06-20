@@ -11,6 +11,7 @@ import ToolsView from './ToolsView';
 import ReferenceView from './ReferenceView';
 import WeatherView from './WeatherView';
 import AssistantView from './AssistantView';
+import TodayView from './TodayView';
 import ShaderBackground from './ShaderBackground';
 import FloatingParticles from './FloatingParticles';
 import Gardenscape from './Gardenscape';
@@ -89,7 +90,7 @@ function emojiFor(p) {
 }
 
 function App() {
-  const [view, setView] = useState('plants');
+  const [view, setView] = useState('today');
   const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
@@ -144,7 +145,7 @@ function App() {
   const inMore = MORE_TABS.some(([k]) => k === view);
   const nav = (
     <nav>
-      <Logo onClick={() => { setView('plants'); setSelected(null); setMoreOpen(false); }} />
+      <Logo onClick={() => { setView('today'); setSelected(null); setMoreOpen(false); }} />
       {PRIMARY_TABS.map(([key, label]) => (
         <button key={key} onClick={() => navigate(key)} disabled={view === key}>
           {label}
@@ -409,6 +410,7 @@ function App() {
 
   function renderView() {
     switch (view) {
+      case 'today':     return <TodayView onNavigate={navigate} />;
       case 'gardens':   return <GardensView />;
       case 'calendar':  return <CalendarView />;
       case 'designer':  return <BedDesigner />;
