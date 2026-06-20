@@ -7,12 +7,12 @@
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0 24px 180px;     /* extra bottom room so content clears the gardenscape */
+  padding: 0 24px 240px;     /* extra bottom room so content clears the gardenscape */
   text-align: left;
   min-height: 100svh;
   box-sizing: border-box;
 }
-@media (max-width: 700px) { #root { padding: 0 14px 140px; } }
+@media (max-width: 700px) { #root { padding: 0 14px 180px; } }
 
 /* ----- Floating glass navigation -----
    The active tab is marked in App.jsx with `disabled={view === '...'}`,
@@ -277,7 +277,8 @@ nav .nav-toggle:hover:not(:disabled) {
   filter: drop-shadow(0 0 8px color-mix(in oklab, var(--green) 45%, transparent));
 }
 .brand-word {
-  font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1;
+  font-family: var(--serif);
+  font-size: 1.18rem; font-weight: 600; letter-spacing: 0; line-height: 1;
   color: var(--text);
 }
 .brand-word-accent {
@@ -299,23 +300,20 @@ nav button, .chip {
    ============================================================ */
 .gardenscape {
   position: fixed; left: 0; right: 0; bottom: 0;
-  width: 100%; height: clamp(120px, 17vh, 210px);
+  width: 100%; height: clamp(180px, 26vh, 320px);
   z-index: -1; pointer-events: none;
-  filter: drop-shadow(0 -6px 22px color-mix(in oklab, var(--green) 30%, transparent));
 }
-.gs-far  { fill: color-mix(in oklab, var(--green-deep) 42%, #03100a); opacity: 0.55; }
-.gs-mid  { fill: color-mix(in oklab, var(--green-deep) 60%, #03100a); opacity: 0.78; }
-.gs-grass path { fill: color-mix(in oklab, var(--green) 55%, #03100a); opacity: 0.9; }
-.gs-flower path[fill='none'] { stroke: color-mix(in oklab, var(--green) 60%, #03100a); }
-.gs-petals ellipse { fill: color-mix(in oklab, var(--green-deep) 70%, #03100a); }
-.gs-core { fill: color-mix(in oklab, var(--gold) 70%, #2a1e06); }
-.gs-flower.gs-bright .gs-petals ellipse { fill: color-mix(in oklab, var(--green) 75%, #03100a); }
-.gs-flower.gs-bright .gs-core { fill: var(--gold); }
-
-[data-theme='light'] .gardenscape { opacity: 0.9; }
-[data-theme='light'] .gs-far  { fill: color-mix(in oklab, var(--green-deep) 55%, #0c2616); }
-[data-theme='light'] .gs-mid  { fill: color-mix(in oklab, var(--green-deep) 72%, #0c2616); }
-[data-theme='light'] .gs-grass path { fill: color-mix(in oklab, var(--green-deep) 80%, #0c2616); }
+/* The leafy clump layers fill via SVG gradients (set inline) for tonal depth.
+   These rules cover the foreground detail: ferns, grasses, and blooms. */
+.gs-mist { fill: #cfe0b0; opacity: 0.12; }
+.gs-fern path { fill: #45702c; opacity: 0.9; }
+.gs-grass path { fill: #3f6326; opacity: 0.95; }
+.gs-bloom-daisy .gs-petal ellipse { fill: #e7e0cf; }
+.gs-bloom-daisy .gs-core { fill: #e0aa3c; }
+.gs-bloom-spike ellipse { fill: #b07ec0; opacity: 0.92; }
+.gs-flower.gs-bright .gs-petal ellipse { fill: #f0c463; }
+.gs-flower.gs-bright .gs-core { fill: #ffd86b; }
+[data-theme='light'] .gs-mist { opacity: 0.22; }
 
 /* ============================================================
    Smart auto-planner panel (Phase 11)
@@ -503,3 +501,32 @@ nav button, .chip {
 .forecast-table td { padding: 4px 10px 4px 0; color: var(--text); border-top: 1px solid var(--glass-brd); }
 .forecast-table tfoot td { border-top: 2px solid var(--glass-brd); color: var(--green-bright); }
 .forecast-note { font-size: 0.74rem; color: var(--text-muted); margin: 8px 0 0; line-height: 1.45; }
+
+/* ============================================================
+   Growth time-lapse overlay (feature 41)
+   ============================================================ */
+.tl-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(4, 12, 8, 0.7);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.tl-panel { width: min(560px, 94vw); border-radius: 20px; overflow: hidden; }
+.tl-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; font-weight: 700; color: var(--text);
+  border-bottom: 1px solid var(--glass-brd); background: var(--glass-bg-2);
+}
+.tl-head button { width: 28px; height: 28px; padding: 0; }
+.tl-stage { position: relative; background: #04130b; }
+.tl-stage img { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
+.tl-caption {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; font-size: 0.85rem; color: #eef;
+  background: linear-gradient(0deg, rgba(0,0,0,0.7), transparent);
+}
+.tl-caption span { text-transform: capitalize; }
+.tl-controls { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+.tl-controls input[type="range"] { flex: 1; accent-color: var(--green); }
+.tl-count { font-size: 0.78rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }

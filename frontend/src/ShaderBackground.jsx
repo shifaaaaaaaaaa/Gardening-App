@@ -130,10 +130,11 @@ export default function ShaderBackground() {
 
     // Palette per theme
     const dark = resolved === 'dark';
-    gl.uniform3fv(uC1, hexToRGB(dark ? '#060d0a' : '#e7e2d2'));
-    gl.uniform3fv(uC2, hexToRGB(dark ? '#1f7a52' : '#a9d0b4'));
-    gl.uniform3fv(uC3, hexToRGB(dark ? '#3fe0c6' : '#bfe6dd'));
-    gl.uniform1f(uInt, dark ? 1.18 : 1.15);
+    // Warm, Lothlórien-like light: deep loam → forest green → honey-gold.
+    gl.uniform3fv(uC1, hexToRGB(dark ? '#0a0f07' : '#e9e1cc'));
+    gl.uniform3fv(uC2, hexToRGB(dark ? '#2f7a3e' : '#b7d0a0'));
+    gl.uniform3fv(uC3, hexToRGB(dark ? '#d8b25a' : '#e6d6a0'));
+    gl.uniform1f(uInt, dark ? 1.16 : 1.12);
 
     const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
     const resize = () => {

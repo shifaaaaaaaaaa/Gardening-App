@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import Timelapse from './Timelapse';
 
 const API = 'http://localhost:3001';
 
@@ -332,6 +333,7 @@ function JournalView() {
   const [photoError, setPhotoError] = useState(null);
   // Lightbox: when a thumbnail is clicked, show the photo full-size.
   const [lightbox, setLightbox] = useState(null);
+  const [showTimelapse, setShowTimelapse] = useState(false);
 
   function load() {
     return fetch(`${API}/api/gardens`)
@@ -433,6 +435,11 @@ function JournalView() {
   const visible =
     typeFilter === 'all' ? entries : entries.filter((e) => e.type === typeFilter);
   const typeConfig = getType(entryType, customTypes);
+  // Feature 41 — photos for the growth time-lapse, oldest first.
+  const photoEntries = entries
+    .filter((e) => e.photoUrl)
+    .slice()
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
 
   return (
     <div>
@@ -450,6 +457,11 @@ function JournalView() {
           ))}
         </select>
       </label>
+      {photoEntries.length > 1 && (
+        <button style={{ marginLeft: 10 }} onClick={() => setShowTimelapse(true)}>
+          🎞 Time-lapse ({photoEntries.length})
+        </button>
+      )}
 
       {/* Filter by entry type, using the same searchable, categorized */}
       {/* combobox as the form (with an extra "All entries" row). */}
@@ -642,6 +654,10 @@ function JournalView() {
             style={{ maxWidth: '90vw', maxHeight: '90vh', boxShadow: '0 4px 24px black' }}
           />
         </div>
+      )}
+
+      {showTimelapse && (
+        <Timelapse photos={photoEntries} onClose={() => setShowTimelapse(false)} />
       )}
     </div>
   );
