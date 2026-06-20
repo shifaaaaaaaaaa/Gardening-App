@@ -6,13 +6,27 @@ const zones = require('./data/zones.json');
 const templates = require('./data/templates.json');
 const { buildSuccession } = require('./schedule');
 const { buildICS } = require('./ics');
+const {
+  fetchWeather,
+  geocode,
+  dailyForecast,
+  frostAlerts,
+  wateringRecommendation,
+  describeCode,
+} = require('./weather');
+const perenual = require('./perenual');
+const assistant = require('./assistant');
+const rateLimit = require('./ratelimit');
 
 const app = express();
 const prisma = new PrismaClient();
 const PORT = 3001;
 
 app.use(cors());
-app.use(express.json()); // lets the server read JSON sent in POST/PATCH request bodies
+// lets the server read JSON sent in POST/PATCH request bodies. The limit is
+// raised to 10mb because requests can carry a base64-encoded photo (journal
+// entries and the assistant's photo diagnosis) — the 100kb default is too small.
+app.use(express.json({ limit: '10mb' }));
 
 // Parse a PestDisease row's JSON-text `sources` back into an array of
 // {name, url} citations the frontend can render directly.
@@ -81,6 +95,131 @@ app.get('/api/zones', (req, res) => {
 
 app.get('/api/templates', (req, res) => {
   res.json(templates);
+});
+
+// ----- Weather (Phase 9) -----
+// Open-Meteo is free and key-less; we proxy through the backend so the
+// frontend doesn't have to know the API shape and so we can cache.
+
+app.get('/api/geocode', async (req, res) => {
+  const q = (req.query.q || '').toString().trim();
+  if (q.length < 2) {
+    return res.status(400).json({ error: 'q must be at least 2 characters' });
+  }
+  try {
+    const results = await geocode(q);
+    res.json(results);
+  } catch (e) {
+    res.status(503).json({ error: 'Geocoding service unavailable', detail: e.message });
+  }
+});
+
+app.patch('/api/gardens/:id/location', async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) return res.status(404).json({ error: 'Garden not found' });
+  const { latitude, longitude, locationName } = req.body;
+  if (latitude == null || longitude == null) {
+    return res.status(400).json({ error: 'latitude and longitude are required' });
+  }
+  const lat = Number(latitude);
+  const lon = Number(longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return res.status(400).json({ error: 'latitude and longitude must be numbers' });
+  }
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    return res.status(400).json({ error: 'lat/lon outside valid range' });
+  }
+  const updated = await prisma.garden.update({
+    where: { id: garden.id },
+    data: { latitude: lat, longitude: lon, locationName: locationName || null },
+  });
+  res.json(updated);
+});
+
+// Wrap an Open-Meteo response so the frontend gets the data it needs
+// already shaped (daily forecast array, frost alerts, watering rec,
+// weather-code descriptions on current + daily).
+function shapeWeather(raw) {
+  const daily = dailyForecast(raw).map((d) => ({
+    ...d,
+    codeDesc: describeCode(d.code),
+  }));
+  const current = raw.current
+    ? { ...raw.current, codeDesc: describeCode(raw.current.weather_code) }
+    : null;
+  return {
+    cachedFromBackend: !!raw._cached,
+    units: {
+      temperature: raw.current_units?.temperature_2m || '°C',
+      precipitation: raw.daily_units?.precipitation_sum || 'mm',
+      windSpeed: raw.current_units?.wind_speed_10m || 'km/h',
+    },
+    timezone: raw.timezone,
+    current,
+    daily,
+    alerts: frostAlerts(raw),
+    watering: wateringRecommendation(raw),
+  };
+}
+
+app.get('/api/gardens/:id/weather', async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) return res.status(404).json({ error: 'Garden not found' });
+  if (garden.latitude == null || garden.longitude == null) {
+    return res.status(400).json({ error: 'Garden has no location set yet.' });
+  }
+  try {
+    const raw = await fetchWeather(garden.latitude, garden.longitude);
+    res.json(shapeWeather(raw));
+  } catch (e) {
+    res.status(503).json({ error: 'Weather service unavailable', detail: e.message });
+  }
+});
+
+// Frost-alert-only endpoint, useful for the TasksView banner.
+app.get('/api/gardens/:id/frost-alerts', async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) return res.status(404).json({ error: 'Garden not found' });
+  if (garden.latitude == null || garden.longitude == null) {
+    return res.json({ alerts: [], hasLocation: false });
+  }
+  try {
+    const raw = await fetchWeather(garden.latitude, garden.longitude);
+    res.json({ alerts: frostAlerts(raw), hasLocation: true });
+  } catch (e) {
+    res.status(503).json({ error: 'Weather service unavailable', detail: e.message });
+  }
+});
+
+// ----- Perenual integration (session 9.6, dormant until a key is set) -----
+
+app.get('/api/perenual/status', (req, res) => {
+  res.json({
+    configured: perenual.isConfigured(),
+    note: perenual.isConfigured()
+      ? 'PERENUAL_API_KEY is set; enrichment endpoints are live.'
+      : 'Set PERENUAL_API_KEY in backend/.env to activate this integration.',
+  });
+});
+
+// Look up a plant in Perenual by its catalog name. Used to preview what
+// data we'd get before deciding whether to merge it. Returns null when
+// no match or no key.
+app.get('/api/perenual/lookup', async (req, res) => {
+  if (!perenual.isConfigured()) {
+    return res.status(503).json({
+      error: 'Perenual API key not configured',
+      detail: 'Set PERENUAL_API_KEY in backend/.env and restart.',
+    });
+  }
+  const name = (req.query.name || '').toString().trim();
+  if (!name) return res.status(400).json({ error: 'name is required' });
+  try {
+    const match = await perenual.findPlant(name);
+    res.json(match || null);
+  } catch (e) {
+    res.status(503).json({ error: 'Perenual unavailable', detail: e.message });
+  }
 });
 
 // ----- Pest & disease reference (session 1.15 / 1.16) -----
@@ -974,6 +1113,188 @@ app.get('/api/schedule', async (req, res) => {
   // several (one per re-sown batch) for a direct-sown succession crop.
   const batches = buildSuccession(plant, season, { method });
   res.json(batches);
+});
+
+// ----- Garden Assistant (the scoped AI agent) -----
+// A vision/chat LLM, reached through backend/assistant.js, that answers
+// gardening questions and diagnoses plant problems from a photo. It is
+// rate-limited (backend/ratelimit.js) and, when it can't answer a reasonable
+// question, the gap is logged to AssistantFeedback for the developer.
+
+// Identify the caller for rate-limiting. There's no login yet (Phase 8), so we
+// key on an explicit header the frontend can send, falling back to the IP.
+function userKeyFor(req) {
+  return (req.headers['x-user-key'] || '').toString().trim() || req.ip || 'anon';
+}
+
+// Build a compact, plain-text summary of the gardener's data so the agent can
+// give personalized, app-aware answers. Kept bounded on purpose — we send the
+// shape of the garden, not every row.
+async function buildAssistantContext(gardenId) {
+  const parts = [];
+
+  // The catalog plant names, so the agent can answer "is X in the app?".
+  const plants = await prisma.plant.findMany({ select: { name: true }, orderBy: { name: 'asc' } });
+  if (plants.length) {
+    parts.push(`Catalog (${plants.length} plants): ${plants.map((p) => p.name).join(', ')}.`);
+  }
+
+  if (gardenId) {
+    const g = await prisma.garden.findUnique({
+      where: { id: gardenId },
+      include: {
+        seasons: {
+          orderBy: { year: 'desc' },
+          take: 1,
+          include: { plantings: { include: { plant: true, variety: true } } },
+        },
+        beds: { include: { placements: { include: { plant: true } } } },
+        soilTests: { orderBy: { date: 'desc' }, take: 1, include: { bed: true } },
+      },
+    });
+    if (g) {
+      parts.push(
+        `Active garden: "${g.name}" (${g.context}${g.zone ? `, zone ${g.zone}` : ''}${
+          g.locationName ? `, ${g.locationName}` : ''
+        }).`
+      );
+      const s = g.seasons[0];
+      if (s) {
+        const plantings = s.plantings
+          .map((p) => p.plant.name + (p.variety ? ` (${p.variety.name})` : ''))
+          .join(', ');
+        parts.push(
+          `Latest season ${s.year}: last frost ${s.lastSpringFrost || '—'}, first frost ${
+            s.firstFallFrost || '—'
+          }${
+            s.budgetMin != null || s.budgetMax != null
+              ? `, budget ${s.budgetMin ?? '?'}–${s.budgetMax ?? '?'}`
+              : ''
+          }. Plantings: ${plantings || 'none yet'}.`
+        );
+      }
+      if (g.beds.length) {
+        parts.push(
+          `Beds: ${g.beds
+            .map(
+              (b) =>
+                `${b.name} (${b.lengthCm}×${b.widthCm}cm${
+                  b.placements.length ? ', ' + b.placements.map((pl) => pl.plant.name).join('/') : ''
+                })`
+            )
+            .join('; ')}.`
+        );
+      }
+      if (g.soilTests[0]) {
+        const t = g.soilTests[0];
+        parts.push(
+          `Most recent soil test${t.bed ? ` (${t.bed.name})` : ''}: pH ${t.ph || '—'}, N ${
+            t.nitrogen || '—'
+          }, P ${t.phosphorus || '—'}, K ${t.potassium || '—'}.`
+        );
+      }
+    }
+  }
+  return parts.join('\n');
+}
+
+// Status: is the assistant wired up? Also returns this caller's remaining quota.
+app.get('/api/assistant/status', (req, res) => {
+  const limits = rateLimit.peek(userKeyFor(req));
+  res.json({ ...assistant.status(), rateLimit: limits });
+});
+
+// Ask the assistant a question and/or send a photo to diagnose.
+app.post('/api/assistant/ask', async (req, res) => {
+  if (!assistant.isConfigured()) {
+    return res.status(503).json({
+      error: 'Assistant not configured',
+      detail: 'Set OPENROUTER_API_KEY in backend/.env (or ASSISTANT_PROVIDER=ollama) and restart.',
+    });
+  }
+
+  const question = (req.body.question || '').toString().trim();
+  const imageDataUrl = req.body.imageDataUrl || null;
+  const gardenId = req.body.gardenId || null;
+  if (!question && !imageDataUrl) {
+    return res.status(400).json({ error: 'Ask a question or attach a photo.' });
+  }
+
+  // Rate limit BEFORE spending an API call.
+  const gate = rateLimit.consume(userKeyFor(req));
+  if (!gate.allowed) {
+    return res.status(429).json({ error: 'Rate limit reached', detail: gate.message, rateLimit: gate });
+  }
+
+  try {
+    const context = await buildAssistantContext(gardenId);
+    const result = await assistant.ask({ question, imageDataUrl, context });
+
+    // Map any suggested pest/disease names to real Reference-tab entries so the
+    // frontend can deep-link them.
+    let references = [];
+    if (result.suggestedReferenceNames.length) {
+      const all = await prisma.pestDisease.findMany({ select: { id: true, name: true, kind: true } });
+      references = result.suggestedReferenceNames
+        .map((name) => {
+          const n = name.toLowerCase();
+          return all.find((e) => e.name.toLowerCase().includes(n) || n.includes(e.name.toLowerCase()));
+        })
+        .filter(Boolean);
+    }
+
+    // The developer feedback loop: log questions the agent couldn't answer well.
+    let loggedFeedback = false;
+    if (result.needsDeveloper) {
+      await prisma.assistantFeedback.create({
+        data: {
+          question: question || '(photo only)',
+          hadImage: !!imageDataUrl,
+          reason: result.reason || '',
+          confidence: result.confidence,
+          gardenId: gardenId || null,
+        },
+      });
+      loggedFeedback = true;
+    }
+
+    res.json({ ...result, references, loggedFeedback, rateLimit: rateLimit.peek(userKeyFor(req)) });
+  } catch (e) {
+    const status = e.status === 503 ? 503 : 502;
+    res.status(status).json({ error: 'Assistant request failed', detail: e.message });
+  }
+});
+
+// Developer view: list logged questions the assistant couldn't answer.
+app.get('/api/assistant/feedback', async (req, res) => {
+  const status = (req.query.status || '').toString().trim();
+  const entries = await prisma.assistantFeedback.findMany({
+    where: status ? { status } : undefined,
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json(entries);
+});
+
+// Mark a feedback item reviewed (or delete it).
+app.patch('/api/assistant/feedback/:id', async (req, res) => {
+  try {
+    const updated = await prisma.assistantFeedback.update({
+      where: { id: req.params.id },
+      data: { status: (req.body.status || 'reviewed').toString() },
+    });
+    res.json(updated);
+  } catch {
+    res.status(404).json({ error: 'Feedback item not found' });
+  }
+});
+
+app.delete('/api/assistant/feedback/:id', async (req, res) => {
+  try {
+    await prisma.assistantFeedback.delete({ where: { id: req.params.id } });
+    res.json({ ok: true });
+  } catch {
+    res.status(404).json({ error: 'Feedback item not found' });
+  }
 });
 
 app.listen(PORT, () => {

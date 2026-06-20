@@ -496,4 +496,103 @@ The "Usable single-user app" milestone (Phases 0–7) is technically at 79 sessi
 
 ---
 
+## Phase 9 — Weather intelligence
+
+Phase 9 wired live weather into the app. Open-Meteo (free, no API key) gives a 7-day forecast plus current conditions; the backend caches each lookup for an hour, then derives frost alerts and a weekly watering recommendation from the same payload. Phase 9 was done out of order, before Phase 8 — Phase 8 (Supabase Auth) needs the gardener to create an account first, while Phase 9 is fully self-contained.
+
+### Session 9.1 — Open-Meteo + the weather module · ✅ Completed
+
+Created `backend/weather.js`. Wraps two Open-Meteo endpoints — the geocoder (`/v1/search`) for turning "Toronto" into lat/lon, and the forecast endpoint for current + daily + hourly. Both share a one-hour in-memory cache keyed by lat/lon (rounded to 4 decimals) and by lowercased query, so a busy garden page doesn't pummel the API. The module also exposes pure helpers — `dailyForecast(weather)` flattens the response into a friendly per-day array, `frostAlerts(weather)` classifies cold nights into frost-risk / frost / hard-frost using the standard ≤2 / ≤0 / ≤-2 °C thresholds, and `wateringRecommendation(weather)` does a 7-day water balance against a 25 mm target. There's also `describeCode(code)` mapping WMO 4677 weather codes to small icons + labels.
+
+### Session 9.2 — Schema + endpoints for garden location and weather · ✅ Completed
+
+`Garden` gained `latitude`, `longitude`, and `locationName`. Endpoints: `GET /api/geocode?q=...`, `PATCH /api/gardens/:id/location`, `GET /api/gardens/:id/weather`, and a convenience `GET /api/gardens/:id/frost-alerts`. The weather endpoint runs every response through `shapeWeather()` which adds the `codeDesc` icons and bundles the watering recommendation and frost alerts into one payload — so a frontend that wants any of those gets all of them from one cached fetch. Every endpoint returns a friendly error when the garden has no location or when Open-Meteo is unreachable.
+
+### Session 9.3 — WeatherView (current + 7-day forecast) · ✅ Completed
+
+A new top-level "Weather" tab and `WeatherView.jsx`. Garden picker at the top; if the active garden has no location yet, a city-search picker (calling our `/api/geocode` proxy) lets the gardener pick a place from a typed match list. Once a location is saved, the view shows: a frost banner at the top if alerts exist, a current-conditions card (temp + feels-like + humidity + wind), a horizontally scrollable 7-day strip with weather-code icons + high/low + precipitation, and a watering-recommendation card. Temperatures flip with the units toggle.
+
+### Session 9.4 — Frost alerts · ✅ Completed
+
+The classification logic from 9.1 surfaces in two places. WeatherView shows a banner at the top when any of the next 7 days drop to 2 °C or below. TasksView shows the same banner above the task list — that's where the gardener is when deciding what to do this week, so the alert lives where it'll actually be seen. Both banners include the date, the low, and the severity, and the TasksView banner notes "full forecast on the Weather tab" so it doesn't try to be everything.
+
+### Session 9.5 — Weather-aware watering · ✅ Completed
+
+`wateringRecommendation(weather)` computes the next-7-day water balance: forecast rain minus evapotranspiration (Open-Meteo provides FAO ET₀, the reference evapotranspiration that's used in most US extension watering guides) against a 25 mm target (≈ 1 inch/week, the standard rate for home vegetable gardens). The output is a friendly sentence — "Water the equivalent of 12 mm (0.47 in) this week" — plus the raw numbers. Shown in WeatherView and TasksView as side-by-side banners.
+
+### Session 9.6 — Perenual API · ⏸️ Stubbed (waiting on key)
+
+Created `backend/perenual.js` with `searchByName`, `fetchSpecies`, and `findPlant`. `isConfigured()` checks for `PERENUAL_API_KEY` in the environment; if absent, every function returns `null` and the rest of the app behaves as if Perenual were never there. Added two endpoints — `GET /api/perenual/status` (always returns the wired/unwired state) and `GET /api/perenual/lookup?name=...` (503s when no key, returns a Perenual species record when configured). The integration is genuinely less critical than originally planned, because the Phase 1 catch-up sourced care tips and pest/disease data straight from extension publications. Activation is documented in the perenual.js header: get a free key at perenual.com/users/register, add `PERENUAL_API_KEY=…` to `backend/.env`, restart, done.
+
+### Session 9.7 — Revisit Garden Tools · ✅ Completed
+
+Added two weather-aware calculators to the Tools tab:
+
+- **Watering needs (weather-aware)** — pick a garden (must have a location), pick or enter a bed size, pick a weekly water target (light / vegetables / heavy / fruiting). Outputs the water shortfall in millimetres + the total volume in litres or US gallons for that specific bed. Honest to the forecast: when it's going to rain enough, the recommendation says so and gives a zero-volume reading.
+- **Growing-degree days** — pick a garden, pick a base temperature (40 °F / 50 °F / 60 °F covers cool-season / warm-season / heat-loving). Returns this week's GDD accumulation with a daily breakdown table (date · avg °C · day GDD · running total) and reference thresholds from extension literature (peas ≈ 800 °F-days, sweet corn ≈ 2,000, tomatoes ≈ 1,400). Forecast-only for now; full-season accumulation waits on wiring Open-Meteo's archive endpoint.
+
+### Session 9.8 — Phase 9 review · ✅ Completed
+
+Verified every changed file with `node --check` or esbuild parse. Wrote this Phase 7 summary. Each weather-touching endpoint returns 503 with a `detail` message when Open-Meteo is unreachable, so the frontend can show a friendly error rather than freezing. Each weather-touching frontend view checks for a missing `latitude` first and offers the city-search picker instead of erroring.
+
+---
+
+## 🎉 Phase 9 complete (working sessions)
+
+7 of 8 Phase 9 sessions are done; 9.6 (Perenual enrichment) is stubbed cleanly and unlocks the moment a free key lands in `backend/.env`. Plus a migration is needed for the new `latitude` / `longitude` / `locationName` columns on `Garden`. 86 of 109 sessions complete.
+
+**Next: Phase 8 — user accounts & login** (needs the gardener to create a Supabase project), or **Phase 10 — look-and-feel + deploy** (the design pass the gardener has been waiting on since Phase 5).
+
+---
+
+## Doc reconciliation (June 2026)
+
+Two things in the codebase had run ahead of this log; recording them here so the log matches reality:
+
+- **Care tips + pest/disease catalog landed early.** Sessions 1.4, 1.15 and 1.16 were marked "deferred to Phase 9 (Perenual)", but the work was actually done from cooperative-extension sources instead of the API: the schema gained `careTips` / `careTipsSources` on `Plant` and a full `PestDisease` model (many-to-many to `Plant` via `PestDiseaseHosts`), with a `Reference` tab in the frontend and `GET /api/pest-diseases[/:id]` endpoints. Migration: `add_care_tips_and_pest_diseases`. So Perenual (9.6) is now truly optional garnish — care and pest/disease data already ship curated.
+- **Garden location columns.** `latitude` / `longitude` / `locationName` on `Garden` (Phase 9) are in the schema; if a dedicated migration was never generated, the next `prisma migrate dev` will fold them in alongside new changes (see below).
+
+---
+
+## Garden Assistant — the scoped AI agent (new feature, after Phase 9)
+
+A new feature requested mid-project: an AI agent embedded in the app. This **reverses the original "photo diagnosis out of scope" decision** for disease/pest diagnosis (recorded as feature 29 in `PROJECT_PLAN.md`; photo *plant identification* stays out of scope). The agent does three jobs: general gardening Q&A, photo disease/pest diagnosis, and a developer feedback loop that captures questions it can't answer.
+
+### Design decisions
+
+- **Open-source model behind a swappable provider.** `backend/assistant.js` wraps a vision/chat LLM through one `ask()` contract with two adapters: **OpenRouter** (free-tier hosted open-source models — the default, because it's the only option that's open-source *and* survives deployment to free web hosting) and **Ollama** (local/offline). A specialized PlantVillage-style classifier could be added later as a third provider with no other code changes. Chosen over Google Gemini because Gemini isn't open-source.
+- **Stub pattern, like Perenual.** `isConfigured()` is false until `OPENROUTER_API_KEY` is set; the API then returns a friendly 503 and nothing else breaks. Activates the moment a key lands in `backend/.env`.
+- **Strictly scoped.** The system prompt confines the agent to gardening + helping with this app, and injects the app's feature list plus a compact summary of the gardener's own catalog/gardens/plantings so answers are personalized and can point to the right tab.
+- **Advisory diagnoses.** Photo diagnosis returns 1–3 ranked candidates with confidence and organic-treatment notes, always flagged advisory with a "confirm with your extension service" caveat.
+- **Rate limiting.** `backend/ratelimit.js` — in-memory (mirrors the weather cache), a per-user/IP daily cap (default 15) plus a global hourly ceiling (default 120), both env-tunable. Checked *before* the API call so a blocked request costs nothing.
+- **Developer feedback loop.** New `AssistantFeedback` model: whenever the model is out of its depth (it self-reports `answered:false` or low `confidence`), the server logs the question (not a full transcript — only the gaps). A collapsible "Developer" panel in the Assistant tab lists them with mark-reviewed/delete.
+- **Deep integration.** Suggested conditions are matched to real entries in the pest/disease Reference library; a diagnosis can be saved straight to the garden journal (reusing the journal's photo pipeline). `express.json` limit raised to 10 MB so base64 photos fit (this also fixes a latent journal-photo size limit).
+
+### Files
+
+- New: `backend/assistant.js`, `backend/ratelimit.js`, `frontend/src/AssistantView.jsx`.
+- Changed: `backend/prisma/schema.prisma` (`AssistantFeedback` model), `backend/server.js` (require + four `/api/assistant/*` endpoints + context builder + JSON limit), `frontend/src/App.jsx` (Assistant nav tab + view).
+- Docs: `PROJECT_PLAN.md` (feature 29; scope note), this log.
+
+### To finish activation (run in your terminal — the established workflow)
+
+1. **Migrate the database** (adds the `AssistantFeedback` table; also folds in any pending Garden location columns):
+   ```
+   cd backend
+   npx prisma migrate dev --name add_assistant_feedback
+   ```
+   Accept the generated migration when prompted. This also regenerates the Prisma client.
+2. **Add a free model key** to `backend/.env`:
+   ```
+   OPENROUTER_API_KEY=sk-or-...
+   # optional: pick a current free *vision* model from https://openrouter.ai/models
+   # ASSISTANT_MODEL=meta-llama/llama-3.2-11b-vision-instruct:free
+   ```
+   (Or for local/offline: `ASSISTANT_PROVIDER=ollama` + `ASSISTANT_MODEL=llama3.2-vision` after `ollama pull llama3.2-vision`.)
+3. **Restart the backend** (`node server.js`) and open the **Assistant** tab. Until step 2, the tab shows a friendly "not set up yet" note and the rest of the app is unaffected.
+
+*Note: end-to-end build verification (Vite) couldn't be run from the assistant's sandbox because the running dev server holds file locks on the project tree; all backend files pass `node --check`, and the frontend will hot-recompile in your dev server.*
+
+---
+
 *Future sessions (8.1 onward) will be appended here as they happen.*

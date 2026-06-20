@@ -8,6 +8,8 @@ import JournalView from './JournalView';
 import HistoryView from './HistoryView';
 import ToolsView from './ToolsView';
 import ReferenceView from './ReferenceView';
+import WeatherView from './WeatherView';
+import AssistantView from './AssistantView';
 import { useUnits } from './UnitsContext';
 import { formatLengthRange } from './units';
 
@@ -79,6 +81,12 @@ function App() {
       </button>{' '}
       <button onClick={() => setView('reference')} disabled={view === 'reference'}>
         Reference
+      </button>{' '}
+      <button onClick={() => setView('weather')} disabled={view === 'weather'}>
+        Weather
+      </button>{' '}
+      <button onClick={() => setView('assistant')} disabled={view === 'assistant'}>
+        Assistant
       </button>{' '}
       <button onClick={toggle} title="Switch measurement units">
         Units: {system === 'metric' ? 'Metric (cm, °C)' : 'Imperial (in, °F)'}
@@ -162,6 +170,26 @@ function App() {
       <div>
         {nav}
         <ReferenceView />
+      </div>
+    );
+  }
+
+  // The weather tab — current/forecast/frost-alerts per garden (Phase 9).
+  if (view === 'weather') {
+    return (
+      <div>
+        {nav}
+        <WeatherView />
+      </div>
+    );
+  }
+
+  // The assistant tab — the scoped AI agent (gardening Q&A + photo diagnosis).
+  if (view === 'assistant') {
+    return (
+      <div>
+        {nav}
+        <AssistantView />
       </div>
     );
   }

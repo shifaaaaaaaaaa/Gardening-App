@@ -11,12 +11,29 @@ function formatDate(iso) {
   });
 }
 
+const SEVERITY_COLORS = {
+  'hard-frost': '#a83434',
+  frost: '#c1683f',
+  'frost-risk': '#cf9b34',
+};
+
+function formatDayLabel(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
 function TasksView() {
   const [season, setSeason] = useState(null);
+  // Track the garden so we can pull its weather-derived frost alerts.
+  const [garden, setGarden] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showCompleted, setShowCompleted] = useState(false);
+  // Weather summary for the active garden — full payload so we can show
+  // both frost alerts and a watering recommendation from one fetch.
+  // null = not yet fetched; { alerts: [], watering: null } = no location.
+  const [weatherSummary, setWeatherSummary] = useState(null);
   const [weekdayTime, setWeekdayTime] = useState(
     () => localStorage.getItem('reminderWeekday') || '17:00'
   );
@@ -34,20 +51,37 @@ function TasksView() {
     return fetch(`${API}/api/gardens`)
       .then((r) => r.json())
       .then((gardens) => {
-        let found = null;
+        let foundSeason = null;
+        let foundGarden = null;
         for (const g of gardens) {
           const s = g.seasons.find((se) => se.lastSpringFrost);
           if (s) {
-            found = s;
+            foundSeason = s;
+            foundGarden = g;
             break;
           }
         }
-        if (!found) {
+        if (!foundSeason) {
           setError('Add a season with frost dates first (in My Gardens).');
           return;
         }
-        setSeason(found);
-        return loadTasks(found.id);
+        setSeason(foundSeason);
+        setGarden(foundGarden);
+        // Kick off the weather fetch in the background. The backend caches
+        // for an hour, so other views asking for the same garden's weather
+        // share the response. If the garden has no location yet, the
+        // endpoint 400s — that's a silent no-op here.
+        if (foundGarden && foundGarden.latitude != null) {
+          fetch(`${API}/api/gardens/${foundGarden.id}/weather`)
+            .then((r) => (r.ok ? r.json() : Promise.reject(r)))
+            .then((data) =>
+              setWeatherSummary({ alerts: data.alerts || [], watering: data.watering || null })
+            )
+            .catch(() => setWeatherSummary({ alerts: [], watering: null }));
+        } else {
+          setWeatherSummary({ alerts: [], watering: null });
+        }
+        return loadTasks(foundSeason.id);
       });
   }
 
@@ -133,6 +167,55 @@ function TasksView() {
   return (
     <div>
       <h2>Tasks — {season.year}</h2>
+
+      {/* Frost banner — only shows when the garden has a location set */}
+      {/* and the upcoming forecast actually has cold nights. */}
+      {weatherSummary && weatherSummary.alerts.length > 0 && (
+        <div
+          style={{
+            padding: '10px 14px',
+            background: '#fce8d9',
+            border: `1px solid ${SEVERITY_COLORS[weatherSummary.alerts[0].severity] || '#cf9b34'}`,
+            borderRadius: 8,
+            marginBottom: 14,
+          }}
+        >
+          <strong style={{ color: SEVERITY_COLORS[weatherSummary.alerts[0].severity] || '#c1683f' }}>
+            ❄️ Frost in the forecast — {weatherSummary.alerts.length} cold night
+            {weatherSummary.alerts.length === 1 ? '' : 's'}:
+          </strong>
+          <ul style={{ margin: '4px 0 0 18px', fontSize: 13 }}>
+            {weatherSummary.alerts.slice(0, 3).map((a) => (
+              <li key={a.date}>
+                {formatDayLabel(a.date)} — low {a.minC.toFixed(0)}°C ({a.severity.replace('-', ' ')})
+              </li>
+            ))}
+          </ul>
+          <div style={{ fontSize: 12, color: '#555', marginTop: 4 }}>
+            Cover tender plants overnight or hold off transplanting. Full forecast on the Weather tab.
+          </div>
+        </div>
+      )}
+
+      {/* Watering recommendation banner — shows when the garden has a */}
+      {/* location set. The math is rain forecast vs evapotranspiration. */}
+      {weatherSummary && weatherSummary.watering && (
+        <div
+          style={{
+            padding: '10px 14px',
+            background: '#eef4f9',
+            border: '1px solid #c8d6e0',
+            borderRadius: 8,
+            marginBottom: 14,
+          }}
+        >
+          <strong style={{ color: '#1f4a6b' }}>💧 Watering this week</strong>
+          <div style={{ marginTop: 4, fontSize: 13 }}>
+            {weatherSummary.watering.recommendation}
+          </div>
+        </div>
+      )}
+
       <button onClick={generate}>Generate tasks from the calendar</button>
       <p style={{ fontSize: '12px', color: '#888', margin: '4px 0 0' }}>
         Changed your plan (added a plant, switched to a bought seedling)? Regenerate

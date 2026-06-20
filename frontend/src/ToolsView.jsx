@@ -893,6 +893,371 @@ function SpacingCalculator({ allBeds, plants, units }) {
   );
 }
 
+// ----- Watering needs calculator (Phase 9, session 9.7) --------------
+
+// Common weekly water targets, expressed in mm/week so the metric/imperial
+// flip works without converting the canonical target. 1 inch ≈ 25.4 mm.
+const WATER_TARGETS = [
+  { descriptor: 'Light feeders / established perennials', mm: 13 },
+  { descriptor: 'Vegetables — the standard 1 inch/week', mm: 25 },
+  { descriptor: 'Heavy feeders / fruiting in hot weather', mm: 38 },
+];
+
+function fmtWaterTargetLabel(target, units) {
+  if (units === 'metric') return `${target.descriptor} (~${target.mm} mm/week)`;
+  return `${target.descriptor} (~${(target.mm / 25.4).toFixed(2)} in/week)`;
+}
+
+function WateringCalculator({ allBeds, gardens, units }) {
+  const [pickedGardenId, setPickedGardenId] = useState(
+    gardens.find((g) => g.latitude != null)?.id || ''
+  );
+  const [pickedBedId, setPickedBedId] = useState('');
+  const [length, setLength] = useState('');
+  const [width, setWidth] = useState('');
+  const [targetMm, setTargetMm] = useState(25);
+  const [weather, setWeather] = useState(null);
+  const [weatherError, setWeatherError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch weather whenever the picked garden changes (and has a location).
+  useEffect(() => {
+    if (!pickedGardenId) return;
+    const g = gardens.find((x) => x.id === pickedGardenId);
+    if (!g || g.latitude == null) {
+      setWeather(null);
+      return;
+    }
+    setLoading(true);
+    setWeatherError(null);
+    fetch(`${API}/api/gardens/${g.id}/weather`)
+      .then((r) => (r.ok ? r.json() : r.json().then((b) => Promise.reject(b))))
+      .then(setWeather)
+      .catch((err) => setWeatherError(err?.error || 'Could not load weather'))
+      .finally(() => setLoading(false));
+  }, [pickedGardenId, gardens]);
+
+  // Pick a bed → fill dimensions in user units.
+  function pickBed({ id, length: l, width: w }) {
+    setPickedBedId(id);
+    setLength(l);
+    setWidth(w);
+  }
+
+  // Compute per-bed water needed for the deficit week.
+  function compute() {
+    if (!weather || !weather.watering) return null;
+    const lengthCm = bedUnitToCm(length, units);
+    const widthCm = bedUnitToCm(width, units);
+    if (lengthCm <= 0 || widthCm <= 0) return { weather: weather.watering, bedSpecific: null };
+    const areaM2 = (lengthCm * widthCm) / 10_000;
+    // Use the user-chosen target instead of the API's default 25 mm.
+    const deficitMm = Math.max(0, targetMm - weather.watering.precipMm);
+    // litres needed = mm × m² (1 mm over 1 m² = 1 litre)
+    const litres = deficitMm * areaM2;
+    return {
+      areaM2,
+      deficitMm,
+      litres,
+      precipForecastMm: weather.watering.precipMm,
+      etForecastMm: weather.watering.etMm,
+    };
+  }
+  const result = compute();
+
+  // Display: pretty weekly water volume in either system.
+  function fmtVolume(L) {
+    if (units === 'metric') {
+      if (L < 10) return `${L.toFixed(1)} L`;
+      return `${L.toFixed(0)} L`;
+    }
+    const gal = L * 0.264172;
+    return `${gal.toFixed(1)} US gal`;
+  }
+  function fmtMm(mm) {
+    if (units === 'metric') return `${mm.toFixed(1)} mm`;
+    return `${(mm / 25.4).toFixed(2)} in`;
+  }
+
+  const gardensWithLocation = gardens.filter((g) => g.latitude != null);
+
+  return (
+    <div>
+      <h3>Watering needs (weather-aware)</h3>
+      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+        Uses the live Open-Meteo forecast to figure out how much rain is coming next week,
+        compares against a weekly water target, and tells you how much to top up by hand —
+        in litres or gallons for the specific bed you choose.
+      </p>
+
+      {gardensWithLocation.length === 0 ? (
+        <div style={{ padding: 12, background: '#fcf3d6', border: '1px solid #e1c98a', borderRadius: 8 }}>
+          None of your gardens has a location set yet. Open the <strong>Weather</strong> tab,
+          pick a garden, and search a nearby city — this calculator unlocks as soon as one is set.
+        </div>
+      ) : (
+        <>
+          <div style={{ marginTop: 10 }}>
+            <label>
+              Garden:{' '}
+              <select
+                value={pickedGardenId}
+                onChange={(e) => setPickedGardenId(e.target.value)}
+              >
+                {gardensWithLocation.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                    {g.locationName ? ` — ${g.locationName}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div style={{ marginTop: 10 }}>
+            <BedPicker
+              allBeds={allBeds}
+              value={pickedBedId}
+              units={units}
+              onPick={pickBed}
+              onClear={() => setPickedBedId('')}
+            />
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+            <label>
+              Length ({units === 'metric' ? 'm' : 'ft'}):{' '}
+              <input
+                type="number"
+                value={length}
+                onChange={(e) => {
+                  setLength(e.target.value);
+                  setPickedBedId('');
+                }}
+                size={6}
+                min={0}
+                step={0.01}
+              />
+            </label>
+            <label>
+              Width ({units === 'metric' ? 'm' : 'ft'}):{' '}
+              <input
+                type="number"
+                value={width}
+                onChange={(e) => {
+                  setWidth(e.target.value);
+                  setPickedBedId('');
+                }}
+                size={6}
+                min={0}
+                step={0.01}
+              />
+            </label>
+          </div>
+
+          <div style={{ marginTop: 10 }}>
+            <label>
+              Target weekly water:{' '}
+              <select value={targetMm} onChange={(e) => setTargetMm(num(e.target.value))}>
+                {WATER_TARGETS.map((t) => (
+                  <option key={t.mm} value={t.mm}>
+                    {fmtWaterTargetLabel(t, units)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <ResultPanel>
+            {loading && <p style={{ margin: 0 }}>Loading forecast…</p>}
+            {weatherError && <p style={{ margin: 0, color: '#a00' }}>{weatherError}</p>}
+            {!loading && !weatherError && weather && result && (
+              <>
+                <div style={{ fontSize: 13, color: '#444' }}>
+                  Forecast rain (next 7 days):{' '}
+                  <strong>{fmtMm(result.precipForecastMm)}</strong> · evapotranspiration:{' '}
+                  {fmtMm(result.etForecastMm)} · target:{' '}
+                  {fmtMm(targetMm)}
+                </div>
+                {result.bedSpecific === null ? (
+                  <div style={{ marginTop: 10 }}>
+                    Enter a bed size to see the per-bed volume.
+                  </div>
+                ) : (
+                  <>
+                    <div style={{ marginTop: 10, fontSize: 16 }}>
+                      Water shortfall:{' '}
+                      <strong style={{ color: '#244f30' }}>
+                        {fmtMm(result.deficitMm)}
+                      </strong>{' '}
+                      = <strong>{fmtVolume(result.litres)}</strong> for this bed
+                      ({fmtArea(result.areaM2, units)}).
+                    </div>
+                    {result.deficitMm === 0 && (
+                      <Note>Rain is forecast to cover the week — no supplemental watering needed.</Note>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </ResultPanel>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ----- Growing Degree Day calculator (Phase 9, session 9.7) ----------
+
+const GDD_BASES = [
+  { label: 'Cool-season crops (40°F / 4.4°C)', baseC: 4.4 },
+  { label: 'Most warm-season crops (50°F / 10°C)', baseC: 10 },
+  { label: 'Heat-loving crops — okra, melons (60°F / 15.6°C)', baseC: 15.6 },
+];
+
+function GddCalculator({ gardens, units }) {
+  const [pickedGardenId, setPickedGardenId] = useState(
+    gardens.find((g) => g.latitude != null)?.id || ''
+  );
+  const [baseC, setBaseC] = useState(10);
+  const [weather, setWeather] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!pickedGardenId) return;
+    const g = gardens.find((x) => x.id === pickedGardenId);
+    if (!g || g.latitude == null) {
+      setWeather(null);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    fetch(`${API}/api/gardens/${g.id}/weather`)
+      .then((r) => (r.ok ? r.json() : r.json().then((b) => Promise.reject(b))))
+      .then(setWeather)
+      .catch((err) => setError(err?.error || 'Could not load weather'))
+      .finally(() => setLoading(false));
+  }, [pickedGardenId, gardens]);
+
+  // Standard GDD: max(0, ((Tmax + Tmin)/2) - Tbase) per day, summed.
+  // Returns rows with daily GDD + a running total for the forecast window.
+  function compute() {
+    if (!weather || !weather.daily) return null;
+    let running = 0;
+    const rows = weather.daily.map((d) => {
+      const avg = d.maxC != null && d.minC != null ? (d.maxC + d.minC) / 2 : null;
+      const gdd = avg != null ? Math.max(0, avg - baseC) : null;
+      if (gdd != null) running += gdd;
+      return { date: d.date, avgC: avg, gdd, runningTotal: running };
+    });
+    return { rows, totalForWeek: running };
+  }
+  const result = compute();
+
+  // Display helper — GDDs are often shown in Fahrenheit days for US sources;
+  // metric users may prefer C-days. We show both.
+  function fmtGdd(gddC) {
+    const gddF = gddC * 1.8;
+    return units === 'metric'
+      ? `${gddC.toFixed(1)} GDD°C`
+      : `${gddF.toFixed(1)} GDD°F (${gddC.toFixed(1)} °C)`;
+  }
+
+  const gardensWithLocation = gardens.filter((g) => g.latitude != null);
+
+  return (
+    <div>
+      <h3>Growing-degree days (next 7 days)</h3>
+      <p style={{ color: '#666', fontSize: 13, marginTop: -6 }}>
+        GDDs measure accumulated heat. Many crops and pests reach milestones at known GDD
+        thresholds (corn silking, squash vine borer emergence, etc.). This shows how much
+        heat your forecast adds this week — useful for re-checking weekly. Full-season
+        accumulation will land when we wire historical data in.
+      </p>
+
+      {gardensWithLocation.length === 0 ? (
+        <div style={{ padding: 12, background: '#fcf3d6', border: '1px solid #e1c98a', borderRadius: 8 }}>
+          Set at least one garden's location on the <strong>Weather</strong> tab to use this.
+        </div>
+      ) : (
+        <>
+          <div style={{ marginTop: 10 }}>
+            <label>
+              Garden:{' '}
+              <select
+                value={pickedGardenId}
+                onChange={(e) => setPickedGardenId(e.target.value)}
+              >
+                {gardensWithLocation.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                    {g.locationName ? ` — ${g.locationName}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div style={{ marginTop: 10 }}>
+            <label>
+              Base temperature:{' '}
+              <select value={baseC} onChange={(e) => setBaseC(num(e.target.value))}>
+                {GDD_BASES.map((b) => (
+                  <option key={b.baseC} value={b.baseC}>
+                    {b.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <ResultPanel>
+            {loading && <p style={{ margin: 0 }}>Loading forecast…</p>}
+            {error && <p style={{ margin: 0, color: '#a00' }}>{error}</p>}
+            {!loading && !error && result && (
+              <>
+                <div style={{ fontSize: 16, marginBottom: 8 }}>
+                  This week adds{' '}
+                  <strong style={{ color: '#244f30' }}>{fmtGdd(result.totalForWeek)}</strong>{' '}
+                  at the {baseC.toFixed(1)}°C base.
+                </div>
+                <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>
+                      <th style={{ padding: '4px 8px' }}>Date</th>
+                      <th style={{ padding: '4px 8px' }}>Avg °C</th>
+                      <th style={{ padding: '4px 8px' }}>Day GDD</th>
+                      <th style={{ padding: '4px 8px' }}>Running</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.rows.map((r) => (
+                      <tr key={r.date} style={{ borderBottom: '1px solid #eee' }}>
+                        <td style={{ padding: '4px 8px' }}>{r.date}</td>
+                        <td style={{ padding: '4px 8px' }}>
+                          {r.avgC != null ? r.avgC.toFixed(1) : '—'}
+                        </td>
+                        <td style={{ padding: '4px 8px' }}>
+                          {r.gdd != null ? r.gdd.toFixed(1) : '—'}
+                        </td>
+                        <td style={{ padding: '4px 8px' }}>{r.runningTotal.toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <Note>
+                  Reference thresholds (warm-season base 50°F / 10°C): peas mature ≈ 800 GDD°F,
+                  sweet corn ≈ 2,000, tomatoes ≈ 1,400. Source: most extension publications use
+                  these. For full-season totals, retest weekly.
+                </Note>
+              </>
+            )}
+          </ResultPanel>
+        </>
+      )}
+    </div>
+  );
+}
+
 // ----- Shared little UI atoms ----------------------------------------
 
 function ResultPanel({ children }) {
@@ -938,6 +1303,8 @@ const TABS = [
   { id: 'soil-volume', label: 'Compost / Mulch / Soil volume' },
   { id: 'ph', label: 'pH adjuster' },
   { id: 'spacing', label: 'Plant spacing → quantity' },
+  { id: 'watering', label: 'Watering (weather-aware)' },
+  { id: 'gdd', label: 'Growing-degree days' },
 ];
 
 function ToolsView() {
@@ -1016,6 +1383,10 @@ function ToolsView() {
       {activeTab === 'spacing' && (
         <SpacingCalculator allBeds={allBeds} plants={plants} units={units} />
       )}
+      {activeTab === 'watering' && (
+        <WateringCalculator allBeds={allBeds} gardens={gardens} units={units} />
+      )}
+      {activeTab === 'gdd' && <GddCalculator gardens={gardens} units={units} />}
     </div>
   );
 }

@@ -86,6 +86,12 @@ model Garden {
   name          String
   context       String
   zone          String?
+  // Geolocation for weather lookups (Phase 9). Set via the Weather tab's
+  // city-search picker; the gardener can also type lat/lon directly. We
+  // store both numbers and a human-readable name to display in the UI.
+  latitude      Float?
+  longitude     Float?
+  locationName  String?
   createdAt     DateTime        @default(now())
   seasons       Season[]
   seedInventory SeedInventory[]
@@ -211,4 +217,27 @@ model SeedInventory {
   plantId   String
   plant     Plant    @relation(fields: [plantId], references: [id])
   createdAt DateTime @default(now())
+}
+
+// The developer feedback loop for the Garden Assistant (the AI agent).
+// Every time the assistant cannot confidently answer a reasonable gardening
+// question, the server logs the question here so the developer can see what
+// the agent doesn't yet know and improve it (add catalog data, sharpen the
+// prompt, etc.). It is NOT a full chat transcript — only the gaps.
+//   question   - what the gardener asked
+//   hadImage   - whether a photo was attached (diagnosis attempts)
+//   reason     - the model's own reason it couldn't answer well
+//   confidence - the model's confidence (0..1) at the time
+//   gardenId   - which garden was in context, if any (free text id, no FK so
+//                the row survives even if that garden is later deleted)
+//   status     - "new" until the developer marks it "reviewed"
+model AssistantFeedback {
+  id         String   @id @default(cuid())
+  question   String
+  hadImage   Boolean  @default(false)
+  reason     String   @default("")
+  confidence Float?
+  gardenId   String?
+  status     String   @default("new")
+  createdAt  DateTime @default(now())
 }
