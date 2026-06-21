@@ -667,3 +667,29 @@ nav button, .chip {
 }
 .sp-saved { color: var(--green-bright); font-weight: 600; margin-top: 12px; }
 .sp-nomatch { color: var(--text-muted); font-size: 0.82rem; margin-top: 12px; }
+
+/* Feature 34 — seed sources directory */
+.src-lead { color: var(--text-muted); max-width: 68ch; margin: 0 0 16px; }
+.src-filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.src-seg { display: inline-flex; border: 1px solid var(--glass-brd); border-radius: var(--radius-pill); overflow: hidden; }
+.src-seg button { background: none; border: none; color: var(--text-muted); padding: 6px 14px; cursor: pointer; font: inherit; }
+.src-seg button.on { background: var(--green); color: #fff; }
+.src-select {
+  padding: 7px 11px; border-radius: var(--radius-sm); border: 1px solid var(--glass-brd);
+  background: var(--glass-bg); color: var(--text); font: inherit;
+}
+.src-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.src-card { padding: 14px 16px; border-radius: var(--radius); display: flex; flex-direction: column; }
+.src-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.src-name { font-weight: 700; font-size: 1rem; color: var(--green-bright); text-decoration: none; }
+.src-name:hover { text-decoration: underline; }
+.src-region { font-size: 0.7rem; color: var(--text-faint); border: 1px solid var(--glass-brd); padding: 1px 8px; border-radius: var(--radius-pill); }
+.src-note { font-size: 0.84rem; color: var(--text-muted); margin: 8px 0; flex: 1; }
+.src-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.src-tag { font-size: 0.66rem; background: var(--glass-bg); border: 1px solid var(--glass-brd); color: var(--text-muted); padding: 1px 7px; border-radius: var(--radius-pill); }
+.src-tag.pledge { background: var(--green); color: #fff; border-color: transparent; }
+.src-tag.organic { color: var(--green-bright); border-color: var(--green-bright); }
+.src-visit { font-size: 0.8rem; color: var(--aqua); text-decoration: none; align-self: flex-start; }
+.src-visit:hover { text-decoration: underline; }
+.src-empty { color: var(--text-faint); font-style: italic; }
+.src-foot { font-size: 0.74rem; color: var(--text-faint); margin-top: 18px; }

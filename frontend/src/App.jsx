@@ -14,6 +14,7 @@ import AssistantView from './AssistantView';
 import TodayView from './TodayView';
 import SeedStartingView from './SeedStartingView';
 import NotificationBell from './NotificationBell';
+import SourcesView from './SourcesView';
 import ShaderBackground from './ShaderBackground';
 import FloatingParticles from './FloatingParticles';
 import Gardenscape from './Gardenscape';
@@ -39,6 +40,7 @@ const MORE_TABS = [
   ['tools', 'Tools'],
   ['reference', 'Reference'],
   ['weather', 'Weather'],
+  ['sources', 'Seed sources'],
 ];
 
 const THEME_LABEL = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' };
@@ -489,6 +491,7 @@ function App() {
       case 'tools':     return <ToolsView />;
       case 'reference': return <ReferenceView />;
       case 'weather':   return <WeatherView />;
+      case 'sources':   return <SourcesView />;
       default:          return renderPlants();
     }
   }

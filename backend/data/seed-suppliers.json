@@ -1,0 +1,131 @@
+{
+  "_about": "Curated directory of independent, GMO-free seed houses for feature 34 — deliberately NOT Amazon or mass-market chains. Selection favours Safe Seed Pledge signatories and organic / heirloom / open-pollinated growers, by region and ethos. Tags are kept modest; verify against each vendor's current site before relying on a specific claim, and extend freely.",
+  "suppliers": [
+    {
+      "id": "west-coast-seeds",
+      "name": "West Coast Seeds",
+      "url": "https://www.westcoastseeds.com",
+      "region": "Canada",
+      "tags": ["non-GMO", "untreated", "Safe Seed Pledge", "regional: West Coast"],
+      "specialties": ["seeds", "cover crops", "supplies"],
+      "note": "BC-based; non-GMO and untreated seed with strong regional sowing charts."
+    },
+    {
+      "id": "salt-spring-seeds",
+      "name": "Salt Spring Seeds",
+      "url": "https://www.saltspringseeds.com",
+      "region": "Canada",
+      "tags": ["heirloom", "open-pollinated", "organic"],
+      "specialties": ["seeds"],
+      "note": "Small BC grower of open-pollinated, untreated heirlooms; strong on beans and grains."
+    },
+    {
+      "id": "prairie-garden-seeds",
+      "name": "Prairie Garden Seeds",
+      "url": "https://www.prseeds.ca",
+      "region": "Canada",
+      "tags": ["heirloom", "open-pollinated", "prairie-hardy"],
+      "specialties": ["seeds"],
+      "note": "Saskatchewan co-op; open-pollinated varieties selected for short prairie seasons."
+    },
+    {
+      "id": "annapolis-seeds",
+      "name": "Annapolis Seeds",
+      "url": "https://www.annapolisseeds.com",
+      "region": "Canada",
+      "tags": ["open-pollinated", "organic", "regional: Maritimes"],
+      "specialties": ["seeds"],
+      "note": "Nova Scotia micro-farm; open-pollinated seed grown in the Maritimes."
+    },
+    {
+      "id": "high-mowing",
+      "name": "High Mowing Organic Seeds",
+      "url": "https://www.highmowingseeds.com",
+      "region": "USA",
+      "tags": ["100% organic", "non-GMO", "Safe Seed Pledge"],
+      "specialties": ["seeds", "cover crops"],
+      "note": "Vermont; one of the few 100% certified-organic seed houses, Safe Seed Pledge signatory."
+    },
+    {
+      "id": "johnnys",
+      "name": "Johnny's Selected Seeds",
+      "url": "https://www.johnnyseeds.com",
+      "region": "USA",
+      "tags": ["non-GMO", "Safe Seed Pledge", "employee-owned"],
+      "specialties": ["seeds", "tools", "supplies"],
+      "note": "Maine; employee-owned, Safe Seed Pledge signatory, and a deep tool catalogue."
+    },
+    {
+      "id": "baker-creek",
+      "name": "Baker Creek Heirloom Seeds",
+      "url": "https://www.rareseeds.com",
+      "region": "USA",
+      "tags": ["heirloom", "open-pollinated", "non-GMO"],
+      "specialties": ["seeds"],
+      "note": "Missouri; one of the largest heirloom catalogues, all open-pollinated and non-GMO."
+    },
+    {
+      "id": "southern-exposure",
+      "name": "Southern Exposure Seed Exchange",
+      "url": "https://www.southernexposure.com",
+      "region": "USA",
+      "tags": ["heirloom", "organic", "Safe Seed Pledge", "regional: Southeast"],
+      "specialties": ["seeds"],
+      "note": "Virginia co-op; heirlooms selected for hot, humid Mid-Atlantic and Southeast gardens."
+    },
+    {
+      "id": "hudson-valley",
+      "name": "Hudson Valley Seed Company",
+      "url": "https://hudsonvalleyseed.com",
+      "region": "USA",
+      "tags": ["organic", "heirloom", "Safe Seed Pledge"],
+      "specialties": ["seeds"],
+      "note": "New York; certified-organic and open-pollinated seed in art-pack envelopes."
+    },
+    {
+      "id": "fedco",
+      "name": "Fedco Seeds",
+      "url": "https://www.fedcoseeds.com",
+      "region": "USA",
+      "tags": ["co-op", "cold-hardy", "Safe Seed Pledge", "regional: Northeast"],
+      "specialties": ["seeds", "tubers", "supplies"],
+      "note": "Maine co-operative; cold-hardy Northeast varieties at low prices."
+    },
+    {
+      "id": "seed-savers",
+      "name": "Seed Savers Exchange",
+      "url": "https://www.seedsavers.org",
+      "region": "USA",
+      "tags": ["heirloom", "non-profit", "open-pollinated"],
+      "specialties": ["seeds"],
+      "note": "Iowa non-profit safeguarding heirloom and rare open-pollinated varieties."
+    },
+    {
+      "id": "adaptive-seeds",
+      "name": "Adaptive Seeds",
+      "url": "https://www.adaptiveseeds.com",
+      "region": "USA",
+      "tags": ["organic", "open-pollinated", "regional: Pacific NW"],
+      "specialties": ["seeds"],
+      "note": "Oregon; certified-organic, public-domain open-pollinated seed bred for resilience."
+    },
+    {
+      "id": "uprising-seeds",
+      "name": "Uprising Seeds",
+      "url": "https://www.uprisingorganics.com",
+      "region": "USA",
+      "tags": ["100% organic", "open-pollinated", "regional: Pacific NW"],
+      "specialties": ["seeds"],
+      "note": "Washington; small certified-organic farm growing all of its own open-pollinated seed."
+    },
+    {
+      "id": "territorial",
+      "name": "Territorial Seed Company",
+      "url": "https://territorialseed.com",
+      "region": "USA",
+      "tags": ["non-GMO", "Safe Seed Pledge", "regional: Pacific NW"],
+      "specialties": ["seeds", "plants", "supplies"],
+      "note": "Oregon family company; non-GMO seed trialed for the maritime Northwest."
+    }
+  ]
+}

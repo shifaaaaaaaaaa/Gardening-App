@@ -5,6 +5,7 @@ const { PrismaClient } = require('@prisma/client');
 const zones = require('./data/zones.json');
 const templates = require('./data/templates.json');
 const varietyResistance = require('./data/variety-resistance.json');
+const seedSuppliers = require('./data/seed-suppliers.json');
 const { buildSuccession } = require('./schedule');
 const { buildICS } = require('./ics');
 const {
@@ -99,6 +100,15 @@ app.get('/api/plants/:id', async (req, res) => {
 // The legend that decodes variety resistance codes (V, F, N, …) for the UI.
 app.get('/api/variety-resistance-legend', (req, res) => {
   res.json(varietyResistance.legend);
+});
+
+// Curated independent / GMO-free seed houses (feature 34). Optional ?region=
+// filter (Canada / USA); the directory deliberately excludes mass-market chains.
+app.get('/api/suppliers', (req, res) => {
+  const region = (req.query.region || '').toString().trim().toLowerCase();
+  let list = seedSuppliers.suppliers;
+  if (region && region !== 'all') list = list.filter((s) => s.region.toLowerCase() === region);
+  res.json(list);
 });
 
 // ----- Hardiness zones -----
