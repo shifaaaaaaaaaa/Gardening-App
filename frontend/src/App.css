@@ -693,3 +693,26 @@ nav button, .chip {
 .src-visit:hover { text-decoration: underline; }
 .src-empty { color: var(--text-faint); font-style: italic; }
 .src-foot { font-size: 0.74rem; color: var(--text-faint); margin-top: 18px; }
+
+/* Feature 43 — climate & zones */
+.clim-lead { color: var(--text-muted); max-width: 70ch; margin: 0 0 16px; }
+.clim-conv { padding: 16px 18px; border-radius: var(--radius); margin-bottom: 18px; }
+.clim-conv h2 { margin: 0 0 8px; }
+.clim-conv-row { font-size: 0.95rem; }
+.clim-conv-row input {
+  width: 5em; padding: 4px 8px; border-radius: var(--radius-sm); border: 1px solid var(--glass-brd);
+  background: var(--glass-bg); color: var(--text); font: inherit; text-align: center;
+}
+.clim-conv-out { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.clim-pill { background: var(--green); color: #fff; padding: 3px 12px; border-radius: var(--radius-pill); font-size: 0.85rem; font-weight: 600; }
+.clim-pill.rhs { background: var(--aqua); color: #04130b; }
+.clim-conv-note { font-size: 0.74rem; color: var(--text-faint); margin: 4px 0 0; }
+.clim-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.clim-card { padding: 14px 16px; border-radius: var(--radius); }
+.clim-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.clim-card-head strong { color: var(--green-bright); }
+.clim-region { font-size: 0.68rem; color: var(--text-faint); }
+.clim-range { font-size: 0.8rem; color: var(--text); margin: 6px 0; font-weight: 600; }
+.clim-basis { font-size: 0.82rem; color: var(--text-muted); margin: 6px 0; }
+.clim-basis span { color: var(--text-faint); }
+.clim-note { font-size: 0.8rem; color: var(--text-muted); margin: 6px 0 0; }

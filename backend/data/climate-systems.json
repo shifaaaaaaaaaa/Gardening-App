@@ -1,0 +1,56 @@
+{
+  "_about": "Reference for feature 43 — climate/zone systems beyond USDA, plus the temperature bands used to cross-reference them. The app's engine is frost-date-anchored, so any system works once the season's frost dates are set; these descriptions help a gardener anywhere read their local zone. Verify specifics against the issuing body.",
+  "systems": [
+    {
+      "id": "usda",
+      "name": "USDA Plant Hardiness Zones",
+      "region": "United States (widely reused elsewhere)",
+      "basis": "Average annual extreme minimum winter temperature.",
+      "range": "Zones 1–13, each 10°F band split into a/b (5°F).",
+      "note": "The default this app uses. Rates winter cold only — not frost timing, which you set per season."
+    },
+    {
+      "id": "canada-nrcan",
+      "name": "Canadian Plant Hardiness Zones (NRCan)",
+      "region": "Canada",
+      "basis": "A multi-factor model — minimum temperature plus frost-free days, summer rainfall, max temperature, snow cover, and wind.",
+      "range": "Zones 0–9, each split a/b.",
+      "note": "Numbers look similar to USDA but are computed differently, so a Canadian zone and a USDA zone of the same number are only roughly equivalent. Toronto sits near Canadian 6b–7a."
+    },
+    {
+      "id": "rhs-uk",
+      "name": "RHS Hardiness Ratings",
+      "region": "United Kingdom & Ireland",
+      "basis": "The minimum temperature a plant withstands, for a mild maritime climate.",
+      "range": "H1a (heated greenhouse, >15°C) through H7 (very hardy, below −20°C).",
+      "note": "Describes plants rather than mapping a location; convert from a temperature band below."
+    },
+    {
+      "id": "australian-hardiness",
+      "name": "Australian Hardiness Zones",
+      "region": "Australia & New Zealand",
+      "basis": "An adaptation of the USDA bands to Australian minimum temperatures.",
+      "range": "Zones 1–7 (roughly USDA 7–13).",
+      "note": "Australia also uses climate-type planting zones (tropical, subtropical, arid, temperate, cool) for sowing charts. Southern-Hemisphere seasons run opposite the calendar — handled automatically below."
+    },
+    {
+      "id": "ahs-heat",
+      "name": "AHS Heat Zones",
+      "region": "United States",
+      "basis": "Average annual number of days above 30°C (86°F) — the heat counterpart to USDA cold zones.",
+      "range": "Zones 1 (<1 hot day) to 12 (>210 hot days).",
+      "note": "Useful where summer heat, not winter cold, limits what grows. Complements rather than replaces a cold-hardiness zone."
+    }
+  ],
+  "rhsFromMinC": [
+    { "rating": "H7", "maxC": -20, "label": "very hardy" },
+    { "rating": "H6", "maxC": -15, "label": "hardy (cold winters)" },
+    { "rating": "H5", "maxC": -10, "label": "hardy (cold)" },
+    { "rating": "H4", "maxC": -5, "label": "hardy (average winter)" },
+    { "rating": "H3", "maxC": 1, "label": "half-hardy" },
+    { "rating": "H2", "maxC": 5, "label": "tender (frost-free)" },
+    { "rating": "H1c", "maxC": 10, "label": "warm temperate" },
+    { "rating": "H1b", "maxC": 15, "label": "subtropical" },
+    { "rating": "H1a", "maxC": 999, "label": "tropical / heated glass" }
+  ]
+}

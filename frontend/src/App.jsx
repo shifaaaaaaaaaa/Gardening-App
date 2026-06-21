@@ -15,6 +15,7 @@ import TodayView from './TodayView';
 import SeedStartingView from './SeedStartingView';
 import NotificationBell from './NotificationBell';
 import SourcesView from './SourcesView';
+import ClimateView from './ClimateView';
 import ShaderBackground from './ShaderBackground';
 import FloatingParticles from './FloatingParticles';
 import Gardenscape from './Gardenscape';
@@ -40,6 +41,7 @@ const MORE_TABS = [
   ['tools', 'Tools'],
   ['reference', 'Reference'],
   ['weather', 'Weather'],
+  ['climate', 'Climate'],
   ['sources', 'Seed sources'],
 ];
 
@@ -492,6 +494,7 @@ function App() {
       case 'reference': return <ReferenceView />;
       case 'weather':   return <WeatherView />;
       case 'sources':   return <SourcesView />;
+      case 'climate':   return <ClimateView />;
       default:          return renderPlants();
     }
   }

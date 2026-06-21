@@ -6,6 +6,7 @@ const zones = require('./data/zones.json');
 const templates = require('./data/templates.json');
 const varietyResistance = require('./data/variety-resistance.json');
 const seedSuppliers = require('./data/seed-suppliers.json');
+const climateSystems = require('./data/climate-systems.json');
 const { buildSuccession } = require('./schedule');
 const { buildICS } = require('./ics');
 const {
@@ -111,6 +112,36 @@ app.get('/api/suppliers', (req, res) => {
   res.json(list);
 });
 
+// Shift an "MM-DD" date string by N months (wrapping the year). Used to flip
+// Northern-Hemisphere default frost dates into the Southern-Hemisphere season.
+function shiftMonthsMMDD(mmdd, months) {
+  if (!mmdd) return mmdd;
+  const [mm, dd] = mmdd.split('-').map(Number);
+  const m = ((mm - 1 + months) % 12) + 1;
+  return `${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+}
+
+// Map a minimum temperature (°C) to an RHS hardiness rating — a legitimate
+// conversion since RHS ratings are defined by temperature.
+function rhsRatingForMinC(minC) {
+  for (const band of climateSystems.rhsFromMinC) {
+    if (minC < band.maxC) return band;
+  }
+  return climateSystems.rhsFromMinC[climateSystems.rhsFromMinC.length - 1];
+}
+
+// Climate/zone systems reference (feature 43). With ?minC= it also returns the
+// RHS rating for that minimum temperature, powering the converter.
+app.get('/api/climate-systems', (req, res) => {
+  const out = { systems: climateSystems.systems };
+  const minC = req.query.minC;
+  if (minC !== undefined && minC !== '' && !Number.isNaN(Number(minC))) {
+    out.rhs = rhsRatingForMinC(Number(minC));
+    out.usda = zoneForMinC(Number(minC)).zone;
+  }
+  res.json(out);
+});
+
 // ----- Hardiness zones -----
 // Static reference data, so it is served straight from the JSON file.
 
@@ -168,12 +199,20 @@ app.get('/api/zone-from-address', async (req, res) => {
     const m = matches[0];
     const { avgMinC, yearsUsed } = await averageAnnualMinC(m.latitude, m.longitude);
     const z = zoneForMinC(avgMinC);
+    // Feature 43 — hemisphere handling. The zone table's default frost dates are
+    // Northern-Hemisphere. South of the equator the seasons are offset ~6
+    // months, so the spring/fall frosts swap into Oct–Apr and the growing
+    // season crosses the new year. Shift both MM-DD defaults by six months.
+    const southern = m.latitude < 0;
+    const lastSpringFrost = southern ? shiftMonthsMMDD(z.lastSpringFrost, 6) : z.lastSpringFrost;
+    const firstFallFrost = southern ? shiftMonthsMMDD(z.firstFallFrost, 6) : z.firstFallFrost;
     res.json({
       zone: z.zone,
       avgMinC: Math.round(avgMinC * 10) / 10,
       yearsUsed,
-      lastSpringFrost: z.lastSpringFrost,
-      firstFallFrost: z.firstFallFrost,
+      hemisphere: southern ? 'southern' : 'northern',
+      lastSpringFrost,
+      firstFallFrost,
       locationName: [m.name, m.admin1, m.country].filter(Boolean).join(', '),
       latitude: m.latitude,
       longitude: m.longitude,
