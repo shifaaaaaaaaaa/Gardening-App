@@ -21,6 +21,7 @@ function GardensView() {
   const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
+  const [shareCopied, setShareCopied] = useState(false);
 
   // Fields for the "create a garden" form.
   const [name, setName] = useState('');
@@ -246,7 +247,23 @@ function GardensView() {
     return (
       <div>
         <button onClick={() => setSelectedId(null)}>← Back to all gardens</button>
-        <h2>{selected.name}</h2>
+        <div className="garden-title-row">
+          <h2>{selected.name}</h2>
+          <button
+            className="share-link-btn"
+            onClick={() => {
+              const url = `${window.location.origin}${window.location.pathname}?share=${selected.id}`;
+              navigator.clipboard?.writeText(url).then(
+                () => setShareCopied(true),
+                () => setShareCopied(false)
+              );
+              setTimeout(() => setShareCopied(false), 2500);
+            }}
+            title="Copy a public read-only link to this garden"
+          >
+            {shareCopied ? 'Link copied' : 'Share (read-only)'}
+          </button>
+        </div>
         <p>
           {CONTEXTS.find((c) => c.value === selected.context)?.label || selected.context}
         </p>

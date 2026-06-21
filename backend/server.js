@@ -407,6 +407,50 @@ app.get('/api/gardens/:id/notifications', async (req, res) => {
   });
 });
 
+// ----- Shared / public garden page (feature 42) -----
+// A read-only projection of a garden anyone with the link can view. Returns
+// only what's safe to show publicly — the plan, beds, and what's growing — not
+// budgets, soil tests, or the journal's private notes. Multi-user collaboration
+// on a shared garden waits on Phase 8 accounts; this is the shareable half.
+
+app.get('/api/share/:id', async (req, res) => {
+  const garden = await prisma.garden.findUnique({
+    where: { id: req.params.id },
+    include: {
+      seasons: {
+        orderBy: { year: 'desc' },
+        include: { plantings: { include: { plant: { select: { name: true, category: true } } } } },
+      },
+      beds: {
+        include: { placements: { include: { plant: { select: { name: true } } } } },
+      },
+    },
+  });
+  if (!garden) return res.status(404).json({ error: 'Garden not found' });
+
+  const latest = garden.seasons[0] || null;
+  res.json({
+    name: garden.name,
+    context: garden.context,
+    zone: garden.zone,
+    locationName: garden.locationName || null,
+    season: latest && {
+      year: latest.year,
+      lastSpringFrost: latest.lastSpringFrost,
+      firstFallFrost: latest.firstFallFrost,
+      plantings: latest.plantings.map((p) => ({ name: p.plant.name, category: p.plant.category })),
+    },
+    beds: garden.beds.map((b) => ({
+      name: b.name,
+      type: b.bedType,
+      sun: b.sun,
+      widthCm: b.widthCm,
+      lengthCm: b.lengthCm,
+      plants: b.placements.map((pl) => ({ name: pl.plant.name, quantity: pl.quantity })),
+    })),
+  });
+});
+
 // ----- Perenual integration (session 9.6, dormant until a key is set) -----
 
 app.get('/api/perenual/status', (req, res) => {

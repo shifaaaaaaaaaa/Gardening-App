@@ -716,3 +716,31 @@ nav button, .chip {
 .clim-basis { font-size: 0.82rem; color: var(--text-muted); margin: 6px 0; }
 .clim-basis span { color: var(--text-faint); }
 .clim-note { font-size: 0.8rem; color: var(--text-muted); margin: 6px 0 0; }
+
+/* Feature 42 — shared garden page + share button */
+.garden-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.share-link-btn {
+  font-size: 0.78rem; padding: 5px 12px; border-radius: var(--radius-pill);
+  background: var(--glass-bg); border: 1px solid var(--green-bright); color: var(--green-bright); cursor: pointer;
+}
+.share-link-btn:hover { background: var(--green); color: #fff; border-color: transparent; }
+.share-page { max-width: 760px; margin: 0 auto; padding: 24px 18px 48px; }
+.share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.share-badge { font-size: 0.72rem; color: var(--text-faint); border: 1px solid var(--glass-brd); padding: 3px 10px; border-radius: var(--radius-pill); }
+.share-loading { color: var(--text-muted); }
+.share-card { padding: 18px 20px; border-radius: var(--radius); margin-bottom: 16px; }
+.share-card h1 { margin: 0 0 6px; }
+.share-card h2 { margin: 0 0 12px; }
+.share-meta { color: var(--text-muted); margin: 0 0 6px; }
+.share-season { color: var(--text-faint); font-size: 0.85rem; margin: 0; }
+.share-beds { display: grid; gap: 12px; }
+.share-bed { border: 1px solid var(--glass-brd); border-radius: var(--radius-sm); padding: 10px 12px; }
+.share-bed-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.share-bed-head span { font-size: 0.76rem; color: var(--text-faint); }
+.share-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.share-chip { font-size: 0.78rem; background: var(--glass-bg); border: 1px solid var(--glass-brd); padding: 2px 9px; border-radius: var(--radius-pill); }
+.share-empty { font-size: 0.78rem; color: var(--text-faint); font-style: italic; }
+.share-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.share-cta { color: var(--green-bright); font-weight: 600; text-decoration: none; }
+.share-cta:hover { text-decoration: underline; }
+.share-foot span { font-size: 0.74rem; color: var(--text-faint); }
