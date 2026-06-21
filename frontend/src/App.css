@@ -744,3 +744,21 @@ nav button, .chip {
 .share-cta { color: var(--green-bright); font-weight: 600; text-decoration: none; }
 .share-cta:hover { text-decoration: underline; }
 .share-foot span { font-size: 0.74rem; color: var(--text-faint); }
+
+/* Feature 26 — seed-saving guide */
+.seedsave { margin-top: 18px; padding: 14px 16px; border-radius: var(--radius); }
+.seedsave-head { display: flex; align-items: center; gap: 10px; }
+.seedsave-head h2 { margin: 0; }
+.seedsave-diff { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 10px; border-radius: var(--radius-pill); }
+.diff-easy { background: rgba(76,175,110,0.18); color: var(--green-bright); }
+.diff-moderate { background: rgba(207,155,52,0.2); color: var(--gold); }
+.diff-advanced { background: rgba(193,104,63,0.18); color: var(--terracotta); }
+.seedsave-facts { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 4px; }
+.seedsave-facts li { font-size: 0.84rem; }
+.seedsave-facts span { display: inline-block; min-width: 96px; color: var(--text-faint); }
+.seedsave-true { font-size: 0.82rem; color: var(--aqua); margin: 8px 0; }
+.seedsave-how { font-size: 0.86rem; color: var(--text-muted); margin: 8px 0; }
+.seedsave-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 0.84rem; }
+.seedsave-add select { padding: 5px 8px; border-radius: var(--radius-sm); border: 1px solid var(--glass-brd); background: var(--glass-bg); color: var(--text); font: inherit; }
+.seedsave-add button { padding: 5px 12px; border-radius: var(--radius-pill); background: var(--green); color: #fff; border: none; cursor: pointer; }
+.seedsave-done { color: var(--green-bright); font-weight: 600; }

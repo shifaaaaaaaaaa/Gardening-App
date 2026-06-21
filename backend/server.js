@@ -7,6 +7,7 @@ const templates = require('./data/templates.json');
 const varietyResistance = require('./data/variety-resistance.json');
 const seedSuppliers = require('./data/seed-suppliers.json');
 const climateSystems = require('./data/climate-systems.json');
+const seedSaving = require('./data/seed-saving.json');
 const { buildSuccession } = require('./schedule');
 const { buildICS } = require('./ics');
 const {
@@ -95,6 +96,8 @@ app.get('/api/plants/:id', async (req, res) => {
   formatted.pestDiseases = (plant.pestDiseases || []).map(formatPestDisease);
   // Attach disease-resistance codes to each variety (feature 38).
   formatted.varieties = (plant.varieties || []).map(formatVariety);
+  // Attach the seed-saving guide for this crop, if we have one (feature 26).
+  formatted.seedSaving = seedSaving.guides[plant.id] || null;
   res.json(formatted);
 });
 

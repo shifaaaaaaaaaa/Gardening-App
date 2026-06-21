@@ -118,6 +118,9 @@ function App() {
   // against; prefilled from the gardener's latest season when one exists.
   const [frostFreeDays, setFrostFreeDays] = useState(150);
   const [resistLegend, setResistLegend] = useState({});
+  // Feature 26 — gardens list (for "add saved seed to inventory") + saved state.
+  const [gardens, setGardens] = useState([]);
+  const [savedSeedFor, setSavedSeedFor] = useState(null);
   const { system, toggle } = useUnits();
   const { mode, cycle } = useTheme();
 
@@ -149,6 +152,7 @@ function App() {
     fetch('http://localhost:3001/api/gardens')
       .then((r) => r.json())
       .then((gardens) => {
+        setGardens(gardens || []);
         const seasons = (gardens || []).flatMap((g) => g.seasons || []);
         const dated = seasons
           .filter((s) => s.lastSpringFrost && s.firstFallFrost)
@@ -171,6 +175,16 @@ function App() {
         ? current.filter((plantId) => plantId !== id)
         : [...current, id]
     );
+  }
+
+  // Feature 26 — record seed saved from this crop into a garden's seed inventory.
+  function saveSeedToInventory(plant, gardenId) {
+    if (!gardenId) return;
+    fetch(`http://localhost:3001/api/gardens/${gardenId}/seeds`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plantId: plant.id, packets: 1, notes: 'Saved seed' }),
+    }).then((r) => { if (r.ok) { setSavedSeedFor(plant.id); setTimeout(() => setSavedSeedFor(null), 2500); } });
   }
 
   // The navigation bar appears on every screen.
@@ -383,6 +397,40 @@ function App() {
                 </p>
               )}
             </>
+          )}
+
+          {/* Feature 26 — seed-saving guide for this crop. */}
+          {selected.seedSaving && (
+            <div className="seedsave glass">
+              <div className="seedsave-head">
+                <h2>Saving seed</h2>
+                <span className={`seedsave-diff diff-${selected.seedSaving.difficulty}`}>{selected.seedSaving.difficulty}</span>
+              </div>
+              <ul className="seedsave-facts">
+                <li><span>Pollination</span> {selected.seedSaving.pollination}</li>
+                <li><span>Isolation</span> {selected.seedSaving.isolation}</li>
+                <li><span>Seed viable</span> ~{selected.seedSaving.viabilityYears} year{selected.seedSaving.viabilityYears === 1 ? '' : 's'}</li>
+              </ul>
+              <p className="seedsave-true">{selected.seedSaving.comesTrue}</p>
+              <p className="seedsave-how">{selected.seedSaving.how}</p>
+              {gardens.length > 0 && (
+                <div className="seedsave-add">
+                  {savedSeedFor === selected.id ? (
+                    <span className="seedsave-done">Added to your seed inventory.</span>
+                  ) : (
+                    <>
+                      <span>Saved some? Add it to</span>
+                      <select id="seedsave-garden" defaultValue={gardens[0].id}>
+                        {gardens.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                      </select>
+                      <button onClick={() => saveSeedToInventory(selected, document.getElementById('seedsave-garden').value)}>
+                        Add saved seed
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
       );
