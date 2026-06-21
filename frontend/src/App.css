@@ -649,3 +649,21 @@ nav button, .chip {
 .notif-garden { font-size: 0.68rem; color: var(--text-faint); margin-top: 3px; }
 .notif-x { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 0.8rem; align-self: flex-start; }
 .notif-x:hover { color: var(--terracotta); }
+
+/* Feature 33 — seed-packet scanner */
+.sp-upload {
+  display: inline-block; padding: 9px 16px; border-radius: var(--radius-pill);
+  background: var(--green); color: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+}
+.sp-preview { display: block; max-width: 220px; max-height: 200px; margin: 12px 0; border-radius: var(--radius-sm); }
+.sp-error { color: var(--terracotta); font-size: 0.84rem; margin-top: 10px; }
+.sp-draft { margin-top: 12px; }
+.sp-row { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--glass-brd); font-size: 0.86rem; }
+.sp-row span { flex: 0 0 130px; color: var(--text-muted); }
+.sp-confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 0.85rem; }
+.sp-confirm select {
+  padding: 6px 9px; border-radius: var(--radius-sm); border: 1px solid var(--glass-brd);
+  background: var(--glass-bg); color: var(--text); font: inherit;
+}
+.sp-saved { color: var(--green-bright); font-weight: 600; margin-top: 12px; }
+.sp-nomatch { color: var(--text-muted); font-size: 0.82rem; margin-top: 12px; }

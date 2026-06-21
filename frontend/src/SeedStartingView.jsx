@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import SeedPacketScanner from './SeedPacketScanner';
 
 // Feature 39 — pollination & seed-starting tracker.
 //
@@ -87,6 +88,9 @@ export default function SeedStartingView() {
     <div className="view-surface">
       <h1>Seedlings</h1>
       <p className="ss-lead">Track indoor sowings and germination rates, and keep cucurbits and indoor fruiting crops setting fruit with a little hand pollination.</p>
+
+      {/* ---- Seed-packet OCR scan (feature 33) ---- */}
+      <SeedPacketScanner />
 
       {/* ---- Seed-starting tracker ---- */}
       <section className="glass ss-card">

@@ -1435,6 +1435,43 @@ app.post('/api/assistant/ask', async (req, res) => {
   }
 });
 
+// Seed-packet OCR (feature 33). Reads a packet photo via the assistant's vision
+// provider and returns a structured DRAFT — never auto-saved. The frontend lets
+// the gardener confirm and then POSTs to the normal seed-inventory endpoint.
+app.post('/api/seed-packet/scan', async (req, res) => {
+  if (!assistant.isConfigured()) {
+    return res.status(503).json({
+      error: 'Seed-packet scanning needs the Garden Assistant',
+      detail: 'Set OPENROUTER_API_KEY in backend/.env (or ASSISTANT_PROVIDER=ollama) and restart.',
+    });
+  }
+  const imageDataUrl = req.body.imageDataUrl || null;
+  if (!imageDataUrl) return res.status(400).json({ error: 'Attach a photo of the seed packet.' });
+
+  const gate = rateLimit.consume(userKeyFor(req));
+  if (!gate.allowed) {
+    return res.status(429).json({ error: 'Rate limit reached', detail: gate.message, rateLimit: gate });
+  }
+
+  try {
+    const scan = await assistant.scanSeedPacket(imageDataUrl);
+    // Try to match the read crop name to a catalog plant so it can go straight
+    // into the seed inventory on confirm.
+    let matchedPlant = null;
+    if (scan.readable && scan.plantName) {
+      const n = scan.plantName.toLowerCase();
+      const plants = await prisma.plant.findMany({ select: { id: true, name: true } });
+      matchedPlant = plants.find((p) => p.name.toLowerCase() === n)
+        || plants.find((p) => p.name.toLowerCase().includes(n) || n.includes(p.name.toLowerCase()))
+        || null;
+    }
+    res.json({ ...scan, matchedPlant, rateLimit: rateLimit.peek(userKeyFor(req)) });
+  } catch (e) {
+    const status = e.status === 503 ? 503 : 502;
+    res.status(status).json({ error: 'Seed-packet scan failed', detail: e.message });
+  }
+});
+
 // Developer view: list logged questions the assistant couldn't answer.
 app.get('/api/assistant/feedback', async (req, res) => {
   const status = (req.query.status || '').toString().trim();

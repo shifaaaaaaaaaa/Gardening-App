@@ -286,4 +286,42 @@ async function ask({ question, imageDataUrl, context }) {
   return normalize(extractJson(raw), raw);
 }
 
-module.exports = { isConfigured, status, ask, APP_CAPABILITIES, MODEL, PROVIDER };
+// Feature 33 — seed-packet OCR. Reuses the same vision provider plumbing as the
+// assistant, with a narrow extraction prompt. Returns a structured draft the
+// gardener confirms before it's added to the seed inventory — never auto-saved.
+const SEED_PACKET_PROMPT = `You read a photo of a SEED PACKET and extract its growing facts.
+Return ONLY a JSON object, no prose, with these keys:
+{
+  "readable": true | false,        // false if it's not a seed packet or too blurry/dark
+  "plantName": string,             // the crop, e.g. "Tomato" (null if unknown)
+  "variety": string | null,        // the named variety, e.g. "Sungold"
+  "daysToMaturity": number | null, // a single number if a range, use the midpoint
+  "sowTiming": string | null,      // when/how to sow, in a short phrase
+  "spacing": string | null,        // spacing guidance if printed
+  "notes": string | null           // anything else useful, brief
+}
+If you cannot read it, set readable=false and leave the rest null.`;
+
+async function scanSeedPacket(imageDataUrl) {
+  if (!isConfigured()) {
+    throw Object.assign(new Error('Assistant not configured'), { status: 503 });
+  }
+  const q = 'Extract the growing facts from this seed packet.';
+  const raw =
+    PROVIDER === 'ollama'
+      ? await callOllama(SEED_PACKET_PROMPT, q, imageDataUrl)
+      : await callOpenRouter(SEED_PACKET_PROMPT, q, imageDataUrl);
+  const parsed = extractJson(raw);
+  if (!parsed) return { readable: false, raw: raw?.slice(0, 200) || '' };
+  return {
+    readable: parsed.readable !== false,
+    plantName: parsed.plantName || null,
+    variety: parsed.variety || null,
+    daysToMaturity: typeof parsed.daysToMaturity === 'number' ? parsed.daysToMaturity : null,
+    sowTiming: parsed.sowTiming || null,
+    spacing: parsed.spacing || null,
+    notes: parsed.notes || null,
+  };
+}
+
+module.exports = { isConfigured, status, ask, scanSeedPacket, APP_CAPABILITIES, MODEL, PROVIDER };
