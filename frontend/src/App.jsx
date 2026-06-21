@@ -13,6 +13,7 @@ import WeatherView from './WeatherView';
 import AssistantView from './AssistantView';
 import TodayView from './TodayView';
 import SeedStartingView from './SeedStartingView';
+import NotificationBell from './NotificationBell';
 import ShaderBackground from './ShaderBackground';
 import FloatingParticles from './FloatingParticles';
 import Gardenscape from './Gardenscape';
@@ -211,6 +212,7 @@ function App() {
       <button className="nav-toggle" onClick={cycle} title="Switch theme (auto / light / dark)">
         {THEME_LABEL[mode]}
       </button>
+      <NotificationBell />
       {moreOpen && <div className="more-backdrop" onClick={() => setMoreOpen(false)} />}
     </nav>
   );

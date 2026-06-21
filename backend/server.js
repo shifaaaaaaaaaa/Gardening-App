@@ -250,6 +250,114 @@ app.get('/api/gardens/:id/frost-alerts', async (req, res) => {
   }
 });
 
+// ----- Proactive notifications (feature 32) -----
+// Derive actionable alerts for a garden from the engines we already have:
+// frost (weather), what to sow/do this week (tasks), and watering (weather).
+// The frost alert names the tender plants placed in beds, so the gardener
+// knows exactly what to cover. Pure derivation — no new tables.
+
+const TENDERNESS = { tender: 3, 'half-hardy': 2, hardy: 1 };
+
+function buildNotifications(garden, weatherRaw) {
+  const notes = [];
+  const now = new Date();
+  const soon = new Date(now.getTime() + 7 * 86400000);
+
+  // 1. Frost — and which beds/plants to protect.
+  if (weatherRaw) {
+    const alerts = frostAlerts(weatherRaw) || [];
+    if (alerts.length) {
+      const tender = [];
+      for (const bed of garden.beds || []) {
+        for (const pl of bed.placements || []) {
+          if ((TENDERNESS[pl.plant?.frostTolerance] || 0) >= 2) {
+            tender.push(`${pl.plant.name} (${bed.name})`);
+          }
+        }
+      }
+      const worst = alerts[0];
+      notes.push({
+        id: `frost-${garden.id}-${worst.date}`,
+        kind: 'frost',
+        severity: worst.severity === 'hard-frost' ? 'high' : 'high',
+        date: worst.date,
+        title: `Frost ${worst.date} — low ${Math.round(worst.minC)}°C`,
+        body: tender.length
+          ? `Cover or bring in: ${[...new Set(tender)].join(', ')}.`
+          : 'Protect tender crops and seedlings; no tender plants are placed in beds yet.',
+      });
+    }
+  }
+
+  // 2. This week's tasks (overdue + due within 7 days), from the latest season.
+  const seasons = (garden.seasons || []).slice().sort(
+    (a, b) => (b.year || 0) - (a.year || 0)
+  );
+  const latest = seasons[0];
+  if (latest) {
+    const due = [];
+    for (const p of latest.plantings || []) {
+      for (const t of p.tasks || []) {
+        if (t.done) continue;
+        const d = new Date(t.dueDate);
+        if (d <= soon) due.push({ label: t.label, type: t.type, dueDate: t.dueDate, overdue: d < now });
+      }
+    }
+    due.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+    if (due.length) {
+      const overdue = due.filter((t) => t.overdue).length;
+      notes.push({
+        id: `tasks-${latest.id}`,
+        kind: 'task',
+        severity: overdue ? 'medium' : 'low',
+        date: due[0].dueDate,
+        title: `${due.length} task${due.length === 1 ? '' : 's'} due${overdue ? ` · ${overdue} overdue` : ' this week'}`,
+        body: due.slice(0, 5).map((t) => t.label).join(' · '),
+      });
+    }
+  }
+
+  // 3. Watering guidance.
+  if (weatherRaw) {
+    const w = wateringRecommendation(weatherRaw);
+    if (w && w.deficitMm > 0) {
+      notes.push({
+        id: `water-${garden.id}`,
+        kind: 'water',
+        severity: 'low',
+        date: now.toISOString().slice(0, 10),
+        title: 'Watering this week',
+        body: w.recommendation,
+      });
+    }
+  }
+
+  return notes;
+}
+
+app.get('/api/gardens/:id/notifications', async (req, res) => {
+  const garden = await prisma.garden.findUnique({
+    where: { id: req.params.id },
+    include: {
+      seasons: { include: { plantings: { include: { tasks: true } } } },
+      beds: { include: { placements: { include: { plant: true } } } },
+    },
+  });
+  if (!garden) return res.status(404).json({ error: 'Garden not found' });
+
+  let weatherRaw = null;
+  if (garden.latitude != null && garden.longitude != null) {
+    try { weatherRaw = await fetchWeather(garden.latitude, garden.longitude); }
+    catch { weatherRaw = null; } // weather is optional; tasks still surface
+  }
+  res.json({
+    gardenId: garden.id,
+    gardenName: garden.name,
+    hasLocation: garden.latitude != null,
+    notifications: buildNotifications(garden, weatherRaw),
+  });
+});
+
 // ----- Perenual integration (session 9.6, dormant until a key is set) -----
 
 app.get('/api/perenual/status', (req, res) => {
