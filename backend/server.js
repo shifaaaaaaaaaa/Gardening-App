@@ -410,6 +410,157 @@ app.get('/api/gardens/:id/notifications', async (req, res) => {
   });
 });
 
+// ----- Data export / import (backup & restore) -----
+// A full JSON snapshot of the gardener's own data — gardens and everything under
+// them, plus seed-starting and pollination records. The shared catalog (plants,
+// varieties, pests) is NOT included: it's identical across installs, so the
+// backup only references it by id. Import is a destructive restore (replaces all
+// current data) so the frontend confirms first.
+
+const EXPORT_VERSION = 1;
+
+app.get('/api/export', async (req, res) => {
+  const gardens = await prisma.garden.findMany({
+    orderBy: { createdAt: 'asc' },
+    include: {
+      seasons: { include: { plantings: { include: { tasks: true } } } },
+      beds: { include: { placements: true, history: true } },
+      seedInventory: true,
+      journal: true,
+      soilTests: true,
+    },
+  });
+  const seedSowings = await prisma.seedSowing.findMany();
+  const pollinationLogs = await prisma.pollinationLog.findMany();
+  res.json({ version: EXPORT_VERSION, exportedAt: new Date().toISOString(), gardens, seedSowings, pollinationLogs });
+});
+
+app.post('/api/import', async (req, res) => {
+  const data = req.body;
+  if (!data || data.version !== EXPORT_VERSION || !Array.isArray(data.gardens)) {
+    return res.status(400).json({ error: 'Not a valid Garden Planner backup (version mismatch).' });
+  }
+  try {
+    // Wipe current user data in dependency order (the catalog is untouched).
+    await prisma.task.deleteMany({});
+    await prisma.planting.deleteMany({});
+    await prisma.placement.deleteMany({});
+    await prisma.bedHistory.deleteMany({});
+    await prisma.soilTest.deleteMany({});
+    await prisma.seedInventory.deleteMany({});
+    await prisma.journalEntry.deleteMany({});
+    await prisma.gardenBed.deleteMany({});
+    await prisma.season.deleteMany({});
+    await prisma.garden.deleteMany({});
+    await prisma.seedSowing.deleteMany({});
+    await prisma.pollinationLog.deleteMany({});
+
+    // Recreate, generating fresh ids and remapping foreign keys.
+    let counts = { gardens: 0, beds: 0, plantings: 0, journal: 0 };
+    for (const g of data.gardens) {
+      const garden = await prisma.garden.create({
+        data: {
+          name: g.name, context: g.context, zone: g.zone ?? null,
+          latitude: g.latitude ?? null, longitude: g.longitude ?? null,
+          locationName: g.locationName ?? null, createdAt: g.createdAt ? new Date(g.createdAt) : undefined,
+        },
+      });
+      counts.gardens++;
+
+      for (const s of g.seasons || []) {
+        const season = await prisma.season.create({
+          data: {
+            gardenId: garden.id, year: s.year,
+            lastSpringFrost: s.lastSpringFrost ?? null,
+            firstFallFrost: s.firstFallFrost ?? null,
+            budgetMin: s.budgetMin ?? null, budgetMax: s.budgetMax ?? null,
+            createdAt: s.createdAt ? new Date(s.createdAt) : undefined,
+          },
+        });
+        for (const p of s.plantings || []) {
+          const planting = await prisma.planting.create({
+            data: {
+              seasonId: season.id, plantId: p.plantId, varietyId: p.varietyId ?? null,
+              method: p.method, overrides: p.overrides ?? null,
+              createdAt: p.createdAt ? new Date(p.createdAt) : undefined,
+            },
+          });
+          counts.plantings++;
+          for (const t of p.tasks || []) {
+            await prisma.task.create({
+              data: {
+                plantingId: planting.id, type: t.type, label: t.label,
+                dueDate: new Date(t.dueDate), done: !!t.done,
+                createdAt: t.createdAt ? new Date(t.createdAt) : undefined,
+              },
+            });
+          }
+        }
+      }
+
+      const bedIdMap = {};
+      for (const b of g.beds || []) {
+        const bed = await prisma.gardenBed.create({
+          data: {
+            gardenId: garden.id, name: b.name, bedType: b.bedType, sun: b.sun,
+            lengthCm: b.lengthCm, widthCm: b.widthCm, sunHours: b.sunHours ?? null,
+            squareFoot: !!b.squareFoot, createdAt: b.createdAt ? new Date(b.createdAt) : undefined,
+          },
+        });
+        bedIdMap[b.id] = bed.id;
+        counts.beds++;
+        for (const pl of b.placements || []) {
+          await prisma.placement.create({ data: { bedId: bed.id, plantId: pl.plantId, quantity: pl.quantity } });
+        }
+        for (const h of b.history || []) {
+          await prisma.bedHistory.create({ data: { bedId: bed.id, plantId: h.plantId, year: h.year } });
+        }
+      }
+
+      for (const inv of g.seedInventory || []) {
+        await prisma.seedInventory.create({ data: { gardenId: garden.id, plantId: inv.plantId, packets: inv.packets, notes: inv.notes || '' } });
+      }
+      for (const j of g.journal || []) {
+        await prisma.journalEntry.create({
+          data: {
+            gardenId: garden.id, plantId: j.plantId ?? null, type: j.type,
+            date: new Date(j.date), notes: j.notes || '', amount: j.amount || '', photoUrl: j.photoUrl ?? null,
+            createdAt: j.createdAt ? new Date(j.createdAt) : undefined,
+          },
+        });
+        counts.journal++;
+      }
+      for (const st of g.soilTests || []) {
+        await prisma.soilTest.create({
+          data: {
+            gardenId: garden.id, bedId: st.bedId ? (bedIdMap[st.bedId] ?? null) : null,
+            date: new Date(st.date), ph: st.ph ?? null, nitrogen: st.nitrogen ?? null,
+            phosphorus: st.phosphorus ?? null, potassium: st.potassium ?? null,
+            organicMatter: st.organicMatter ?? null, notes: st.notes || '',
+            createdAt: st.createdAt ? new Date(st.createdAt) : undefined,
+          },
+        });
+      }
+    }
+
+    for (const sow of data.seedSowings || []) {
+      await prisma.seedSowing.create({
+        data: {
+          plant: sow.plant, variety: sow.variety || '', tray: sow.tray || '',
+          cellsSown: sow.cellsSown, cellsGerminated: sow.cellsGerminated ?? null, dateSown: sow.dateSown || '',
+        },
+      });
+    }
+    for (const pol of data.pollinationLogs || []) {
+      await prisma.pollinationLog.create({ data: { plant: pol.plant, date: pol.date || '' } });
+    }
+
+    res.json({ ok: true, restored: counts });
+  } catch (e) {
+    res.status(500).json({ error: 'Import failed', detail: e.message });
+  }
+});
+
 // ----- Shared / public garden page (feature 42) -----
 // A read-only projection of a garden anyone with the link can view. Returns
 // only what's safe to show publicly — the plan, beds, and what's growing — not

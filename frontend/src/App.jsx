@@ -16,6 +16,7 @@ import SeedStartingView from './SeedStartingView';
 import NotificationBell from './NotificationBell';
 import SourcesView from './SourcesView';
 import ClimateView from './ClimateView';
+import BackupView from './BackupView';
 import ShaderBackground from './ShaderBackground';
 import FloatingParticles from './FloatingParticles';
 import Gardenscape from './Gardenscape';
@@ -43,6 +44,7 @@ const MORE_TABS = [
   ['weather', 'Weather'],
   ['climate', 'Climate'],
   ['sources', 'Seed sources'],
+  ['backup', 'Backup'],
 ];
 
 const THEME_LABEL = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' };
@@ -543,6 +545,7 @@ function App() {
       case 'weather':   return <WeatherView />;
       case 'sources':   return <SourcesView />;
       case 'climate':   return <ClimateView />;
+      case 'backup':    return <BackupView />;
       default:          return renderPlants();
     }
   }

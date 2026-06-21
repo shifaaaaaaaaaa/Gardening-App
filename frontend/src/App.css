@@ -762,3 +762,15 @@ nav button, .chip {
 .seedsave-add select { padding: 5px 8px; border-radius: var(--radius-sm); border: 1px solid var(--glass-brd); background: var(--glass-bg); color: var(--text); font: inherit; }
 .seedsave-add button { padding: 5px 12px; border-radius: var(--radius-pill); background: var(--green); color: #fff; border: none; cursor: pointer; }
 .seedsave-done { color: var(--green-bright); font-weight: 600; }
+
+/* Backup & restore */
+.bk-lead { color: var(--text-muted); max-width: 64ch; margin: 0 0 18px; }
+.bk-card { padding: 16px 18px; border-radius: var(--radius); margin-bottom: 14px; }
+.bk-card h2 { margin: 0 0 6px; }
+.bk-card p { color: var(--text-muted); font-size: 0.88rem; margin: 0 0 12px; }
+.bk-warn { color: var(--terracotta) !important; }
+.bk-btn { display: inline-block; padding: 9px 16px; border-radius: var(--radius-pill); border: 1px solid var(--glass-brd); background: var(--glass-bg); color: var(--text); cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+.bk-btn.primary { background: var(--green); color: #fff; border-color: transparent; }
+.bk-btn:disabled { opacity: 0.5; cursor: default; }
+.bk-ok { color: var(--green-bright); font-weight: 600; }
+.bk-err { color: var(--terracotta); font-weight: 600; }
