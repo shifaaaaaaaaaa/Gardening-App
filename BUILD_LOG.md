@@ -9,7 +9,7 @@ A running record of every working session: what was done, decisions made, comman
 Everything created for this project lives in this folder:
 
 - `PROJECT_PLAN.md` — the full project plan: vision, features, tech stack, data model, phases.
-- `WEEKLY_WORK_PLAN.md` — the session-based work schedule and the 74-session backlog.
+- `WEEKLY_WORK_PLAN.md` — the session-based work schedule and the session backlog (now 139 sessions across the seventeen-phase roadmap).
 - `progress-tracker.html` — interactive progress tracker (check off sessions as you go).
 - `wireframe.html` — mid-fidelity wireframe of the five core app screens.
 - `NAME_IDEAS.md` — candidate names for the app.
@@ -595,4 +595,178 @@ A new feature requested mid-project: an AI agent embedded in the app. This **rev
 
 ---
 
-*Future sessions (8.1 onward) will be appended here as they happen.*
+## Roadmap change (June 2026) — build the best-in-class feature set before deploying
+
+After Phase 9, `PROJECT_PLAN.md` was deliberately expanded from the original
+twelve-phase plan to a **sixteen-phase** plan covering features 30–43 plus the
+immersive design overhaul, with a settled decision: **build the whole feature
+set and the design system *before* going online.** The phase numbers shifted —
+the old "Phase 10 (polish + deploy)" and "Phase 11 (app stores)" became the new
+Phases 15 and 16, and four new feature phases (10–14) were inserted ahead of
+them. **Phase 8 (user accounts / Supabase Auth) was intentionally skipped for
+now** — it needs the gardener to stand up a Supabase project, and every feature
+since is self-contained and works single-user — so work jumped straight to the
+new Phase 10.
+
+The new phase map: **10** immersive design system · **11** planning intelligence
+· **12** outcomes & insight · **13** proactive & knowledge · **14** sourcing &
+reach · **15** deploy (web) · **16** app stores. Phases 10–12 are done (below);
+8 and 13–16 remain.
+
+---
+
+## Phase 10 — Immersive design system & UX
+
+The look-and-feel overhaul of `PROJECT_PLAN.md` §14: the earthy-but-ethereal
+"moonlit night-garden" identity, rendered as a real theming + atmosphere layer
+rather than a flat palette swap. Shipped as the "Green Thumb" design system.
+
+- **Theming.** `ThemeContext` provides a dark "moonlit night-garden" theme and a
+  light "earthy paper" theme, auto-following the system setting with a manual
+  cycle toggle in the nav (mirroring the Units toggle). Every hardcoded colour
+  across all ten views (Gardens, Calendar, Designer, Tasks, Journal, History,
+  Tools, Reference, Weather, Assistant) was mapped to theme variables so dark
+  and light both render correctly.
+- **Atmosphere.** `ShaderBackground` is a hand-written WebGL aurora (no three.js)
+  with an in-shader vignette and a brightened nebula palette, plus a
+  reduced-motion + no-WebGL fallback (honouring the accessibility guardrail). An
+  ambient drift layer and `Gardenscape` (a layered foliage/grass/flower border
+  pinned along the bottom) add depth; `FloatingParticles` renders sparse warm
+  fireflies in dark mode and drifting pollen in light mode.
+- **Identity & components.** A Green Thumb SVG logo (sprout + wordmark) in the
+  nav, with a matching favicon and page title. "Hyperrealistic" glass buttons —
+  layered translucency, specular highlight, inner glow, depth shadow, a hover
+  gloss sweep. The home screen was rebuilt: hero header removed, replaced with
+  search + category filters and a glass plant-card grid (per-plant emoji + meta
+  badges). View transitions use `framer-motion`.
+- **Reversible deletes.** A `ToastContext` Undo toast now defers bed and garden
+  deletions, so a removal can be taken back with no data loss.
+
+---
+
+## 🎉 Phase 10 complete
+
+The immersive design system is in: dark/light theming that follows the system,
+a WebGL ambient background with safe fallbacks, the Green Thumb identity, glass
+components, and reversible deletes — held to the performance, accessibility, and
+offline guardrails. `PROJECT_PLAN.md` was updated with features 30–43, the
+revised roadmap, the design vision, and the crunchy/Patagonia audience.
+
+**Next: Phase 11 — planning intelligence.**
+
+---
+
+## Phase 11 — Planning intelligence
+
+Four planning features that turn the app's existing catalog/companion/rotation/
+spacing/weather data into finished recommendations rather than guidance.
+
+### Smart bed auto-planner (feature 30) · ✅ Completed
+
+`autoPlanBed()` in `bedHelpers.js` picks an optimal guild for a bed — matching
+the bed's sun, avoiding its crop-rotation history, favouring companion synergy
+(never placing clashing pairs), and sizing quantities to the bed's area. The
+Designer gained an "Auto-plan this bed" panel with a goal selector, a shuffle,
+and apply; the placement API now accepts a `quantity` so a whole plan applies in
+one call per plant.
+
+### Detect zone by address · ✅ Completed
+
+`weather.js` `averageAnnualMinC()` pulls ~6 years of historical winter lows from
+Open-Meteo's archive endpoint; the new `GET /api/zone-from-address` geocodes an
+address and maps that average low to a USDA zone. The create-garden form gained
+a "detect from your address" control. Verified: Toronto → 6b, Winnipeg → 4a,
+Miami → 10b, Phoenix → 10a.
+
+### Continuous-harvest succession (feature 35) · ✅ Completed
+
+The Calendar now surfaces the engine's succession batches as an explicit re-sow
+schedule in each planting's panel (sow date → harvest window per batch, with an
+interval/coverage summary), plus a 🔁 marker on succession-capable crops. No
+backend change — it reuses the `buildSuccession` output already returned per
+planting.
+
+### "Grow what you eat" sizing (feature 36) · ✅ Completed
+
+`yieldHelpers.js` adds rough per-plant seasonal yield estimates (from extension
+averages) and a `growToEat()` sizing helper. The plant detail page gained a "How
+many should I grow?" calculator — enter servings per week and weeks, get the
+number of plants to grow, in the gardener's units.
+
+### Per-bed sun mapping (feature 37) · ✅ Completed
+
+A bed's observed daily sun-hours can be logged (remembered per browser, like the
+square-foot toggle); `bedHelpers.sunLevelFromHours` maps it to full / part /
+shade. The auto-planner now plans against the bed's *real* light via
+`effectiveBed()`, and the Designer shows the derived level with a note when it
+overrides the bed's set sun.
+
+### UX trims (alongside the above)
+
+The nav was slimmed from ~14 buttons to 5 primary tabs + a "More" dropdown, and
+the Assistant moved out of the nav into a floating glowing-leaf FAB that opens a
+glass chat panel.
+
+---
+
+## 🎉 Phase 11 complete
+
+Planning intelligence is in: the smart bed auto-planner, address-based zone
+detection, continuous-harvest succession, "grow what you eat" sizing, and per-bed
+sun mapping. The app now produces finished plans, not just guidance.
+
+**Next: Phase 12 — outcomes & insight.**
+
+---
+
+## Phase 12 — Outcomes & insight
+
+Three features that close the loop from plan to result.
+
+### "Today" dashboard home (feature 40) · ✅ Completed
+
+A read-only landing hub — now the app's home, opened by the logo, with no new
+nav button — that aggregates, per active garden: today's weather plus the next
+frost alert and watering guidance, this week's tasks (overdue + due, from the
+latest season), and recent journal activity. A garden picker appears when there
+are several; friendly empty states guide first-time setup. New file
+`TodayView.jsx`.
+
+### Harvest yield + value forecast (feature 31) · ✅ Completed
+
+The Calendar gained a collapsible "Harvest forecast" panel: per-crop estimated
+yield (extension-average kg per plant × the bed-placement quantity), the harvest
+month, and an estimated retail value, with season totals. `yieldHelpers.js` adds
+`estimatedPricePerKg`. Flowers and snipping herbs are excluded, and the whole
+panel is clearly labelled as a rough estimate that will refine against the
+journal's actual harvest logs over seasons.
+
+### Growth photo time-lapse (feature 41) · ✅ Completed
+
+A scrubbable, auto-playing time-lapse of a garden's dated journal photos. New
+`Timelapse.jsx` is a self-contained glass overlay (play/pause, prev/next, a
+scrub slider, a frame counter); `JournalView` shows a "Time-lapse (N)" button
+once a garden has two or more photo entries, feeding it the photo entries sorted
+oldest-first. Styled with the `.glass` primitive and `.tl-*` classes. Committed
+together with a botanical-border refresh of `Gardenscape` (organic leaf/fern/
+bloom shapes in three depth rows, replacing the flat silhouette). Frontend
+builds clean (`npm run build`).
+
+---
+
+## 🎉 Phase 12 complete
+
+Outcomes & insight is in: the "Today" home dashboard, the harvest yield + value
+forecast, and the growth photo time-lapse. With Phases 10–12 done, the only
+features Claude proposed that remain unbuilt are in Phases 13–14 (proactive
+notifications, variety recommender, pollination/seed-starting tracker,
+seed-packet OCR, independent-seed sourcing, expanded climate models, and shared/
+collaborative gardens).
+
+**Next: Phase 13 — proactive & knowledge** (features 32, 38, 39, 33), then
+Phase 14 (sourcing & reach), with Phase 8 (accounts) and Phases 15–16 (deploy,
+app stores) still pending.
+
+---
+
+*Future sessions will be appended here as they happen.*

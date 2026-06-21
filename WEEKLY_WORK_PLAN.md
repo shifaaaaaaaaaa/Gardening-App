@@ -52,7 +52,7 @@ Once a week, ask three questions: How many sessions did I do? Am I stuck on anyt
 
 ## The session backlog
 
-The project, cut into ~1-hour sessions across 12 phases. Check each off as you finish it. Finishing a phase is a real milestone.
+The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each off as you finish it. Finishing a phase is a real milestone. *(Reconciled June 2026 to the expanded sixteen-phase roadmap in `PROJECT_PLAN.md`. Phase 8 — accounts — was deliberately deferred; the build continued at Phase 10, so its sessions are still open in the middle.)*
 
 ### Phase 0 — Foundations & setup ✅ complete
 - [x] 0.1 — Install Node.js, VS Code, and Git
@@ -61,95 +61,96 @@ The project, cut into ~1-hour sessions across 12 phases. Check each off as you f
 - [x] 0.4 — Express backend skeleton
 - [x] 0.5 — Connect the frontend and backend
 
-### Phase 1 — Plant catalog & varieties
-- [ ] 1.1 — Draft the vegetable catalog (core growing fields)
-- [ ] 1.2 — Draft the herb and flower catalog
-- [ ] 1.3 — Add botanical family and applicable task types to each plant
-- [ ] 1.4 — Add care tips to every plant
-- [ ] 1.5 — Build the varieties dataset (days to maturity, traits)
-- [ ] 1.6 — Add cost and space-footprint data
-- [ ] 1.7 — Add companion-planting relationships
-- [ ] 1.8 — Install Prisma; define the Plant and Variety schema; migrate
-- [ ] 1.9 — Write the seed script; load the catalog into the database
-- [ ] 1.10 — Backend endpoints for plants and varieties
-- [ ] 1.11 — Frontend: browse the plant catalog
-- [ ] 1.12 — Frontend: plant detail page (care tips, varieties)
-- [ ] 1.13 — Build the plant wishlist
-- [ ] 1.14 — Add pollinator value and native-plant data to the catalog
-- [ ] 1.15 — Add pest and disease reference data to the catalog
-- [ ] 1.16 — Build the pest & disease reference lookup
-- [ ] 1.17 — Review, test, commit
+### Phase 1 — Plant catalog & varieties ✅ complete
+*(1.4 care tips and 1.15–1.16 pest/disease were sourced from cooperative-extension publications rather than the Perenual API, so they shipped here, not later.)*
+- [x] 1.1 — Draft the vegetable catalog (core growing fields)
+- [x] 1.2 — Draft the herb and flower catalog
+- [x] 1.3 — Add botanical family and applicable task types to each plant
+- [x] 1.4 — Add care tips to every plant
+- [x] 1.5 — Build the varieties dataset (days to maturity, traits)
+- [x] 1.6 — Add cost and space-footprint data
+- [x] 1.7 — Add companion-planting relationships
+- [x] 1.8 — Install Prisma; define the Plant and Variety schema; migrate
+- [x] 1.9 — Write the seed script; load the catalog into the database
+- [x] 1.10 — Backend endpoints for plants and varieties
+- [x] 1.11 — Frontend: browse the plant catalog
+- [x] 1.12 — Frontend: plant detail page (care tips, varieties)
+- [x] 1.13 — Build the plant wishlist
+- [x] 1.14 — Add pollinator value and native-plant data to the catalog
+- [x] 1.15 — Add pest and disease reference data to the catalog
+- [x] 1.16 — Build the pest & disease reference lookup
+- [x] 1.17 — Review, test, commit
 
-### Phase 2 — Gardens, zones & seasons
-- [ ] 2.1 — Add hardiness-zone data; zone to default frost dates
-- [ ] 2.2 — Schema: Garden and Season tables; migrate
-- [ ] 2.3 — Backend endpoints for gardens and seasons
-- [ ] 2.4 — Frontend: create a garden (name, scale/context)
-- [ ] 2.5 — Frontend: set and change the hardiness zone
-- [ ] 2.6 — Frontend: create a season; edit frost dates
-- [ ] 2.7 — Add the budget input to season setup
-- [ ] 2.8 — Build the seed inventory
-- [ ] 2.9 — Support multiple gardens and switching between them
-- [ ] 2.10 — Review, test, commit
+### Phase 2 — Gardens, zones & seasons ✅ complete
+- [x] 2.1 — Add hardiness-zone data; zone to default frost dates
+- [x] 2.2 — Schema: Garden and Season tables; migrate
+- [x] 2.3 — Backend endpoints for gardens and seasons
+- [x] 2.4 — Frontend: create a garden (name, scale/context)
+- [x] 2.5 — Frontend: set and change the hardiness zone
+- [x] 2.6 — Frontend: create a season; edit frost dates
+- [x] 2.7 — Add the budget input to season setup
+- [x] 2.8 — Build the seed inventory
+- [x] 2.9 — Support multiple gardens and switching between them
+- [x] 2.10 — Review, test, commit
 
-### Phase 3 — The scheduling engine
-- [ ] 3.1 — Plan the engine on paper
-- [ ] 3.2 — Core date functions (start, transplant, sow)
-- [ ] 3.3 — Harvest-window and fall-frost-deadline logic
-- [ ] 3.4 — Seed-vs-seedling branching
-- [ ] 3.5 — Manual date overrides
-- [ ] 3.6 — Variety-aware days-to-maturity
-- [ ] 3.7 — "Too late from seed / seedling rescue" logic
-- [ ] 3.8 — Write automated tests (Vitest) for the engine
-- [ ] 3.9 — Build the budget-curation step
-- [ ] 3.10 — Running cost estimate and shopping list
-- [ ] 3.11 — Crop-rotation check logic
-- [ ] 3.12 — Wire the engine to the backend; test; commit
+### Phase 3 — The scheduling engine ✅ complete
+- [x] 3.1 — Plan the engine on paper
+- [x] 3.2 — Core date functions (start, transplant, sow)
+- [x] 3.3 — Harvest-window and fall-frost-deadline logic
+- [x] 3.4 — Seed-vs-seedling branching
+- [x] 3.5 — Manual date overrides
+- [x] 3.6 — Variety-aware days-to-maturity
+- [x] 3.7 — "Too late from seed / seedling rescue" logic
+- [x] 3.8 — Write automated tests (Vitest) for the engine
+- [x] 3.9 — Build the budget-curation step
+- [x] 3.10 — Running cost estimate and shopping list
+- [x] 3.11 — Crop-rotation check logic
+- [x] 3.12 — Wire the engine to the backend; test; commit
 
-### Phase 4 — The visual schedule & calendar
-- [ ] 4.1 — Design the timeline view
-- [ ] 4.2 — Render plant timelines (seed, bed-prep, cultivate, transplant, harvest)
-- [ ] 4.3 — Show succession plantings on the timeline
-- [ ] 4.4 — Add and select plantings into a season
-- [ ] 4.5 — Interactivity: adjust dates, switch seed/seedling
-- [ ] 4.6 — Build the themed garden templates (pollinator, herb, salad, cut-flower)
-- [ ] 4.7 — Build the apply-a-template flow
-- [ ] 4.8 — Review, test, commit
+### Phase 4 — The visual schedule & calendar ✅ complete
+- [x] 4.1 — Design the timeline view
+- [x] 4.2 — Render plant timelines (seed, bed-prep, cultivate, transplant, harvest)
+- [x] 4.3 — Show succession plantings on the timeline
+- [x] 4.4 — Add and select plantings into a season
+- [x] 4.5 — Interactivity: adjust dates, switch seed/seedling
+- [x] 4.6 — Build the themed garden templates (pollinator, herb, salad, cut-flower)
+- [x] 4.7 — Build the apply-a-template flow
+- [x] 4.8 — Review, test, commit
 
-### Phase 5 — Garden designer & beds
-- [ ] 5.1 — Schema: GardenBed table; migrate
-- [ ] 5.2 — Backend endpoints for beds
-- [ ] 5.3 — Choose and set up the drag-and-drop library
-- [ ] 5.4 — Build the bed/plot design canvas (to scale)
-- [ ] 5.5 — Place plants on beds via drag and drop
-- [ ] 5.6 — Add spacing guidance
-- [ ] 5.7 — Add square-foot gardening mode
-- [ ] 5.8 — Companion-planting hints in the designer
-- [ ] 5.9 — Crop-rotation warnings in the designer
-- [ ] 5.10 — Review, test, commit
+### Phase 5 — Garden designer & beds ✅ complete
+- [x] 5.1 — Schema: GardenBed table; migrate
+- [x] 5.2 — Backend endpoints for beds
+- [x] 5.3 — Choose and set up the drag-and-drop library
+- [x] 5.4 — Build the bed/plot design canvas (to scale)
+- [x] 5.5 — Place plants on beds via drag and drop
+- [x] 5.6 — Add spacing guidance
+- [x] 5.7 — Add square-foot gardening mode
+- [x] 5.8 — Companion-planting hints in the designer
+- [x] 5.9 — Crop-rotation warnings in the designer
+- [x] 5.10 — Review, test, commit
 
-### Phase 6 — Tasks & reminders
-- [ ] 6.1 — Generate Task records from plantings
-- [ ] 6.2 — Add pruning, reshaping, and taking-cuttings tasks
-- [ ] 6.3 — Backend task endpoints and the done flag
-- [ ] 6.4 — Build the "This Week" list
-- [ ] 6.5 — Bundled .ics export with reminder times
-- [ ] 6.6 — Generate fertilizing & feeding-schedule tasks
-- [ ] 6.7 — Build the PDF garden-plan export
-- [ ] 6.8 — Review, test, commit
+### Phase 6 — Tasks & reminders ✅ complete
+- [x] 6.1 — Generate Task records from plantings
+- [x] 6.2 — Add pruning, reshaping, and taking-cuttings tasks
+- [x] 6.3 — Backend task endpoints and the done flag
+- [x] 6.4 — Build the "This Week" list
+- [x] 6.5 — Bundled .ics export with reminder times
+- [x] 6.6 — Generate fertilizing & feeding-schedule tasks
+- [x] 6.7 — Build the PDF garden-plan export
+- [x] 6.8 — Review, test, commit
 
-### Phase 7 — Tracking & journal
-- [ ] 7.1 — Schema: JournalEntry table; migrate
-- [ ] 7.2 — Build the harvest log
-- [ ] 7.3 — Build the spray/pesticide application log
-- [ ] 7.4 — Add first-bloom records
-- [ ] 7.5 — Build the photo journal (photo uploads)
-- [ ] 7.6 — Build the season-history view
-- [ ] 7.7 — Build soil-test tracking (pH and nutrient log)
-- [ ] 7.8 — Build the fertilizer calculator
-- [ ] 7.9 — Review, test, commit — **usable single-user app reached** 🎉
+### Phase 7 — Tracking & journal ✅ complete
+- [x] 7.1 — Schema: JournalEntry table; migrate
+- [x] 7.2 — Build the harvest log
+- [x] 7.3 — Build the spray/pesticide application log
+- [x] 7.4 — Add first-bloom records
+- [x] 7.5 — Build the photo journal (photo uploads)
+- [x] 7.6 — Build the season-history view
+- [x] 7.7 — Build soil-test tracking (pH and nutrient log)
+- [x] 7.8 — Build the fertilizer calculator (+ three more: soil volume, pH adjuster, spacing→quantity)
+- [x] 7.9 — Review, test, commit — **usable single-user app reached** 🎉
 
-### Phase 8 — User accounts & login
+### Phase 8 — User accounts & login ⏸ deferred (needs a Supabase project)
 - [ ] 8.1 — Set up the Supabase project; understand Supabase Auth
 - [ ] 8.2 — Build the sign-up and login screens
 - [ ] 8.3 — Connect auth to the backend; verified identity per request
@@ -157,36 +158,77 @@ The project, cut into ~1-hour sessions across 12 phases. Check each off as you f
 - [ ] 8.5 — Test that users can't see each other's data
 - [ ] 8.6 — Review, commit
 
-### Phase 9 — Weather intelligence
-- [ ] 9.1 — Explore the Open-Meteo API; test calls
-- [ ] 9.2 — Backend: fetch and cache weather
-- [ ] 9.3 — Show current and forecast conditions
-- [ ] 9.4 — Add frost alerts
-- [ ] 9.5 — Build weather-aware watering guidance
-- [ ] 9.6 — Enrich plants with photos and care info via the Perenual API
-- [ ] 9.7 — Handle API failures gracefully; test; commit
+### Phase 9 — Weather intelligence ✅ complete (working sessions)
+*(Plus a bonus **Garden Assistant** scoped-AI feature, stubbed like Perenual — activates when an OpenRouter key is added.)*
+- [x] 9.1 — Explore the Open-Meteo API; test calls
+- [x] 9.2 — Backend: fetch and cache weather
+- [x] 9.3 — Show current and forecast conditions
+- [x] 9.4 — Add frost alerts
+- [x] 9.5 — Build weather-aware watering guidance
+- [ ] 9.6 — Enrich plants with photos and care info via the Perenual API *(stubbed — awaiting a free key)*
+- [x] 9.7 — Revisit Garden Tools — weather-aware calculators (watering, growing-degree days); handle API failures; test; commit
 
-### Phase 10 — Polish, design & deploy (web)
-- [ ] 10.1 — Apply the earthy-green palette and base styles
-- [ ] 10.2 — Polish the main screens
-- [ ] 10.3 — Colour contrast and readability pass
-- [ ] 10.4 — Switch the database to Supabase Postgres
-- [ ] 10.5 — Deploy the backend to Render
-- [ ] 10.6 — Deploy the frontend to a static host
-- [ ] 10.7 — Test the live site end-to-end
-- [ ] 10.8 — Add offline mode: caching and local data
-- [ ] 10.9 — Add offline mode: sync when reconnected
-- [ ] 10.10 — Fix deployment issues; commit — **the app is online** 🎉
+### Phase 10 — Immersive design system & UX ✅ complete
+- [x] 10.1 — Theme layer: dark/light, system-following, with a toggle
+- [x] 10.2 — WebGL ambient background (aurora) + reduced-motion / no-WebGL fallback
+- [x] 10.3 — Ambient drift, botanical Gardenscape border, floating particles
+- [x] 10.4 — Green Thumb identity: logo, favicon, glass buttons
+- [x] 10.5 — Rebuild home: search, category filters, glass plant-card grid
+- [x] 10.6 — framer-motion view transitions
+- [x] 10.7 — Roll theming across all ten views; contrast pass
+- [x] 10.8 — Reversible deletes (Undo toast)
 
-### Phase 11 — Package for the app stores
-- [ ] 11.1 — Add Capacitor; build the iOS and Android shells
-- [ ] 11.2 — Test on a phone or emulator
-- [ ] 11.3 — Create the app icon, name, and splash screen
-- [ ] 11.4 — Set up the Apple and Google developer accounts
-- [ ] 11.5 — Prepare the store listings (screenshots, description, privacy policy)
-- [ ] 11.6 — Submit, and respond to the stores' review
+### Phase 11 — Planning intelligence ✅ complete
+- [x] 11.1 — Smart bed auto-planner (feature 30)
+- [x] 11.2 — Detect hardiness zone by address (Open-Meteo archive)
+- [x] 11.3 — Continuous-harvest succession schedule (feature 35)
+- [x] 11.4 — "Grow what you eat" sizing (feature 36)
+- [x] 11.5 — Per-bed sun mapping (feature 37)
+- [x] 11.6 — Slim the nav; floating Assistant FAB
 
-**Total: 108 sessions. Completed so far: 5 (Phase 0).**
+### Phase 12 — Outcomes & insight ✅ complete
+- [x] 12.1 — "Today" dashboard home (feature 40)
+- [x] 12.2 — Harvest yield + value forecast (feature 31)
+- [x] 12.3 — Growth photo time-lapse (feature 41)
+
+### Phase 13 — Proactive & knowledge ⬜ next
+- [ ] 13.1 — Proactive frost / sow / water alerts (feature 32)
+- [ ] 13.2 — Push + email delivery wiring
+- [ ] 13.3 — Variety recommender by zone, season length, space (feature 38)
+- [ ] 13.4 — Disease-resistance data on varieties (feature 38)
+- [ ] 13.5 — Pollination tracker: hand-pollination reminders (feature 39)
+- [ ] 13.6 — Indoor seed-starting tracker: germination by tray/cell (feature 39)
+- [ ] 13.7 — Seed-packet OCR import (feature 33)
+- [ ] 13.8 — Review, test, commit
+
+### Phase 14 — Sourcing & reach ⬜
+- [ ] 14.1 — Curated independent seed-house supplier directory (feature 34)
+- [ ] 14.2 — Shopping-list handoff + affiliate links (feature 34)
+- [ ] 14.3 — Expanded climate models: NRC, RHS, Australia, AHS heat zones (feature 43)
+- [ ] 14.4 — Southern-Hemisphere season handling (feature 43)
+- [ ] 14.5 — Shared read-only public garden page (feature 42)
+- [ ] 14.6 — Multi-user collaboration on a garden (feature 42)
+- [ ] 14.7 — Review, test, commit — **feature-complete** 🎉
+
+### Phase 15 — Deploy (web) ⬜
+- [ ] 15.1 — Make the API base URL a build-time env var
+- [ ] 15.2 — Switch the database to Supabase Postgres
+- [ ] 15.3 — Deploy the backend to Render
+- [ ] 15.4 — Deploy the frontend to Vercel
+- [ ] 15.5 — Test the live site end-to-end
+- [ ] 15.6 — Offline mode: caching and local data
+- [ ] 15.7 — Offline mode: sync when reconnected
+- [ ] 15.8 — Fix deployment issues; commit — **the app is online** 🎉
+
+### Phase 16 — Package for the app stores ⬜
+- [ ] 16.1 — Add Capacitor; build the iOS and Android shells
+- [ ] 16.2 — Test on a phone or emulator
+- [ ] 16.3 — Create the app icon, name, and splash screen
+- [ ] 16.4 — Set up the Apple and Google developer accounts
+- [ ] 16.5 — Prepare the store listings (screenshots, description, privacy policy)
+- [ ] 16.6 — Submit, and respond to the stores' review — **published** 🎉
+
+**Total: 139 sessions. Completed: 103.** Remaining: 36 — of which 6 are the deferred Phase 8 (accounts). The active frontier is **Phase 13 (proactive & knowledge)**.
 
 ---
 
@@ -194,11 +236,12 @@ The project, cut into ~1-hour sessions across 12 phases. Check each off as you f
 
 At **2–3 sessions a week**, and being honest that some weeks will be zero:
 
-- **A usable single-user app** (through Phase 7 — catalog, gardens, schedule, designer, tasks, tracking, all working for you) is **79 sessions** — roughly **9–12 months** of real calendar time.
-- **The complete app, online** (through Phase 10) is **102 sessions** — roughly **11–15 months**.
-- **Published to the app stores** (through Phase 11) is all **108 sessions** — roughly **12–16 months**.
+- **A usable single-user app** (through Phase 7) — ✅ **reached.**
+- **Feature-complete** (the full best-in-class set, features 30–43, through Phase 14): **125 sessions** — only Phases 13–14 remain (~15 sessions), roughly **6–10 weeks** of build nights.
+- **The app online** (through Phase 15): **133 sessions**.
+- **Published to the app stores** (through Phase 16): all **139 sessions**.
 
-This is a bigger project than the original vegetable-planner scope — you roughly doubled it by choosing the world-class path. That's a real commitment, and the queue-not-calendar design is what makes it sustainable: you move at whatever pace your life allows, and the project waits patiently in between. To go faster, simply do more sessions in the good weeks.
+The remaining 36 sessions are the back third of a deliberately doubled, world-class scope. The queue-not-calendar design is what makes it sustainable: you move at whatever pace your life allows, and the project waits patiently in between. To go faster, simply do more sessions in the good weeks. *(Phase 8 — accounts — is genuinely optional until you want multi-user; it's required before publishing, not before deploying a single-user preview.)*
 
 ---
 
