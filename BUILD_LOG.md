@@ -882,4 +882,56 @@ Postgres, Render + Vercel, offline mode) and Phase 16 (Capacitor + app stores).
 
 ---
 
+## Pre-deploy hardening (before Phase 8 / Phase 15)
+
+A round of work chosen deliberately because each piece is cheaper or safer to do
+*before* accounts and deployment freeze the data model and go public.
+
+### Seed-saving guide (feature 26) · ✅ Completed
+
+A planned-but-unbuilt feature from the original set finally lands. The plant
+detail page gains a "Saving seed" panel for the 25 main crops: difficulty
+(easy/moderate/advanced, set by pollination biology), pollination type, isolation
+needs, seed viability in years, whether it comes true (open-pollinated/heirloom
+yes; F1 hybrids no), and a harvest/clean/dry/store how-to. An "Add saved seed"
+control drops it into a garden's seed inventory, closing the plan → save →
+inventory → budget loop. Backend: `seed-saving.json` merged onto the plant
+endpoint (no schema change). Pairs naturally with the variety-resistance data
+(heirloom = save seed; hybrid = bred-in resistance).
+
+### Lift browser-only data into the database · ✅ Completed
+
+Several features had stored real garden data in `localStorage` (fine for a
+single-user prototype, but it wouldn't survive a new device or per-user scoping).
+Promoted the durable ones to the database so accounts/sync "just work" later:
+per-bed sun-hours (feature 37) and the square-foot toggle now persist on the
+`GardenBed` record (`sunHours` / `squareFoot` columns); the seed-starting sowings
+and hand-pollination log (feature 39) move to new `SeedSowing` / `PollinationLog`
+tables with full CRUD. BedDesigner and the Seedlings view now read/write the API.
+Device-level preferences (theme, units, reminder times, custom journal types,
+wishlist) stay local by design. Migration: `lift_local_data` (additive).
+
+### Data export / import (backup & restore) · ✅ Completed
+
+New "Backup" tab. Export downloads one JSON file with every bit of the gardener's
+data — gardens and all nested records, seed-starting sowings, pollination logs —
+plus the browser-only prefs; the shared catalog is referenced by id, not copied.
+Restore is a confirmed destructive replace that wipes and recreates everything,
+remapping foreign keys to fresh ids. Backend: `GET /api/export` +
+`POST /api/import` (versioned, dependency-ordered). Verified with a full
+round-trip — counts and frost dates preserved. (Testing caught that Season frost
+dates are `String`, not `DateTime` — fixed before it could corrupt a restore.)
+This is the gardener's insurance now and the migration path into accounts later.
+
+### First-run onboarding flow · ✅ Completed
+
+A fresh, garden-less account now opens to a short guided wizard instead of an
+empty dashboard: name the garden + pick a space type, detect the hardiness zone
+from an address (frost dates, hemisphere-aware, come with it), then create the
+garden and this year's season in one step — ending on a "where to next?" screen.
+Skippable and remembered; existing users are unaffected. Driven by an explicit
+`onboardingActive` flag so the wizard survives its own success step.
+
+---
+
 *Future sessions will be appended here as they happen.*
