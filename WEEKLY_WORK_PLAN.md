@@ -191,24 +191,24 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 - [x] 12.2 — Harvest yield + value forecast (feature 31)
 - [x] 12.3 — Growth photo time-lapse (feature 41)
 
-### Phase 13 — Proactive & knowledge ⬜ next
-- [ ] 13.1 — Proactive frost / sow / water alerts (feature 32)
-- [ ] 13.2 — Push + email delivery wiring
-- [ ] 13.3 — Variety recommender by zone, season length, space (feature 38)
-- [ ] 13.4 — Disease-resistance data on varieties (feature 38)
-- [ ] 13.5 — Pollination tracker: hand-pollination reminders (feature 39)
-- [ ] 13.6 — Indoor seed-starting tracker: germination by tray/cell (feature 39)
-- [ ] 13.7 — Seed-packet OCR import (feature 33)
-- [ ] 13.8 — Review, test, commit
+### Phase 13 — Proactive & knowledge ✅ complete (working sessions)
+- [x] 13.1 — Proactive frost / sow / water alerts (feature 32) — in-app notification bell
+- [ ] 13.2 — Push + email delivery wiring *(foreground browser notifications shipped; background push (VAPID service worker) + email are the next step)*
+- [x] 13.3 — Variety recommender by zone, season length, space (feature 38)
+- [x] 13.4 — Disease-resistance data on varieties (feature 38)
+- [x] 13.5 — Pollination tracker: hand-pollination reminders (feature 39)
+- [x] 13.6 — Indoor seed-starting tracker: germination by tray/cell (feature 39)
+- [x] 13.7 — Seed-packet OCR import (feature 33)
+- [ ] 13.8 — Review, test, commit *(pending 13.2)*
 
-### Phase 14 — Sourcing & reach ⬜
-- [ ] 14.1 — Curated independent seed-house supplier directory (feature 34)
-- [ ] 14.2 — Shopping-list handoff + affiliate links (feature 34)
-- [ ] 14.3 — Expanded climate models: NRC, RHS, Australia, AHS heat zones (feature 43)
-- [ ] 14.4 — Southern-Hemisphere season handling (feature 43)
-- [ ] 14.5 — Shared read-only public garden page (feature 42)
-- [ ] 14.6 — Multi-user collaboration on a garden (feature 42)
-- [ ] 14.7 — Review, test, commit — **feature-complete** 🎉
+### Phase 14 — Sourcing & reach ✅ complete (working sessions)
+- [x] 14.1 — Curated independent seed-house supplier directory (feature 34)
+- [x] 14.2 — Shopping-list handoff (feature 34) *(affiliate links added where vendors offer them; none fabricated)*
+- [x] 14.3 — Expanded climate models: NRC, RHS, Australia, AHS heat zones (feature 43)
+- [x] 14.4 — Southern-Hemisphere season handling (feature 43)
+- [x] 14.5 — Shared read-only public garden page (feature 42)
+- [ ] 14.6 — Multi-user collaboration on a garden (feature 42) *(gated on Phase 8 accounts)*
+- [ ] 14.7 — Review, test, commit — **feature-complete** 🎉 *(pending 14.6)*
 
 ### Phase 15 — Deploy (web) ⬜
 - [ ] 15.1 — Make the API base URL a build-time env var
@@ -228,7 +228,7 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 - [ ] 16.5 — Prepare the store listings (screenshots, description, privacy policy)
 - [ ] 16.6 — Submit, and respond to the stores' review — **published** 🎉
 
-**Total: 139 sessions. Completed: 103.** Remaining: 36 — of which 6 are the deferred Phase 8 (accounts). The active frontier is **Phase 13 (proactive & knowledge)**.
+**Total: 139 sessions. Completed: 114.** Remaining: 25 — of which 6 are the deferred Phase 8 (accounts). Every feature Claude proposed (30–43) is now built except feature 42's multi-user collaboration (gated on accounts) and feature 32's background-push/email delivery. The active frontier is **Phase 8 (accounts)**, which unblocks the last collaboration piece, then **Phase 15 (deploy)**.
 
 ---
 
@@ -237,11 +237,11 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 At **2–3 sessions a week**, and being honest that some weeks will be zero:
 
 - **A usable single-user app** (through Phase 7) — ✅ **reached.**
-- **Feature-complete** (the full best-in-class set, features 30–43, through Phase 14): **125 sessions** — only Phases 13–14 remain (~15 sessions), roughly **6–10 weeks** of build nights.
-- **The app online** (through Phase 15): **133 sessions**.
+- **Feature-complete** (the full best-in-class set, features 30–43) — ✅ **reached** in single-user form; the only feature work left is feature 42's multi-user collaboration and feature 32's background-push/email, both of which want accounts/infra first.
+- **The app online** (through Phase 15): **133 sessions** — the next real milestone.
 - **Published to the app stores** (through Phase 16): all **139 sessions**.
 
-The remaining 36 sessions are the back third of a deliberately doubled, world-class scope. The queue-not-calendar design is what makes it sustainable: you move at whatever pace your life allows, and the project waits patiently in between. To go faster, simply do more sessions in the good weeks. *(Phase 8 — accounts — is genuinely optional until you want multi-user; it's required before publishing, not before deploying a single-user preview.)*
+The remaining 25 sessions are the final stretch: accounts, deployment, and packaging. The queue-not-calendar design is what makes it sustainable: you move at whatever pace your life allows, and the project waits patiently in between. To go faster, simply do more sessions in the good weeks. *(Phase 8 — accounts — is genuinely optional until you want multi-user; it's required before publishing, not before deploying a single-user preview.)*
 
 ---
 

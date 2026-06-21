@@ -769,4 +769,117 @@ app stores) still pending.
 
 ---
 
+## Phase 13 — Proactive & knowledge
+
+The four remaining "knowledge" features Claude proposed, built one per session, each
+green-built and committed.
+
+### Variety recommender + disease-resistance data (feature 38) · ✅ Completed
+
+The plant detail page ranks a crop's varieties for the gardener's actual
+frost-free window (prefilled from their latest season): each is scored on season
+fit, speed, and bred-in resistance, with a "Top pick" and a fit chip (Fits /
+Cuts it close / Too long). Disease-resistance codes (V/F/N/T/S/CMV/DM/PM) merge
+onto each variety server-side from a new, verify-and-extend
+`variety-resistance.json`, shown as chips with a legend; heirlooms read as "no
+bred-in resistance" rather than unknown. Backend: `formatVariety()` +
+`GET /api/variety-resistance-legend` (no schema change). Frontend:
+`varietyHelpers.js` + plant-detail UI.
+
+### Pollination & seed-starting tracker (feature 39) · ✅ Completed
+
+New "Seedlings" tab. A seed-starting tracker logs an indoor sowing (crop,
+variety, tray, cells sown, date) and records germination, showing each sowing's
+rate and a running average so a weak seed lot stands out. A hand-pollination
+guide lists the crops you grow that may need help — cucurbits (monoecious) and
+indoor fruiting crops — each with a one-line how-to and a "Log today" button.
+Both stored per-browser in `localStorage` (the sun-mapping pattern — no schema
+change); crops derived from the catalog's botanical family.
+
+### Proactive notifications (feature 32) · ✅ Completed
+
+A bell in the nav aggregates each garden's derived alerts from a new
+`GET /api/gardens/:id/notifications` — frost (naming the exact tender plants in
+beds to cover), tasks due/overdue this week, and watering guidance — all from the
+existing weather + task engines, no new tables. Dismissals persist per-browser.
+The gardener can opt into free *foreground* browser notifications (Web
+Notifications API — no VAPID/server); a high-severity frost alert then also fires
+a desktop notification while the app is open. Background push (service worker +
+VAPID) and email remain the documented next step.
+
+### Seed-packet OCR scan (feature 33) · ✅ Completed
+
+On the Seedlings tab, photograph a seed packet and the Garden Assistant's vision
+model reads off crop, variety, days-to-maturity, sow timing and spacing into a
+draft the gardener confirms before it's added to the seed inventory (never
+auto-saved). Matches the read crop to a catalog plant so confirm = one POST to
+the existing `/seeds` endpoint. Backend: `assistant.scanSeedPacket()` reuses the
+vision provider plumbing + a narrow extraction prompt; `POST /api/seed-packet/scan`
+(rate-limited, 503 without a key, 502 on upstream error). Frontend:
+`SeedPacketScanner` + a shared `imageUtils` shrink pipeline. A clean stub like
+Perenual/Assistant — friendly "not set up" state without a key.
+
+---
+
+## 🎉 Phase 13 complete
+
+Proactive & knowledge is in: the variety recommender with resistance data, the
+pollination & seed-starting tracker, proactive notifications, and seed-packet
+OCR. **Next: Phase 14 — sourcing & reach.**
+
+---
+
+## Phase 14 — Sourcing & reach
+
+### Independent GMO-free seed sourcing (feature 34) · ✅ Completed
+
+New "Seed sources" tab: a curated directory of independent, GMO-free seed houses
+— Safe Seed Pledge signatories and organic / heirloom / open-pollinated growers
+(West Coast Seeds, High Mowing, Johnny's, Baker Creek, Fedco, Southern Exposure,
+Adaptive, Uprising, and more) — deliberately NOT Amazon or mass-market, matching
+the app's audience. Filter by region (Canada / USA) and by what you're buying;
+Safe Seed Pledge and organic tags are highlighted; the budget step's shopping
+list hands off here. Backend: `seed-suppliers.json` (verify-and-extend) +
+`GET /api/suppliers?region=`. No fabricated affiliate links.
+
+### Expanded climate models & hemispheres (feature 43) · ✅ Completed
+
+New "Climate" tab: a reference for the world's main zone systems (USDA, Canadian
+NRCan, RHS UK, Australian, AHS heat) with each one's basis and range, plus a
+temperature converter — enter your average winter low and get the USDA zone and
+the exact RHS rating (temperature-defined, so precise; the others noted as
+approximate). Hemisphere handling: `zone-from-address` now detects the hemisphere
+from latitude and, south of the equator, shifts the default frost dates by six
+months so the growing season correctly spans the new year (verified: Christchurch
+moves to spring/autumn-side frosts; Toronto unchanged). The frost-anchored engine
+then works anywhere. Backend: `climate-systems.json` + `GET /api/climate-systems`
+(`?minC=` converter) + `shiftMonthsMMDD`. Frontend: `ClimateView`.
+
+### Shared / public garden page (feature 42) · ✅ Completed
+
+A "Share (read-only)" button on each garden copies a public link
+(`?share=<gardenId>`); opening it renders a standalone, nav-free read-only page —
+the plan, beds, and what's growing — without the owner's private data (no
+budgets, soil tests, or journal notes). No router dependency: `main.jsx` branches
+to `SharedGardenView` when `?share=` is present. Backend: `GET /api/share/:id`
+(curated public projection, 404 when missing). **Multi-user collaboration on a
+shared garden is the remaining half and waits on Phase 8 accounts** — this ships
+the shareable part now.
+
+---
+
+## 🎉 Phase 14 complete (build-out)
+
+Sourcing & reach is in: independent GMO-free seed sourcing, expanded climate
+models with hemisphere handling, and shareable read-only garden pages. With this,
+**every feature Claude proposed (30–43) is built**, except the collaboration half
+of feature 42, which is gated on Phase 8 accounts. The engine's 26 Vitest checks
+still pass.
+
+**Remaining:** Phase 8 (user accounts / Supabase Auth) — and with it feature 42's
+multi-user collaboration — then Phase 15 (deploy: env-var API base, Supabase
+Postgres, Render + Vercel, offline mode) and Phase 16 (Capacitor + app stores).
+
+---
+
 *Future sessions will be appended here as they happen.*

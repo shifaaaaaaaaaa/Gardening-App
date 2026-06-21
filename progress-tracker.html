@@ -117,19 +117,19 @@
 <body>
 <div class="wrap">
   <h1>Garden Planner — Progress</h1>
-  <p class="sub">139 sessions across 17 phases (0–16). Check off each session as you finish it — completed sessions are saved and kept up to date. Phase 8 (accounts) was deferred; the build continued at Phase 10.</p>
+  <p class="sub">139 sessions across 17 phases (0–16). Check off each session as you finish it — completed sessions are saved and kept up to date. Phase 8 (accounts) was deferred; the build continued through Phases 10–14. Every feature Claude proposed (30–43) is now built except feature 42's multi-user collaboration, which is gated on accounts.</p>
 
   <div class="card">
     <div class="overall">
-      <span class="pct" id="pct">74%</span>
-      <span class="pct-label" id="pctLabel">103 of 139 sessions complete</span>
+      <span class="pct" id="pct">82%</span>
+      <span class="pct-label" id="pctLabel">114 of 139 sessions complete</span>
     </div>
     <div class="bar"><span id="overallBar"></span></div>
     <div class="stats">
-      <div class="stat"><div class="n" id="sDone">103</div><div class="t">Done</div></div>
-      <div class="stat"><div class="n" id="sLeft">36</div><div class="t">Remaining</div></div>
+      <div class="stat"><div class="n" id="sDone">114</div><div class="t">Done</div></div>
+      <div class="stat"><div class="n" id="sLeft">25</div><div class="t">Remaining</div></div>
       <div class="stat"><div class="n" id="sPhase">8</div><div class="t">Earliest gap</div></div>
-      <div class="stat"><div class="n" id="sWeeks">~15</div><div class="t">Weeks left*</div></div>
+      <div class="stat"><div class="n" id="sWeeks">~10</div><div class="t">Weeks left*</div></div>
     </div>
   </div>
 
@@ -320,7 +320,7 @@ const MILESTONES = [
 // Phase 8 (accounts) was deliberately deferred after Phase 7; work continued at
 // Phase 10, so its six sessions sit unchecked in the middle. Phase 9 session 5
 // (Perenual) is stubbed pending an API key.
-const COMPLETED = ["p0s0","p0s1","p0s2","p0s3","p0s4","p1s0","p1s1","p1s2","p1s3","p1s4","p1s5","p1s6","p1s7","p1s8","p1s9","p1s10","p1s11","p1s12","p1s13","p1s14","p1s15","p1s16","p2s0","p2s1","p2s2","p2s3","p2s4","p2s5","p2s6","p2s7","p2s8","p2s9","p3s0","p3s1","p3s2","p3s3","p3s4","p3s5","p3s6","p3s7","p3s8","p3s9","p3s10","p3s11","p4s0","p4s1","p4s2","p4s3","p4s4","p4s5","p4s6","p4s7","p5s0","p5s1","p5s2","p5s3","p5s4","p5s5","p5s6","p5s7","p5s8","p5s9","p6s0","p6s1","p6s2","p6s3","p6s4","p6s5","p6s6","p6s7","p7s0","p7s1","p7s2","p7s3","p7s4","p7s5","p7s6","p7s7","p7s8","p9s0","p9s1","p9s2","p9s3","p9s4","p9s6","p9s7","p10s0","p10s1","p10s2","p10s3","p10s4","p10s5","p10s6","p10s7","p11s0","p11s1","p11s2","p11s3","p11s4","p11s5","p12s0","p12s1","p12s2"];
+const COMPLETED = ["p0s0","p0s1","p0s2","p0s3","p0s4","p1s0","p1s1","p1s2","p1s3","p1s4","p1s5","p1s6","p1s7","p1s8","p1s9","p1s10","p1s11","p1s12","p1s13","p1s14","p1s15","p1s16","p2s0","p2s1","p2s2","p2s3","p2s4","p2s5","p2s6","p2s7","p2s8","p2s9","p3s0","p3s1","p3s2","p3s3","p3s4","p3s5","p3s6","p3s7","p3s8","p3s9","p3s10","p3s11","p4s0","p4s1","p4s2","p4s3","p4s4","p4s5","p4s6","p4s7","p5s0","p5s1","p5s2","p5s3","p5s4","p5s5","p5s6","p5s7","p5s8","p5s9","p6s0","p6s1","p6s2","p6s3","p6s4","p6s5","p6s6","p6s7","p7s0","p7s1","p7s2","p7s3","p7s4","p7s5","p7s6","p7s7","p7s8","p9s0","p9s1","p9s2","p9s3","p9s4","p9s6","p9s7","p10s0","p10s1","p10s2","p10s3","p10s4","p10s5","p10s6","p10s7","p11s0","p11s1","p11s2","p11s3","p11s4","p11s5","p12s0","p12s1","p12s2","p13s0","p13s2","p13s3","p13s4","p13s5","p13s6","p14s0","p14s1","p14s2","p14s3","p14s4"];
 const TOTAL = PHASES.reduce((a,p)=>a+p.s.length,0);
 const KEY = "gardenPlannerProgress.v2";
 const COLLAPSE_KEY = "gardenPlannerCollapsed.v2";
