@@ -4,6 +4,7 @@ const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
 const zones = require('./data/zones.json');
 const templates = require('./data/templates.json');
+const varietyResistance = require('./data/variety-resistance.json');
 const { buildSuccession } = require('./schedule');
 const { buildICS } = require('./ics');
 const {
@@ -36,6 +37,15 @@ function formatPestDisease(pd) {
     ...pd,
     sources: pd.sources ? JSON.parse(pd.sources) : [],
   };
+}
+
+// Merge a variety's disease-resistance codes (feature 38) from the side
+// reference file, keyed by variety id. Varieties with no published resistance
+// (most heirlooms) get an empty array, which the UI reads as "no bred-in
+// resistance" rather than "unknown".
+function formatVariety(v) {
+  const r = varietyResistance.varieties[v.id];
+  return { ...v, diseaseResistance: r ? r.codes : [], resistanceNote: r ? r.note : null };
 }
 
 // The list fields are stored as JSON text; parse them back into real arrays
@@ -81,7 +91,14 @@ app.get('/api/plants/:id', async (req, res) => {
   const formatted = formatPlant(plant);
   // Parse each pest/disease's JSON-text sources back to an array too.
   formatted.pestDiseases = (plant.pestDiseases || []).map(formatPestDisease);
+  // Attach disease-resistance codes to each variety (feature 38).
+  formatted.varieties = (plant.varieties || []).map(formatVariety);
   res.json(formatted);
+});
+
+// The legend that decodes variety resistance codes (V, F, N, …) for the UI.
+app.get('/api/variety-resistance-legend', (req, res) => {
+  res.json(varietyResistance.legend);
 });
 
 // ----- Hardiness zones -----

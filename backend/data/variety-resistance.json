@@ -1,0 +1,23 @@
+{
+  "_about": "Disease-resistance codes per variety (feature 38). Only cultivars whose resistance is widely published by seed houses / extension services are listed; heirlooms are deliberately left out because they generally carry no bred-in resistance (a meaningful fact the recommender surfaces). Verify and extend against a current seed catalog before relying on it.",
+  "legend": {
+    "V": "Verticillium wilt",
+    "F": "Fusarium wilt",
+    "N": "Root-knot nematodes",
+    "T": "Tobacco mosaic virus (TMV)",
+    "S": "Scab (Cladosporium)",
+    "CMV": "Cucumber mosaic virus",
+    "DM": "Downy mildew",
+    "PM": "Powdery mildew"
+  },
+  "varieties": {
+    "tomato-better-boy": { "codes": ["V", "F", "N"], "note": "Long-standing VFN hybrid." },
+    "tomato-early-girl": { "codes": ["V", "F"], "note": "VF hybrid; early and reliable." },
+    "tomato-roma": { "codes": ["V", "F"], "note": "The standard 'Roma VF' paste tomato." },
+    "tomato-sungold": { "codes": ["F", "T"], "note": "Tolerant to Fusarium wilt and tobacco mosaic virus." },
+    "tomato-sweet-million": { "codes": ["F", "N", "T"], "note": "Resists Fusarium, nematodes, and tobacco mosaic virus." },
+    "cucumber-marketmore": { "codes": ["S", "CMV", "DM", "PM"], "note": "Resists scab, cucumber mosaic virus, downy and powdery mildew." },
+    "spinach-space": { "codes": ["DM"], "note": "Resistance to several downy-mildew races." },
+    "spinach-red-kitten": { "codes": ["DM"], "note": "Downy-mildew resistance." }
+  }
+}

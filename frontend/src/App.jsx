@@ -20,6 +20,7 @@ import { useUnits } from './UnitsContext';
 import { useTheme } from './ThemeContext';
 import { formatLengthRange } from './units';
 import { estimatedYieldKgPerPlant, growToEat, formatWeight } from './yieldHelpers';
+import { recommendVarieties, FIT_LABEL } from './varietyHelpers';
 
 // The most-used planning tabs stay on the top row; the rest live under "More".
 const PRIMARY_TABS = [
@@ -106,6 +107,10 @@ function App() {
   // "Grow what you eat" calculator inputs (feature 36).
   const [eatServings, setEatServings] = useState(3);
   const [eatWeeks, setEatWeeks] = useState(12);
+  // Feature 38 — variety recommender. Frost-free window the ranking is judged
+  // against; prefilled from the gardener's latest season when one exists.
+  const [frostFreeDays, setFrostFreeDays] = useState(150);
+  const [resistLegend, setResistLegend] = useState({});
   const { system, toggle } = useUnits();
   const { mode, cycle } = useTheme();
 
@@ -126,6 +131,26 @@ function App() {
   useEffect(() => {
     localStorage.setItem('wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
+
+  // Feature 38 — load the resistance legend, and prefill the season length from
+  // the gardener's most recent season (frost-free days between its frost dates).
+  useEffect(() => {
+    fetch('http://localhost:3001/api/variety-resistance-legend')
+      .then((r) => r.json())
+      .then(setResistLegend)
+      .catch(() => {});
+    fetch('http://localhost:3001/api/gardens')
+      .then((r) => r.json())
+      .then((gardens) => {
+        const seasons = (gardens || []).flatMap((g) => g.seasons || []);
+        const dated = seasons
+          .filter((s) => s.lastSpringFrost && s.firstFallFrost)
+          .map((s) => Math.round((new Date(s.firstFallFrost) - new Date(s.lastSpringFrost)) / 86400000))
+          .filter((d) => d > 30 && d < 365);
+        if (dated.length) setFrostFreeDays(Math.max(...dated));
+      })
+      .catch(() => {});
+  }, []);
 
   function openPlant(id) {
     fetch(`http://localhost:3001/api/plants/${id}`)
@@ -303,14 +328,53 @@ function App() {
           {selected.varieties.length === 0 ? (
             <p>No varieties listed yet.</p>
           ) : (
-            <ul>
-              {selected.varieties.map((v) => (
-                <li key={v.id}>
-                  <strong>{v.name}</strong>
-                  {v.daysToMaturity ? ` — ${v.daysToMaturity} days` : ''} · {v.traits}
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className="variety-rec-intro">
+                Best for a{' '}
+                <input
+                  type="number" min="30" max="365"
+                  className="variety-rec-input"
+                  value={frostFreeDays}
+                  onChange={(e) => setFrostFreeDays(Number(e.target.value) || 0)}
+                />{' '}
+                day frost-free season{' '}
+                <span className="grow-calc-note">— ranked by season fit, speed, and bred-in resistance.</span>
+              </p>
+              <ul className="variety-rec-list">
+                {recommendVarieties(selected, frostFreeDays).map((v, i) => (
+                  <li key={v.id} className={`variety-rec${i === 0 ? ' variety-rec-top' : ''}`}>
+                    <div className="variety-rec-head">
+                      <strong>{v.name}</strong>
+                      {i === 0 && <span className="variety-rec-badge">Top pick</span>}
+                      <span className={`variety-fit fit-${v.fit}`}>{FIT_LABEL[v.fit]}</span>
+                    </div>
+                    <div className="variety-rec-meta">
+                      {v.daysToMaturity ? `${v.daysToMaturity} days` : 'maturity n/a'}
+                      {v.margin != null && v.fit !== 'too-long' && ` · ${v.margin}d to spare`}
+                      {' · '}{v.traits}
+                    </div>
+                    {v.codes.length > 0 ? (
+                      <div className="variety-resist">
+                        {v.codes.map((c) => (
+                          <span key={c} className="resist-chip" title={resistLegend[c] || c}>{c}</span>
+                        ))}
+                        <span className="variety-resist-note">{v.resistanceNote}</span>
+                      </div>
+                    ) : (
+                      <div className="variety-resist-none">No bred-in disease resistance (typical of heirlooms).</div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {Object.keys(resistLegend).length > 0 && (
+                <p className="variety-legend">
+                  Resistance codes:{' '}
+                  {Object.entries(resistLegend).map(([c, label], i) => (
+                    <span key={c}>{i > 0 && ' · '}<strong>{c}</strong> {label}</span>
+                  ))}
+                </p>
+              )}
+            </>
           )}
         </div>
       );
