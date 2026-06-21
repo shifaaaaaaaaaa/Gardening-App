@@ -774,3 +774,38 @@ nav button, .chip {
 .bk-btn:disabled { opacity: 0.5; cursor: default; }
 .bk-ok { color: var(--green-bright); font-weight: 600; }
 .bk-err { color: var(--terracotta); font-weight: 600; }
+
+/* First-run onboarding */
+.onb { display: flex; justify-content: center; padding: 24px 16px; }
+.onb-card { width: min(520px, 100%); padding: 28px 26px; border-radius: var(--radius); }
+.onb-progress { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+.onb-dot { width: 28px; height: 5px; border-radius: 3px; background: var(--glass-brd); transition: background .3s; }
+.onb-dot.on { background: var(--green-bright); }
+.onb-card h1 { margin: 0 0 6px; font-size: 1.4rem; }
+.onb-sub { color: var(--text-muted); margin: 0 0 20px; }
+.onb-field { display: block; margin-bottom: 16px; }
+.onb-field span { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 5px; }
+.onb-field input, .onb-field select {
+  width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-brd); background: var(--glass-bg); color: var(--text); font: inherit;
+}
+.onb-detect { display: flex; gap: 8px; margin-bottom: 12px; }
+.onb-detect input {
+  flex: 1; padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-brd); background: var(--glass-bg); color: var(--text); font: inherit;
+}
+.onb-detect button { padding: 0 16px; border-radius: var(--radius-sm); background: var(--green); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+.onb-err { color: var(--terracotta); font-size: 0.85rem; }
+.onb-detected { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--green-bright); border-radius: var(--radius-sm); margin-bottom: 12px; }
+.onb-detected strong { color: var(--green-bright); }
+.onb-detected span { font-size: 0.8rem; color: var(--text-muted); }
+.onb-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+.onb-skip { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 0.85rem; }
+.onb-next { padding: 10px 22px; border-radius: var(--radius-pill); background: var(--green); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+.onb-next:disabled { opacity: 0.5; cursor: default; }
+.onb-next-grid { display: grid; gap: 10px; }
+.onb-next-grid button {
+  padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--glass-brd);
+  background: var(--glass-bg); color: var(--text); cursor: pointer; font-size: 0.9rem; text-align: left;
+}
+.onb-next-grid button:hover { border-color: var(--green-bright); color: var(--green-bright); }

@@ -17,6 +17,7 @@ import NotificationBell from './NotificationBell';
 import SourcesView from './SourcesView';
 import ClimateView from './ClimateView';
 import BackupView from './BackupView';
+import Onboarding from './Onboarding';
 import ShaderBackground from './ShaderBackground';
 import FloatingParticles from './FloatingParticles';
 import Gardenscape from './Gardenscape';
@@ -122,7 +123,12 @@ function App() {
   const [resistLegend, setResistLegend] = useState({});
   // Feature 26 — gardens list (for "add saved seed to inventory") + saved state.
   const [gardens, setGardens] = useState([]);
+  const [gardensLoaded, setGardensLoaded] = useState(false);
   const [savedSeedFor, setSavedSeedFor] = useState(null);
+  // First-run onboarding: activated once when we learn there are no gardens
+  // (and it wasn't skipped before). Stays active through its own steps — including
+  // the success screen after a garden is created — until explicitly dismissed.
+  const [onboardingActive, setOnboardingActive] = useState(false);
   const { system, toggle } = useUnits();
   const { mode, cycle } = useTheme();
 
@@ -151,10 +157,19 @@ function App() {
       .then((r) => r.json())
       .then(setResistLegend)
       .catch(() => {});
-    fetch('http://localhost:3001/api/gardens')
+    loadGardens();
+  }, []);
+
+  function loadGardens() {
+    return fetch('http://localhost:3001/api/gardens')
       .then((r) => r.json())
       .then((gardens) => {
         setGardens(gardens || []);
+        setGardensLoaded(true);
+        // Activate onboarding only the first time we find an empty account.
+        if ((gardens || []).length === 0 && localStorage.getItem('onboardingSkipped') !== '1') {
+          setOnboardingActive(true);
+        }
         const seasons = (gardens || []).flatMap((g) => g.seasons || []);
         const dated = seasons
           .filter((s) => s.lastSpringFrost && s.firstFallFrost)
@@ -162,8 +177,13 @@ function App() {
           .filter((d) => d > 30 && d < 365);
         if (dated.length) setFrostFreeDays(Math.max(...dated));
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => setGardensLoaded(true));
+  }
+
+  function dismissOnboarding() {
+    localStorage.setItem('onboardingSkipped', '1');
+    setOnboardingActive(false);
+  }
 
   function openPlant(id) {
     fetch(`http://localhost:3001/api/plants/${id}`)
@@ -532,7 +552,17 @@ function App() {
 
   function renderView() {
     switch (view) {
-      case 'today':     return <TodayView onNavigate={navigate} />;
+      case 'today':
+        if (onboardingActive) {
+          return (
+            <Onboarding
+              onNavigate={navigate}
+              onSkip={dismissOnboarding}
+              onDone={loadGardens}
+            />
+          );
+        }
+        return <TodayView onNavigate={navigate} />;
       case 'gardens':   return <GardensView />;
       case 'calendar':  return <CalendarView />;
       case 'designer':  return <BedDesigner />;
