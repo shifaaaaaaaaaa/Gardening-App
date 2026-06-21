@@ -14,8 +14,6 @@ import SeedPacketScanner from './SeedPacketScanner';
 //      it, with a one-line how-to, and you can log the date you hand-pollinated.
 
 const API = 'http://localhost:3001';
-const SOW_KEY = 'seedStarting.v1';
-const POLL_KEY = 'handPollination.v1';
 
 // Crops that commonly benefit from hand pollination. Cucurbits (monoecious —
 // separate male/female flowers) when bees are scarce; tomatoes/peppers/eggplant
@@ -25,11 +23,6 @@ const HAND_POLLINATE = {
 };
 const INDOOR_SHAKE = new Set(['tomato', 'sweet-pepper', 'hot-pepper', 'eggplant']);
 
-function loadJSON(key, fallback) {
-  try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }
-  catch { return fallback; }
-}
-
 function rate(s) {
   if (!s.cellsSown || s.cellsGerminated == null) return null;
   return Math.round((s.cellsGerminated / s.cellsSown) * 100);
@@ -37,8 +30,8 @@ function rate(s) {
 
 export default function SeedStartingView() {
   const [plants, setPlants] = useState([]);
-  const [sowings, setSowings] = useState(() => loadJSON(SOW_KEY, []));
-  const [pollenLog, setPollenLog] = useState(() => loadJSON(POLL_KEY, []));
+  const [sowings, setSowings] = useState([]);
+  const [pollenLog, setPollenLog] = useState([]);
 
   // new-sowing form
   const [plant, setPlant] = useState('');
@@ -49,26 +42,34 @@ export default function SeedStartingView() {
 
   useEffect(() => {
     fetch(`${API}/api/plants`).then((r) => r.json()).then(setPlants).catch(() => {});
+    fetch(`${API}/api/seed-sowings`).then((r) => r.json()).then(setSowings).catch(() => {});
+    fetch(`${API}/api/pollination-logs`).then((r) => r.json()).then(setPollenLog).catch(() => {});
   }, []);
-  useEffect(() => { localStorage.setItem(SOW_KEY, JSON.stringify(sowings)); }, [sowings]);
-  useEffect(() => { localStorage.setItem(POLL_KEY, JSON.stringify(pollenLog)); }, [pollenLog]);
 
   function addSowing(e) {
     e.preventDefault();
     if (!plant || !cells) return;
-    setSowings((cur) => [
-      { id: `s-${cur.length}-${plant}-${cells}-${date}`, plant, variety, tray,
-        cellsSown: Number(cells), cellsGerminated: null, dateSown: date || '', dateGerminated: '' },
-      ...cur,
-    ]);
+    fetch(`${API}/api/seed-sowings`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plant, variety, tray, cellsSown: Number(cells), dateSown: date || '' }),
+    })
+      .then((r) => r.json())
+      .then((row) => setSowings((cur) => [row, ...cur]));
     setVariety(''); setTray(''); setCells(''); setDate('');
   }
 
   function recordGerm(id, n) {
-    setSowings((cur) => cur.map((s) => s.id === id
-      ? { ...s, cellsGerminated: Math.min(Number(n), s.cellsSown) } : s));
+    fetch(`${API}/api/seed-sowings/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cellsGerminated: Number(n) }),
+    })
+      .then((r) => r.json())
+      .then((row) => setSowings((cur) => cur.map((s) => (s.id === id ? row : s))));
   }
-  function removeSowing(id) { setSowings((cur) => cur.filter((s) => s.id !== id)); }
+  function removeSowing(id) {
+    fetch(`${API}/api/seed-sowings/${id}`, { method: 'DELETE' });
+    setSowings((cur) => cur.filter((s) => s.id !== id));
+  }
 
   // Average germination rate across sowings that have a recorded count.
   const rated = sowings.map(rate).filter((r) => r != null);
@@ -81,7 +82,12 @@ export default function SeedStartingView() {
 
   function logPollination(plantName) {
     const today = new Date().toISOString().slice(0, 10);
-    setPollenLog((cur) => [{ id: `p-${cur.length}-${plantName}`, plant: plantName, date: today }, ...cur]);
+    fetch(`${API}/api/pollination-logs`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plant: plantName, date: today }),
+    })
+      .then((r) => r.json())
+      .then((row) => setPollenLog((cur) => [row, ...cur]));
   }
 
   return (

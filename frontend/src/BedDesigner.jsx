@@ -124,22 +124,20 @@ function BedDesigner() {
   const [bedUnit, setBedUnit] = useState(defaultBedUnit(system));
   const [activeName, setActiveName] = useState(null);
 
-  // Per-bed observed sun-hours (feature 37), remembered per browser like the
-  // square-foot toggle. Maps bedId -> hours/day (string).
-  const [sunHours, setSunHours] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('bedSunHours') || '{}');
-    } catch {
-      return {};
-    }
-  });
+  // Per-bed observed sun-hours (feature 37), now persisted on the bed record
+  // (lifted out of localStorage). Maps bedId -> hours/day (string), seeded from
+  // the loaded beds.
+  const [sunHours, setSunHours] = useState({});
   function setBedSunHours(bedId, val) {
     setSunHours((cur) => {
       const next = { ...cur };
       if (val === '' || val == null) delete next[bedId];
       else next[bedId] = val;
-      localStorage.setItem('bedSunHours', JSON.stringify(next));
       return next;
+    });
+    fetch(`${API}/api/beds/${bedId}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sunHours: val === '' ? null : Number(val) }),
     });
   }
   // A bed with its sun level refined by any logged sun-hours, for the planner.
@@ -160,14 +158,8 @@ function BedDesigner() {
   const [histYear, setHistYear] = useState(new Date().getFullYear() - 1);
   const [histPlantId, setHistPlantId] = useState('');
 
-  // Which beds are showing the square-foot grid (remembered per browser).
-  const [sfgBeds, setSfgBeds] = useState(() => {
-    try {
-      return new Set(JSON.parse(localStorage.getItem('sfgBeds') || '[]'));
-    } catch {
-      return new Set();
-    }
-  });
+  // Which beds are showing the square-foot grid (now persisted on the bed).
+  const [sfgBeds, setSfgBeds] = useState(new Set());
 
   // Fields for the "add a bed" form.
   const [name, setName] = useState('');
@@ -196,13 +188,30 @@ function BedDesigner() {
     setBedUnit(defaultBedUnit(system));
   }, [system]);
 
+  // Seed the sun-hours map and square-foot set from the beds' persisted fields
+  // whenever gardens (re)load — these now live on the bed record, not the browser.
+  useEffect(() => {
+    const allBeds = gardens.flatMap((g) => g.beds || []);
+    const sh = {};
+    const sfg = new Set();
+    for (const b of allBeds) {
+      if (b.sunHours != null) sh[b.id] = String(b.sunHours);
+      if (b.squareFoot) sfg.add(b.id);
+    }
+    setSunHours(sh);
+    setSfgBeds(sfg);
+  }, [gardens]);
+
   function toggleSfg(bedId) {
+    const nowOn = !sfgBeds.has(bedId);
     setSfgBeds((cur) => {
       const next = new Set(cur);
-      if (next.has(bedId)) next.delete(bedId);
-      else next.add(bedId);
-      localStorage.setItem('sfgBeds', JSON.stringify([...next]));
+      if (nowOn) next.add(bedId); else next.delete(bedId);
       return next;
+    });
+    fetch(`${API}/api/beds/${bedId}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ squareFoot: nowOn }),
     });
   }
 

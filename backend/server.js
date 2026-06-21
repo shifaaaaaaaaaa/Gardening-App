@@ -671,15 +671,67 @@ app.patch('/api/beds/:id', async (req, res) => {
   if (!bed) {
     return res.status(404).json({ error: 'Bed not found' });
   }
-  const { name, bedType, sun, lengthCm, widthCm } = req.body;
+  const { name, bedType, sun, lengthCm, widthCm, sunHours, squareFoot } = req.body;
   const data = {};
   if (name !== undefined) data.name = name;
   if (bedType !== undefined) data.bedType = bedType;
   if (sun !== undefined) data.sun = sun;
   if (lengthCm !== undefined) data.lengthCm = Number(lengthCm);
   if (widthCm !== undefined) data.widthCm = Number(widthCm);
+  // Feature 37 sun-hours + the square-foot toggle, now persisted on the bed.
+  if (sunHours !== undefined) data.sunHours = sunHours === null || sunHours === '' ? null : Number(sunHours);
+  if (squareFoot !== undefined) data.squareFoot = !!squareFoot;
   const updated = await prisma.gardenBed.update({ where: { id: bed.id }, data });
   res.json(updated);
+});
+
+// ----- Seed-starting sowings & hand-pollination log (feature 39, DB-backed) --
+
+app.get('/api/seed-sowings', async (req, res) => {
+  const rows = await prisma.seedSowing.findMany({ orderBy: { createdAt: 'desc' } });
+  res.json(rows);
+});
+
+app.post('/api/seed-sowings', async (req, res) => {
+  const { plant, variety, tray, cellsSown, dateSown } = req.body;
+  if (!plant || !cellsSown) return res.status(400).json({ error: 'A sowing needs a crop and the number of cells.' });
+  const row = await prisma.seedSowing.create({
+    data: { plant, variety: variety || '', tray: tray || '', cellsSown: Number(cellsSown), dateSown: dateSown || '' },
+  });
+  res.status(201).json(row);
+});
+
+app.patch('/api/seed-sowings/:id', async (req, res) => {
+  const row = await prisma.seedSowing.findUnique({ where: { id: req.params.id } });
+  if (!row) return res.status(404).json({ error: 'Sowing not found' });
+  const data = {};
+  if (req.body.cellsGerminated !== undefined) {
+    data.cellsGerminated = Math.min(Number(req.body.cellsGerminated), row.cellsSown);
+  }
+  const updated = await prisma.seedSowing.update({ where: { id: row.id }, data });
+  res.json(updated);
+});
+
+app.delete('/api/seed-sowings/:id', async (req, res) => {
+  await prisma.seedSowing.deleteMany({ where: { id: req.params.id } });
+  res.json({ ok: true });
+});
+
+app.get('/api/pollination-logs', async (req, res) => {
+  const rows = await prisma.pollinationLog.findMany({ orderBy: { createdAt: 'desc' } });
+  res.json(rows);
+});
+
+app.post('/api/pollination-logs', async (req, res) => {
+  const { plant, date } = req.body;
+  if (!plant) return res.status(400).json({ error: 'A pollination record needs a crop.' });
+  const row = await prisma.pollinationLog.create({ data: { plant, date: date || '' } });
+  res.status(201).json(row);
+});
+
+app.delete('/api/pollination-logs/:id', async (req, res) => {
+  await prisma.pollinationLog.deleteMany({ where: { id: req.params.id } });
+  res.json({ ok: true });
 });
 
 app.delete('/api/beds/:id', async (req, res) => {

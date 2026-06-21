@@ -142,12 +142,38 @@ model GardenBed {
   sun        String       @default("full")
   lengthCm   Int
   widthCm    Int
+  // Observed sun-hours/day (feature 37) and the square-foot-grid toggle, lifted
+  // out of localStorage so they persist and sync once accounts land.
+  sunHours   Int?
+  squareFoot Boolean      @default(false)
   gardenId   String
   garden     Garden       @relation(fields: [gardenId], references: [id])
   placements Placement[]
   history    BedHistory[]
   soilTests  SoilTest[]
   createdAt  DateTime     @default(now())
+}
+
+// Indoor seed-starting records (feature 39), lifted out of localStorage so they
+// survive a new device and per-user scoping. Plant is stored by display name to
+// match the tracker's free-form entry.
+model SeedSowing {
+  id              String   @id @default(cuid())
+  plant           String
+  variety         String   @default("")
+  tray            String   @default("")
+  cellsSown       Int
+  cellsGerminated Int?
+  dateSown        String   @default("")
+  createdAt       DateTime @default(now())
+}
+
+// Hand-pollination log (feature 39), lifted out of localStorage.
+model PollinationLog {
+  id        String   @id @default(cuid())
+  plant     String
+  date      String
+  createdAt DateTime @default(now())
 }
 
 model BedHistory {
