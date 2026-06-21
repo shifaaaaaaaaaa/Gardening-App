@@ -563,3 +563,54 @@ nav button, .chip {
 .variety-resist-note { font-size: 0.74rem; color: var(--text-muted); }
 .variety-resist-none { font-size: 0.74rem; color: var(--text-faint); margin-top: 6px; font-style: italic; }
 .variety-legend { font-size: 0.72rem; color: var(--text-faint); margin-top: 10px; line-height: 1.6; }
+
+/* Feature 39 — seed-starting & pollination tracker */
+.ss-lead { color: var(--text-muted); margin: 0 0 16px; max-width: 60ch; }
+.ss-card { padding: 16px 18px; margin-bottom: 16px; border-radius: var(--radius); }
+.ss-card-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.ss-card h2 { margin: 0 0 10px; }
+.ss-avg { font-size: 0.85rem; color: var(--text-muted); }
+.ss-avg strong { color: var(--green-bright); }
+.ss-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ss-form select, .ss-form input {
+  padding: 7px 9px; border-radius: var(--radius-sm); border: 1px solid var(--glass-brd);
+  background: var(--glass-bg); color: var(--text); font: inherit;
+}
+.ss-form input[type="number"] { width: 7em; }
+.ss-empty { color: var(--text-faint); font-style: italic; }
+.ss-list { list-style: none; padding: 0; margin: 0; }
+.ss-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid var(--glass-brd); flex-wrap: wrap;
+}
+.ss-tray {
+  font-size: 0.7rem; background: var(--glass-bg); border: 1px solid var(--glass-brd);
+  padding: 1px 7px; border-radius: var(--radius-pill); margin-left: 8px;
+}
+.ss-sub { display: block; font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+.ss-germ { display: flex; align-items: center; gap: 10px; }
+.ss-germ-input { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.ss-germ-input input {
+  width: 4.5em; padding: 4px 6px; border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-brd); background: var(--glass-bg); color: var(--text); font: inherit;
+}
+.ss-rate { font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.ss-rate.good { color: var(--green-bright); }
+.ss-rate.ok { color: var(--gold); }
+.ss-rate.low { color: var(--terracotta); }
+.ss-del { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 0.9rem; }
+.ss-del:hover { color: var(--terracotta); }
+.ss-poll-list { list-style: none; padding: 0; margin: 0; }
+.ss-poll { padding: 10px 0; border-bottom: 1px solid var(--glass-brd); }
+.ss-poll:last-child { border-bottom: none; }
+.ss-poll-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ss-poll-tag {
+  font-size: 0.68rem; text-transform: lowercase; color: var(--aqua);
+  border: 1px solid var(--glass-brd); padding: 1px 7px; border-radius: var(--radius-pill);
+}
+.ss-poll-log {
+  margin-left: auto; font-size: 0.72rem; padding: 3px 10px; border-radius: var(--radius-pill);
+  background: var(--green); color: #fff; border: none; cursor: pointer;
+}
+.ss-poll-how { font-size: 0.84rem; color: var(--text-muted); margin: 5px 0 0; }
+.ss-poll-dates { font-size: 0.74rem; color: var(--text-faint); margin: 5px 0 0; }

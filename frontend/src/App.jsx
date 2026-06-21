@@ -12,6 +12,7 @@ import ReferenceView from './ReferenceView';
 import WeatherView from './WeatherView';
 import AssistantView from './AssistantView';
 import TodayView from './TodayView';
+import SeedStartingView from './SeedStartingView';
 import ShaderBackground from './ShaderBackground';
 import FloatingParticles from './FloatingParticles';
 import Gardenscape from './Gardenscape';
@@ -32,6 +33,7 @@ const PRIMARY_TABS = [
 ];
 const MORE_TABS = [
   ['journal', 'Journal'],
+  ['seedlings', 'Seedlings'],
   ['history', 'History'],
   ['tools', 'Tools'],
   ['reference', 'Reference'],
@@ -480,6 +482,7 @@ function App() {
       case 'designer':  return <BedDesigner />;
       case 'tasks':     return <TasksView />;
       case 'journal':   return <JournalView />;
+      case 'seedlings': return <SeedStartingView />;
       case 'history':   return <HistoryView />;
       case 'tools':     return <ToolsView />;
       case 'reference': return <ReferenceView />;
