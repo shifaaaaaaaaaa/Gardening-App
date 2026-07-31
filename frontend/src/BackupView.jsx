@@ -1,15 +1,16 @@
 import { useState } from 'react';
+import API from './api';
 
 // Data export / import (backup & restore).
 //
 // Export downloads a single JSON file with all the gardener's server data plus
-// the browser-only preferences that aren't on the server yet (wishlist, custom
-// journal types, reminder times, units). Import restores it — a destructive
+// the browser-only preferences that aren't on the server yet (custom journal
+// types, reminder times, units). The account wishlist is included by the API.
+// Import restores it — a destructive
 // replace, so it asks for confirmation first. This is the gardener's insurance
 // today and the migration path into per-user accounts later.
 
-const API = 'http://localhost:3001';
-const LOCAL_KEYS = ['wishlist', 'journal-custom-types', 'reminderWeekday', 'reminderWeekend', 'unitSystem'];
+const LOCAL_KEYS = ['journal-custom-types', 'reminderWeekday', 'reminderWeekend', 'unitSystem'];
 
 function collectLocalPrefs() {
   const prefs = {};

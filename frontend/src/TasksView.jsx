@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-
-const API = 'http://localhost:3001';
+import API from './api';
 const DAY = 86400000;
 
 function formatDate(iso) {
@@ -24,8 +23,6 @@ function formatDayLabel(iso) {
 
 function TasksView() {
   const [season, setSeason] = useState(null);
-  // Track the garden so we can pull its weather-derived frost alerts.
-  const [garden, setGarden] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -66,7 +63,6 @@ function TasksView() {
           return;
         }
         setSeason(foundSeason);
-        setGarden(foundGarden);
         // Kick off the weather fetch in the background. The backend caches
         // for an hour, so other views asking for the same garden's weather
         // share the response. If the garden has no location yet, the
@@ -87,6 +83,8 @@ function TasksView() {
 
   useEffect(() => {
     load().then(() => setLoading(false));
+    // Initial bootstrap only; later mutations call load/loadTasks explicitly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function generate() {

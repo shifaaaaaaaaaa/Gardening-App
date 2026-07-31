@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import API from './api';
 
 // Feature 34 — in-app seed & supply sourcing.
 //
@@ -9,7 +10,6 @@ import { useState, useEffect } from 'react';
 // the budget step hands off here. (Affiliate links are added where a vendor
 // offers them; none are fabricated.)
 
-const API = 'http://localhost:3001';
 const SPECIALTIES = [
   ['all', 'Everything'],
   ['seeds', 'Seeds'],

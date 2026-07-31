@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import Timelapse from './Timelapse';
-
-const API = 'http://localhost:3001';
+import API from './api';
 
 // Categories shown in the picker, in display order. The Other (custom)
 // category appears only when the gardener has added at least one custom

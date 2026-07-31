@@ -857,11 +857,11 @@ then works anywhere. Backend: `climate-systems.json` + `GET /api/climate-systems
 
 ### Shared / public garden page (feature 42) · ✅ Completed
 
-A "Share (read-only)" button on each garden copies a public link
-(`?share=<gardenId>`); opening it renders a standalone, nav-free read-only page —
+A "Share (read-only)" button on each garden copies a public link containing a
+random, unguessable share token; opening it renders a standalone, nav-free read-only page —
 the plan, beds, and what's growing — without the owner's private data (no
 budgets, soil tests, or journal notes). No router dependency: `main.jsx` branches
-to `SharedGardenView` when `?share=` is present. Backend: `GET /api/share/:id`
+to `SharedGardenView` when `?share=` is present. Backend: `GET /api/share/:token`
 (curated public projection, 404 when missing). **Multi-user collaboration on a
 shared garden is the remaining half and waits on Phase 8 accounts** — this ships
 the shareable part now.
@@ -908,8 +908,8 @@ per-bed sun-hours (feature 37) and the square-foot toggle now persist on the
 `GardenBed` record (`sunHours` / `squareFoot` columns); the seed-starting sowings
 and hand-pollination log (feature 39) move to new `SeedSowing` / `PollinationLog`
 tables with full CRUD. BedDesigner and the Seedlings view now read/write the API.
-Device-level preferences (theme, units, reminder times, custom journal types,
-wishlist) stay local by design. Migration: `lift_local_data` (additive).
+Device-level preferences (theme, units, reminder times, custom journal types)
+stay local by design. Migration: `lift_local_data` (additive).
 
 ### Data export / import (backup & restore) · ✅ Completed
 
@@ -935,3 +935,66 @@ Skippable and remembered; existing users are unaffected. Driven by an explicit
 ---
 
 *Future sessions will be appended here as they happen.*
+
+---
+
+## Supabase accounts + PostgreSQL foundation · 🚧 Active
+
+The project is now connected to a real Supabase PostgreSQL database. The former
+SQLite migration chain is preserved under `prisma/migrations-sqlite-archive`, a
+clean PostgreSQL baseline and required-owner migration are applied, and the
+curated catalog is live with 237 plants, 98 varieties, and 25 pest/disease
+entries. User-owned tables require a Supabase user id at the database level.
+
+Supabase Auth now covers sign-up, sign-in, sign-out, session restoration,
+forgot-password email, and the recovery-link new-password screen. The Express
+API verifies Supabase JWTs, defaults every non-public API route to authenticated,
+and scopes gardens, beds, seasons, plantings, tasks, journals, soil tests,
+seed-starting, pollination, exports, imports, sharing, weather, and assistant
+context to the authenticated owner. The remaining Phase 8 gate is a live
+two-account isolation test once the correct browser publishable key is installed.
+
+Runtime hardening completed alongside the account work: predictable JSON 403s
+for blocked CORS origins, database readiness checks, graceful API shutdown,
+all-or-nothing backup restoration, catalog-reference validation, owner-only env
+file permissions, GitHub secret scanning/push protection, and a one-command root
+development script. Vite 8 vendor splitting reduced the main entry bundle from
+about 569 kB to 46 kB; frontend lint/build pass and the backend suite is at 32
+passing tests.
+
+Read-only garden links can now be revoked from the garden screen; recreating a
+link generates a fresh random token, so an old URL stops working immediately.
+The public route was browser-tested for a safe 404, and local CORS now supports
+both `localhost` and `127.0.0.1`. The API also suppresses framework disclosure
+and emits basic anti-sniffing, anti-framing, and no-referrer security headers;
+the frontend's no-referrer policy prevents a share token in the URL from leaking
+through outbound referrers.
+
+The plant wishlist is account-backed now instead of being trapped in one
+browser. A new `WishlistPlant` table and owner-scoped API routes sync saved
+plants across devices; the first authenticated load merges the old
+`localStorage` stars into the account and removes that legacy copy only after
+the import succeeds. Account backups now include wishlist plant ids as well.
+Migration: `add_account_wishlist` (applied to Supabase).
+
+Deployment preparation is checked into the project structure without creating
+any external service yet: `render.yaml` defines the Ohio Node API, Prisma
+pre-deploy migrations, initial catalog seed, readiness health check, graceful
+shutdown window, and dashboard-only secrets; `frontend/vercel.json` defines the
+Vite build and static security headers. `DEPLOYMENT.md` records the safe provider
+order and environment-variable boundary. A GitHub Actions workflow now runs the
+32 backend tests, frontend lint, and production build before Render auto-deploys
+a commit. Both production dependency trees audit at zero known vulnerabilities;
+currently reported advisories are limited to development-only build/test tools.
+
+### Phase 8 account boundary · ✅ Completed
+
+Two real Supabase accounts were created and exercised against the local API.
+Each account initially saw an empty garden list, each saw only its own labeled
+garden after setup, and the private terminal verifier passed both list filtering
+and direct-record access attempts in both directions. The verifier uses hidden
+password prompts, keeps tokens in memory, and removes its temporary records. The
+two browser-created test gardens were also removed after verification. This
+closes the live account-isolation gate: sign-up, sign-in, sign-out, recovery,
+session restoration, API authentication, and owner authorization are working
+against Supabase PostgreSQL.

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { fileToShrunkenDataUrl } from './imageUtils';
+import API from './api';
 
 // Feature 33 — seed-packet OCR scan.
 //
@@ -10,7 +11,6 @@ import { fileToShrunkenDataUrl } from './imageUtils';
 // "not set up" note and nothing else breaks. Never auto-saves (honours the
 // project's verify-before-populate rule).
 
-const API = 'http://localhost:3001';
 
 export default function SeedPacketScanner() {
   const [configured, setConfigured] = useState(null);

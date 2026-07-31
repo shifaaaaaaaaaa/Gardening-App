@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useUnits } from './UnitsContext';
 import { estimatedYieldKgPerPlant, estimatedPricePerKg, formatWeight } from './yieldHelpers';
+import API from './api';
 
 // See CALENDAR_VIEW.md for the design behind this screen.
-const API = 'http://localhost:3001';
 
 const MONTH_NAMES = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -142,6 +142,8 @@ function CalendarView() {
       fetch(`${API}/api/plants`).then((r) => r.json()).then(setCatalog),
       fetch(`${API}/api/templates`).then((r) => r.json()).then(setTemplates),
     ]).then(() => setLoading(false));
+    // Initial bootstrap only; later mutations call load explicitly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function addPlanting() {

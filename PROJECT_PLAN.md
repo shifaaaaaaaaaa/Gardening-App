@@ -265,7 +265,7 @@ A natural-green palette — deep leafy green for primary actions, soft sage for 
 - **Target audience & brand.** Built for the *crunchy, Patagonia-type* gardener: sustainability-first, organic and regenerative, heirloom/open-pollinated and native-leaning, GMO-free, and pointedly anti-mass-market. This shapes the voice, the defaults (organic treatments, native and pollinator emphasis, seed-saving), and the curated independent sourcing of feature 34.
 - **Design & UX.** The elevated direction in section 14: earthy-but-ethereal "moonlit night-garden", glassmorphism, dark + light themes auto-following the system, and a cinematic, immersive, "Unreal-Engine-like" (within web limits) motion/depth treatment — under firm performance, accessibility, and offline guardrails.
 - **Full feature set before deployment.** Features 30–43 and the immersive design overhaul are all built before going online (see the revised phase roadmap in section 9).
-- **Deployment stack.** Frontend to **Vercel**; backend to **Render**; database and auth on **Supabase (Postgres)** — all free-tier. Requires the API base URL to become a build-time env var (it is currently hardcoded to `localhost:3001`).
+- **Deployment stack.** Frontend to **Vercel**; backend to **Render**; database and auth on **Supabase (Postgres)** — all free-tier. The API base URL is now build-time configurable, and the active database/migration history is PostgreSQL.
 
 **Open — none block progress:**
 

@@ -724,6 +724,8 @@ nav button, .chip {
   background: var(--glass-bg); border: 1px solid var(--green-bright); color: var(--green-bright); cursor: pointer;
 }
 .share-link-btn:hover { background: var(--green); color: #fff; border-color: transparent; }
+.share-link-revoke { color: var(--red, #a33); border-color: currentColor; }
+.share-link-revoke:hover { background: var(--red, #a33); color: #fff; }
 .share-page { max-width: 760px; margin: 0 auto; padding: 24px 18px 48px; }
 .share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .share-badge { font-size: 0.72rem; color: var(--text-faint); border: 1px solid var(--glass-brd); padding: 3px 10px; border-radius: var(--radius-pill); }
@@ -809,3 +811,30 @@ nav button, .chip {
   background: var(--glass-bg); color: var(--text); cursor: pointer; font-size: 0.9rem; text-align: left;
 }
 .onb-next-grid button:hover { border-color: var(--green-bright); color: var(--green-bright); }
+/* Supabase account entry -------------------------------------------------- */
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.auth-card {
+  width: min(440px, 100%);
+  padding: 30px;
+}
+
+.auth-card form,
+.auth-card label {
+  display: grid;
+  gap: 8px;
+}
+
+.auth-card form { gap: 16px; }
+.auth-card input { width: 100%; }
+.auth-error { color: var(--danger); }
+.auth-message { color: var(--green-bright); }
+.auth-switch { margin-top: 16px; width: 100%; }
+.account-button { white-space: nowrap; }

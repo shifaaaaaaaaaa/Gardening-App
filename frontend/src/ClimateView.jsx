@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import API from './api';
 
 // Feature 43 — expanded climate models & hemispheres.
 //
@@ -9,7 +10,6 @@ import { useState, useEffect } from 'react';
 // — detecting a Southern-Hemisphere address flips the default frost dates so the
 // growing season correctly spans the new year.
 
-const API = 'http://localhost:3001';
 
 export default function ClimateView() {
   const [systems, setSystems] = useState([]);
