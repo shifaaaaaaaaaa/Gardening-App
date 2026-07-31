@@ -38,6 +38,7 @@ const {
 const app = express();
 const prisma = new PrismaClient();
 const PORT = Number(process.env.PORT) || 3001;
+const HOST = process.env.HOST || '0.0.0.0';
 const allowedOrigins = (
   process.env.APP_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173'
 )
@@ -2246,8 +2247,8 @@ app.use((error, req, res, next) => {
   return res.status(error?.status || 500).json({ error: 'Internal server error' });
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`Backend running at http://localhost:${PORT}`);
+const server = app.listen(PORT, HOST, () => {
+  console.log(`Backend running on ${HOST}:${PORT}`);
 });
 
 async function shutdown(signal) {
