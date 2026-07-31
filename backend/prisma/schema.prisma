@@ -104,8 +104,42 @@ model Garden {
   beds          GardenBed[]
   journal       JournalEntry[]
   soilTests     SoilTest[]
+  members       GardenMember[]
+  invites       GardenInvite[]
 
   @@index([userId])
+}
+
+// A signed-in account invited to edit a garden owned by somebody else.
+// The owner's durable identity stays on Garden.userId; membership rows only
+// grant access and can therefore be revoked without transferring ownership.
+model GardenMember {
+  id       String   @id @default(cuid())
+  gardenId String
+  garden   Garden   @relation(fields: [gardenId], references: [id], onDelete: Cascade)
+  userId   String
+  email    String?
+  role     String   @default("editor")
+  joinedAt DateTime @default(now())
+
+  @@unique([gardenId, userId])
+  @@index([userId])
+}
+
+// Short-lived, single-use invitation links. They intentionally contain no
+// email address: the owner can send a link through any channel, and the
+// authenticated account that accepts it becomes the collaborator.
+model GardenInvite {
+  id              String   @id @default(cuid())
+  token           String   @unique
+  gardenId        String
+  garden          Garden   @relation(fields: [gardenId], references: [id], onDelete: Cascade)
+  createdByUserId String
+  role            String   @default("editor")
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
+
+  @@index([gardenId])
 }
 
 // One soil test on a garden (or one of its beds). Fields are kept loose

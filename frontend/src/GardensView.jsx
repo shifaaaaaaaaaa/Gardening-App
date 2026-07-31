@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useToast } from './ToastContext';
 import API from './api';
+import GardenCollaboration from './GardenCollaboration';
 
 // The kinds of growing space the app supports.
 const CONTEXTS = [
@@ -280,19 +281,23 @@ function GardensView() {
   // ----- One garden's detail page -----
   if (selected) {
     const zoneInfo = zones.find((z) => z.zone === selected.zone);
+    const isOwner = selected.access?.isOwner ?? true;
     return (
       <div>
         <button onClick={() => setSelectedId(null)}>← Back to all gardens</button>
         <div className="garden-title-row">
           <h2>{selected.name}</h2>
-          <button
-            className="share-link-btn"
-            onClick={() => copyShareLink(selected.id)}
-            title="Copy a public read-only link to this garden"
-          >
-            {shareCopied ? 'Link copied' : 'Share (read-only)'}
-          </button>
-          {selected.shareToken && (
+          {!isOwner && <span className="collaboration-role">Shared with you · editor</span>}
+          {isOwner && (
+            <button
+              className="share-link-btn"
+              onClick={() => copyShareLink(selected.id)}
+              title="Copy a public read-only link to this garden"
+            >
+              {shareCopied ? 'Link copied' : 'Share (read-only)'}
+            </button>
+          )}
+          {isOwner && selected.shareToken && (
             <button
               className="share-link-btn share-link-revoke"
               onClick={() => stopSharing(selected)}
@@ -306,6 +311,15 @@ function GardensView() {
         <p>
           {CONTEXTS.find((c) => c.value === selected.context)?.label || selected.context}
         </p>
+
+        <GardenCollaboration
+          garden={selected}
+          onChanged={reloadGardens}
+          onLeft={async () => {
+            setSelectedId(null);
+            await reloadGardens();
+          }}
+        />
 
         <h3>Hardiness zone</h3>
         <select
@@ -613,13 +627,15 @@ function GardensView() {
         </div>
 
         <hr style={{ margin: '24px 0' }} />
-        <button
-          onClick={() => removeGarden(selected)}
-          style={{ color: 'var(--danger)' }}
-          title="Delete this garden and everything in it"
-        >
-          Remove garden
-        </button>
+        {isOwner && (
+          <button
+            onClick={() => removeGarden(selected)}
+            style={{ color: 'var(--danger)' }}
+            title="Delete this garden and everything in it"
+          >
+            Remove garden
+          </button>
+        )}
       </div>
     );
   }
@@ -636,6 +652,7 @@ function GardensView() {
             <li key={g.id}>
               <button onClick={() => setSelectedId(g.id)}>{g.name}</button>{' '}
               — {CONTEXTS.find((c) => c.value === g.context)?.label || g.context}
+              {!g.access?.isOwner ? ' · shared with you' : ''}
               {g.zone ? `, zone ${g.zone}` : ''} · {g.seasons.length} season(s) ·{' '}
               {g.beds.length} bed(s) · {g.seedInventory.length} seed entry(ies)
             </li>

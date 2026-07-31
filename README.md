@@ -1,9 +1,10 @@
 # GreenThumb Gardening App
 
 GreenThumb is a full-stack garden planner for crop selection, seasonal schedules,
-bed layouts, tasks, journals, seed inventory, weather, backups, and read-only
-garden sharing. The React frontend talks to an Express API backed by PostgreSQL
-on Supabase; Supabase Auth keeps each gardener's records separate.
+bed layouts, tasks, journals, seed inventory, weather, backups, public read-only
+sharing, and invite-based multi-user collaboration. The React frontend talks to
+an Express API backed by PostgreSQL on Supabase; Supabase Auth keeps private
+gardens isolated while allowing owners to grant and revoke editor access.
 
 ## Requirements
 
@@ -65,9 +66,10 @@ Deployment configuration and the exact provider setup order are documented in
 [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 After creating and confirming two Supabase accounts, run the private interactive
-isolation check with `zsh scripts/verify-account-isolation.zsh`. It sends
-credentials only through a local pipe, never prints or stores them, creates
-temporary gardens, checks both access directions, and removes the test records.
+isolation check with `npm run verify:isolation`, then verify the full invitation
+and revocation lifecycle with `npm run verify:collaboration`. Both commands send
+credentials only through a local pipe, never print or store them, create
+temporary gardens, check both access directions, and remove the test records.
 
 ## Secret safety
 
