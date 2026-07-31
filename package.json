@@ -1,0 +1,19 @@
+{
+  "name": "gardening-app",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0 <25"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "npm --prefix backend test",
+    "lint": "npm --prefix frontend run lint",
+    "build": "npm --prefix frontend run build",
+    "check": "npm run test && npm run lint && npm run build",
+    "db:generate": "npm --prefix backend run db:generate",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "db:status": "npm --prefix backend run db:status",
+    "db:seed": "npm --prefix backend run db:seed"
+  }
+}

@@ -8,48 +8,51 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
+
 model Plant {
-  id                                String     @id
-  name                              String
-  category                          String
-  type                              String
-  frostTolerance                    String
-  startMethod                       String
-  startIndoorsWeeksBeforeLastFrost  Int?
-  transplantWeeksFromLastFrost      Int?
-  directSowWeeksFromLastFrost       Int?
-  daysToMaturityMin                 Int?
-  daysToMaturityMax                 Int?
-  spacingCmMin                      Int
-  spacingCmMax                      Int
-  sun                               String
-  succession                        Boolean
-  successionIntervalDays            Int?
-  notes                             String
-  family                            String?
-  taskTypes                         String?
-  seedCost                          Int?
-  seedlingCost                      Int?
-  spaceFootprint                    String?
-  companionGoodWith                 String?
-  companionAvoid                    String?
-  native                            Boolean    @default(false)
-  pollinatorValue                   String?
-  careTips                          String?
+  id                               String          @id
+  name                             String
+  category                         String
+  type                             String
+  frostTolerance                   String
+  startMethod                      String
+  startIndoorsWeeksBeforeLastFrost Int?
+  transplantWeeksFromLastFrost     Int?
+  directSowWeeksFromLastFrost      Int?
+  daysToMaturityMin                Int?
+  daysToMaturityMax                Int?
+  spacingCmMin                     Int
+  spacingCmMax                     Int
+  sun                              String
+  succession                       Boolean
+  successionIntervalDays           Int?
+  notes                            String
+  family                           String?
+  taskTypes                        String?
+  seedCost                         Int?
+  seedlingCost                     Int?
+  spaceFootprint                   String?
+  companionGoodWith                String?
+  companionAvoid                   String?
+  native                           Boolean         @default(false)
+  pollinatorValue                  String?
+  careTips                         String?
   // JSON-text array of {name, url} citations backing the care tips above.
   // Stored as text so SQLite can hold it; server.js parses it back into a
   // real array in formatPlant().
-  careTipsSources                   String?
-  varieties                         Variety[]
-  seedInventory                     SeedInventory[]
-  plantings                         Planting[]
-  placements                        Placement[]
-  bedHistory                        BedHistory[]
-  journalEntries                    JournalEntry[]
-  pestDiseases                      PestDisease[]  @relation("PestDiseaseHosts")
+  careTipsSources                  String?
+  varieties                        Variety[]
+  seedInventory                    SeedInventory[]
+  plantings                        Planting[]
+  placements                       Placement[]
+  bedHistory                       BedHistory[]
+  journalEntries                   JournalEntry[]
+  pestDiseases                     PestDisease[]   @relation("PestDiseaseHosts")
+  wishlists                        WishlistPlant[]
 }
 
 // A pest or disease catalog entry. `kind` is "pest" or "disease".
@@ -57,28 +60,28 @@ model Plant {
 // `sources` is a JSON-text array of {name, url} citations, parsed by
 // formatPestDisease() in server.js.
 model PestDisease {
-  id                String   @id
-  name              String
-  kind              String
-  scientificName    String?
-  symptoms          String
-  organicTreatment  String
-  prevention        String
-  severity          String
-  sources           String?
-  hosts             Plant[]  @relation("PestDiseaseHosts")
-  createdAt         DateTime @default(now())
+  id               String   @id
+  name             String
+  kind             String
+  scientificName   String?
+  symptoms         String
+  organicTreatment String
+  prevention       String
+  severity         String
+  sources          String?
+  hosts            Plant[]  @relation("PestDiseaseHosts")
+  createdAt        DateTime @default(now())
 }
 
 model Variety {
-  id              String     @id
-  name            String
-  daysToMaturity  Int?
-  traits          String
-  notes           String
-  plantId         String
-  plant           Plant      @relation(fields: [plantId], references: [id])
-  plantings       Planting[]
+  id             String     @id
+  name           String
+  daysToMaturity Int?
+  traits         String
+  notes          String
+  plantId        String
+  plant          Plant      @relation(fields: [plantId], references: [id])
+  plantings      Planting[]
 }
 
 model Garden {
@@ -92,12 +95,17 @@ model Garden {
   latitude      Float?
   longitude     Float?
   locationName  String?
+  // Supabase Auth user UUID. Every garden is owned by exactly one account.
+  userId        String
+  shareToken    String?         @unique
   createdAt     DateTime        @default(now())
   seasons       Season[]
   seedInventory SeedInventory[]
   beds          GardenBed[]
   journal       JournalEntry[]
   soilTests     SoilTest[]
+
+  @@index([userId])
 }
 
 // One soil test on a garden (or one of its beds). Fields are kept loose
@@ -106,19 +114,19 @@ model Garden {
 // commonly reported organic-matter percentage; left as a string so "5%"
 // or "5.2" both work.
 model SoilTest {
-  id             String     @id @default(cuid())
-  date           DateTime
-  gardenId       String
-  garden         Garden     @relation(fields: [gardenId], references: [id])
-  bedId          String?
-  bed            GardenBed? @relation(fields: [bedId], references: [id])
-  ph             String?
-  nitrogen       String?
-  phosphorus     String?
-  potassium      String?
-  organicMatter  String?
-  notes          String     @default("")
-  createdAt      DateTime   @default(now())
+  id            String     @id @default(cuid())
+  date          DateTime
+  gardenId      String
+  garden        Garden     @relation(fields: [gardenId], references: [id])
+  bedId         String?
+  bed           GardenBed? @relation(fields: [bedId], references: [id])
+  ph            String?
+  nitrogen      String?
+  phosphorus    String?
+  potassium     String?
+  organicMatter String?
+  notes         String     @default("")
+  createdAt     DateTime   @default(now())
 }
 
 model JournalEntry {
@@ -165,7 +173,10 @@ model SeedSowing {
   cellsSown       Int
   cellsGerminated Int?
   dateSown        String   @default("")
+  userId          String
   createdAt       DateTime @default(now())
+
+  @@index([userId])
 }
 
 // Hand-pollination log (feature 39), lifted out of localStorage.
@@ -173,7 +184,23 @@ model PollinationLog {
   id        String   @id @default(cuid())
   plant     String
   date      String
+  userId    String
   createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Account-scoped saved plants. Unlike device preferences, a wishlist should
+// follow the gardener to every browser and future mobile install.
+model WishlistPlant {
+  id        String   @id @default(cuid())
+  userId    String
+  plantId   String
+  plant     Plant    @relation(fields: [plantId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, plantId])
+  @@index([userId])
 }
 
 model BedHistory {
@@ -197,16 +224,16 @@ model Placement {
 }
 
 model Season {
-  id               String     @id @default(cuid())
-  year             Int
-  lastSpringFrost  String?
-  firstFallFrost   String?
-  budgetMin        Int?
-  budgetMax        Int?
-  gardenId         String
-  garden           Garden     @relation(fields: [gardenId], references: [id])
-  plantings        Planting[]
-  createdAt        DateTime   @default(now())
+  id              String     @id @default(cuid())
+  year            Int
+  lastSpringFrost String?
+  firstFallFrost  String?
+  budgetMin       Int?
+  budgetMax       Int?
+  gardenId        String
+  garden          Garden     @relation(fields: [gardenId], references: [id])
+  plantings       Planting[]
+  createdAt       DateTime   @default(now())
 }
 
 model Planting {

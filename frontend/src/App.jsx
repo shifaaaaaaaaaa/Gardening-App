@@ -1,23 +1,7 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import './App.css';
-import GardensView from './GardensView';
-import CalendarView from './CalendarView';
-import BedDesigner from './BedDesigner';
-import TasksView from './TasksView';
-import JournalView from './JournalView';
-import HistoryView from './HistoryView';
-import ToolsView from './ToolsView';
-import ReferenceView from './ReferenceView';
-import WeatherView from './WeatherView';
-import AssistantView from './AssistantView';
-import TodayView from './TodayView';
-import SeedStartingView from './SeedStartingView';
 import NotificationBell from './NotificationBell';
-import SourcesView from './SourcesView';
-import ClimateView from './ClimateView';
-import BackupView from './BackupView';
-import Onboarding from './Onboarding';
 import ShaderBackground from './ShaderBackground';
 import FloatingParticles from './FloatingParticles';
 import Gardenscape from './Gardenscape';
@@ -25,8 +9,27 @@ import Logo from './Logo';
 import { useUnits } from './UnitsContext';
 import { useTheme } from './ThemeContext';
 import { formatLengthRange } from './units';
-import { estimatedYieldKgPerPlant, growToEat, formatWeight } from './yieldHelpers';
+import { growToEat, formatWeight } from './yieldHelpers';
 import { recommendVarieties, FIT_LABEL } from './varietyHelpers';
+import API from './api';
+import { useAuth } from './AuthContext';
+
+const GardensView = lazy(() => import('./GardensView'));
+const CalendarView = lazy(() => import('./CalendarView'));
+const BedDesigner = lazy(() => import('./BedDesigner'));
+const TasksView = lazy(() => import('./TasksView'));
+const JournalView = lazy(() => import('./JournalView'));
+const HistoryView = lazy(() => import('./HistoryView'));
+const ToolsView = lazy(() => import('./ToolsView'));
+const ReferenceView = lazy(() => import('./ReferenceView'));
+const WeatherView = lazy(() => import('./WeatherView'));
+const AssistantView = lazy(() => import('./AssistantView'));
+const TodayView = lazy(() => import('./TodayView'));
+const SeedStartingView = lazy(() => import('./SeedStartingView'));
+const SourcesView = lazy(() => import('./SourcesView'));
+const ClimateView = lazy(() => import('./ClimateView'));
+const BackupView = lazy(() => import('./BackupView'));
+const Onboarding = lazy(() => import('./Onboarding'));
 
 // The most-used planning tabs stay on the top row; the rest live under "More".
 const PRIMARY_TABS = [
@@ -105,10 +108,7 @@ function App() {
   const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
-  const [wishlist, setWishlist] = useState(() => {
-    const saved = localStorage.getItem('wishlist');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [wishlist, setWishlist] = useState([]);
   const [showWishlistOnly, setShowWishlistOnly] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
@@ -123,7 +123,6 @@ function App() {
   const [resistLegend, setResistLegend] = useState({});
   // Feature 26 — gardens list (for "add saved seed to inventory") + saved state.
   const [gardens, setGardens] = useState([]);
-  const [gardensLoaded, setGardensLoaded] = useState(false);
   const [savedSeedFor, setSavedSeedFor] = useState(null);
   // First-run onboarding: activated once when we learn there are no gardens
   // (and it wasn't skipped before). Stays active through its own steps — including
@@ -131,6 +130,7 @@ function App() {
   const [onboardingActive, setOnboardingActive] = useState(false);
   const { system, toggle } = useUnits();
   const { mode, cycle } = useTheme();
+  const { user, signOut } = useAuth();
 
   function navigate(key) {
     setView(key);
@@ -138,7 +138,7 @@ function App() {
   }
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/plants')
+    fetch(`${API}/api/plants`)
       .then((r) => r.json())
       .then((data) => {
         setPlants(data);
@@ -146,14 +146,44 @@ function App() {
       });
   }, []);
 
+  // Wishlists are account data now, so stars follow the gardener across
+  // devices. Import the old browser-only list once, then remove that copy.
   useEffect(() => {
-    localStorage.setItem('wishlist', JSON.stringify(wishlist));
-  }, [wishlist]);
+    let active = true;
+    async function loadWishlist() {
+      let legacy = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem('wishlist') || '[]');
+        if (Array.isArray(parsed)) legacy = parsed.filter((id) => typeof id === 'string');
+      } catch { /* ignore malformed legacy browser data */ }
+
+      try {
+        const response = await fetch(`${API}/api/wishlist`);
+        if (!response.ok) throw new Error('Could not load wishlist');
+        const remote = await response.json();
+        const merged = [...new Set([...remote, ...legacy])];
+        if (active) setWishlist(merged);
+
+        const missing = legacy.filter((id) => !remote.includes(id));
+        const imports = await Promise.all(
+          missing.map((id) => fetch(`${API}/api/wishlist/${id}`, { method: 'POST' })),
+        );
+        if (imports.some((response) => !response.ok)) {
+          throw new Error('Could not import the browser wishlist');
+        }
+        localStorage.removeItem('wishlist');
+      } catch {
+        if (active) setWishlist(legacy);
+      }
+    }
+    loadWishlist();
+    return () => { active = false; };
+  }, []);
 
   // Feature 38 — load the resistance legend, and prefill the season length from
   // the gardener's most recent season (frost-free days between its frost dates).
   useEffect(() => {
-    fetch('http://localhost:3001/api/variety-resistance-legend')
+    fetch(`${API}/api/variety-resistance-legend`)
       .then((r) => r.json())
       .then(setResistLegend)
       .catch(() => {});
@@ -161,11 +191,10 @@ function App() {
   }, []);
 
   function loadGardens() {
-    return fetch('http://localhost:3001/api/gardens')
+    return fetch(`${API}/api/gardens`)
       .then((r) => r.json())
       .then((gardens) => {
         setGardens(gardens || []);
-        setGardensLoaded(true);
         // Activate onboarding only the first time we find an empty account.
         if ((gardens || []).length === 0 && localStorage.getItem('onboardingSkipped') !== '1') {
           setOnboardingActive(true);
@@ -177,7 +206,7 @@ function App() {
           .filter((d) => d > 30 && d < 365);
         if (dated.length) setFrostFreeDays(Math.max(...dated));
       })
-      .catch(() => setGardensLoaded(true));
+      .catch(() => setGardens([]));
   }
 
   function dismissOnboarding() {
@@ -186,23 +215,32 @@ function App() {
   }
 
   function openPlant(id) {
-    fetch(`http://localhost:3001/api/plants/${id}`)
+    fetch(`${API}/api/plants/${id}`)
       .then((r) => r.json())
       .then((data) => setSelected(data));
   }
 
-  function toggleWishlist(id) {
-    setWishlist((current) =>
-      current.includes(id)
-        ? current.filter((plantId) => plantId !== id)
-        : [...current, id]
-    );
+  async function toggleWishlist(id) {
+    const removing = wishlist.includes(id);
+    setWishlist((current) => removing
+      ? current.filter((plantId) => plantId !== id)
+      : [...current, id]);
+    try {
+      const response = await fetch(`${API}/api/wishlist/${id}`, {
+        method: removing ? 'DELETE' : 'POST',
+      });
+      if (!response.ok) throw new Error('Could not update wishlist');
+    } catch {
+      setWishlist((current) => removing
+        ? [...new Set([...current, id])]
+        : current.filter((plantId) => plantId !== id));
+    }
   }
 
   // Feature 26 — record seed saved from this crop into a garden's seed inventory.
   function saveSeedToInventory(plant, gardenId) {
     if (!gardenId) return;
-    fetch(`http://localhost:3001/api/gardens/${gardenId}/seeds`, {
+    fetch(`${API}/api/gardens/${gardenId}/seeds`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ plantId: plant.id, packets: 1, notes: 'Saved seed' }),
@@ -251,6 +289,9 @@ function App() {
       </button>
       <button className="nav-toggle" onClick={cycle} title="Switch theme (auto / light / dark)">
         {THEME_LABEL[mode]}
+      </button>
+      <button className="nav-toggle account-button" onClick={signOut} title={`Signed in as ${user?.email || 'gardener'}`}>
+        Sign out
       </button>
       <NotificationBell />
       {moreOpen && <div className="more-backdrop" onClick={() => setMoreOpen(false)} />}
@@ -598,7 +639,9 @@ function App() {
           exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         >
-          {renderView()}
+          <Suspense fallback={<p className="view-surface">Loading…</p>}>
+            {renderView()}
+          </Suspense>
         </motion.main>
       </AnimatePresence>
 
@@ -636,7 +679,9 @@ function App() {
               <button onClick={() => setAssistantOpen(false)} aria-label="Close">✕</button>
             </div>
             <div className="assistant-popout-body">
-              <AssistantView />
+              <Suspense fallback={<p>Loading assistant…</p>}>
+                <AssistantView />
+              </Suspense>
             </div>
           </motion.div>
         )}

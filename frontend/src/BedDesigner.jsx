@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { DndContext, DragOverlay, useDraggable, useDroppable } from '@dnd-kit/core';
 import { useUnits } from './UnitsContext';
 import { useToast } from './ToastContext';
+import API from './api';
 import { lengthUnitsFor, defaultBedUnit, unitToCm, cmToUnit } from './units';
 import {
   plantsThatFit,
@@ -15,7 +16,6 @@ import {
   SUN_LEVEL_LABEL,
 } from './bedHelpers';
 
-const API = 'http://localhost:3001';
 const BED_TYPES = ['raised', 'in-ground', 'container'];
 const SUN_LEVELS = ['full', 'part', 'shade'];
 

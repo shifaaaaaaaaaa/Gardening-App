@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import API from './api';
 
 // The Garden Assistant tab — a scoped AI agent that answers gardening
 // questions and diagnoses plant problems from a photo. It talks to the
@@ -6,7 +7,6 @@ import { useState, useEffect } from 'react';
 // (see backend/assistant.js). Until a key is set, the backend reports
 // "not configured" and this view shows a friendly setup note.
 
-const API = 'http://localhost:3001';
 
 // A stable per-browser key so the per-user rate limit is meaningful even
 // before real accounts exist (Phase 8). Sent as the x-user-key header.
@@ -89,6 +89,13 @@ export default function AssistantView() {
   const [showDev, setShowDev] = useState(false);
   const [feedback, setFeedback] = useState([]);
 
+  function refreshStatus() {
+    fetch(`${API}/api/assistant/status`, { headers: { 'x-user-key': getUserKey() } })
+      .then((r) => r.json())
+      .then(setStatus)
+      .catch(() => setStatus({ configured: false, note: 'Could not reach the backend.' }));
+  }
+
   useEffect(() => {
     refreshStatus();
     fetch(`${API}/api/gardens`)
@@ -96,13 +103,6 @@ export default function AssistantView() {
       .then((data) => setGardens(data))
       .catch(() => setGardens([]));
   }, []);
-
-  function refreshStatus() {
-    fetch(`${API}/api/assistant/status`, { headers: { 'x-user-key': getUserKey() } })
-      .then((r) => r.json())
-      .then(setStatus)
-      .catch(() => setStatus({ configured: false, note: 'Could not reach the backend.' }));
-  }
 
   async function handlePhoto(e) {
     const file = e.target.files?.[0];

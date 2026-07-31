@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import SeedPacketScanner from './SeedPacketScanner';
+import API from './api';
 
 // Feature 39 — pollination & seed-starting tracker.
 //
@@ -13,7 +14,6 @@ import SeedPacketScanner from './SeedPacketScanner';
 //      poorly without help; the guide lists which of the crops you grow may need
 //      it, with a one-line how-to, and you can log the date you hand-pollinated.
 
-const API = 'http://localhost:3001';
 
 // Crops that commonly benefit from hand pollination. Cucurbits (monoecious —
 // separate male/female flowers) when bees are scarce; tomatoes/peppers/eggplant

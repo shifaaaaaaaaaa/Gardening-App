@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: green-thumb-api
+    runtime: node
+    plan: free
+    region: ohio
+    rootDir: backend
+    buildCommand: npm ci && npm run db:generate
+    preDeployCommand: npm run db:migrate
+    startCommand: npm start
+    initialDeployHook: npm run db:seed
+    healthCheckPath: /api/ready
+    maxShutdownDelaySeconds: 15
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.14.1
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: APP_ORIGINS
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false

@@ -39,7 +39,7 @@ function clump(cx, baseY, R, n, seed) {
 
 // A naturalistic fern frond: arched rachis with tapering leaflets.
 function frond(x, h, dir) {
-  const tipX = x + dir * h * 0.34, tipY = H - h;
+  const tipX = x + dir * h * 0.34;
   const leaflets = [];
   const n = 9;
   for (let i = 1; i <= n; i++) {

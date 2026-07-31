@@ -17,5 +17,12 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // These providers intentionally colocate their hook with the provider.
+      'react-refresh/only-export-components': 'off',
+      // Several data-loading effects deliberately reset stale view state before
+      // starting a request. This is synchronization, not derived render state.
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
 ])

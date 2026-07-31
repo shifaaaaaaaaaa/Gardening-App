@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-
-const API = 'http://localhost:3001';
+import API from './api';
 
 // Categories the journal entry types fall into (kept here so the
 // history view can roll up entries without having to import the

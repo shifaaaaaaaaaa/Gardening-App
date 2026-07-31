@@ -1,13 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useUnits } from './UnitsContext';
-
-const API = 'http://localhost:3001';
+import API from './api';
 
 // ----- Shared conversions and helpers ---------------------------------
 
 const LB_TO_G = 453.59237;
 const SQFT_TO_M2 = 0.09290304;
-const FT_TO_M = 0.3048;
 const IN_TO_CM = 2.54;
 const FT3_TO_M3 = 0.0283168466;
 const M3_TO_L = 1000;

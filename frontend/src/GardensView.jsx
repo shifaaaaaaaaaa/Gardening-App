@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useToast } from './ToastContext';
+import API from './api';
 
 // The kinds of growing space the app supports.
 const CONTEXTS = [
@@ -12,7 +13,6 @@ const CONTEXTS = [
   { value: 'homestead', label: 'Homestead' },
 ];
 
-const API = 'http://localhost:3001';
 
 function GardensView() {
   const { undoToast } = useToast();
@@ -22,6 +22,42 @@ function GardensView() {
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
   const [shareCopied, setShareCopied] = useState(false);
+  const [shareError, setShareError] = useState('');
+
+  async function copyShareLink(gardenId) {
+    setShareCopied(false);
+    setShareError('');
+    try {
+      const response = await fetch(`${API}/api/gardens/${gardenId}/share`, { method: 'POST' });
+      if (!response.ok) throw new Error('Could not create the sharing link.');
+      const { shareToken } = await response.json();
+      const url = `${window.location.origin}${window.location.pathname}?share=${encodeURIComponent(shareToken)}`;
+      await navigator.clipboard.writeText(url);
+      await reloadGardens();
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2500);
+    } catch {
+      setShareCopied(false);
+      setShareError('Could not copy the sharing link. Please try again.');
+    }
+  }
+
+  async function stopSharing(garden) {
+    const confirmed = window.confirm(
+      `Stop sharing "${garden.name}"? The current public link will stop working immediately.`,
+    );
+    if (!confirmed) return;
+
+    setShareCopied(false);
+    setShareError('');
+    try {
+      const response = await fetch(`${API}/api/gardens/${garden.id}/share`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Could not revoke the sharing link.');
+      await reloadGardens();
+    } catch {
+      setShareError('Could not stop sharing. Please try again.');
+    }
+  }
 
   // Fields for the "create a garden" form.
   const [name, setName] = useState('');
@@ -251,19 +287,22 @@ function GardensView() {
           <h2>{selected.name}</h2>
           <button
             className="share-link-btn"
-            onClick={() => {
-              const url = `${window.location.origin}${window.location.pathname}?share=${selected.id}`;
-              navigator.clipboard?.writeText(url).then(
-                () => setShareCopied(true),
-                () => setShareCopied(false)
-              );
-              setTimeout(() => setShareCopied(false), 2500);
-            }}
+            onClick={() => copyShareLink(selected.id)}
             title="Copy a public read-only link to this garden"
           >
             {shareCopied ? 'Link copied' : 'Share (read-only)'}
           </button>
+          {selected.shareToken && (
+            <button
+              className="share-link-btn share-link-revoke"
+              onClick={() => stopSharing(selected)}
+              title="Disable the current public link"
+            >
+              Stop sharing
+            </button>
+          )}
         </div>
+        {shareError && <p className="form-error" role="alert">{shareError}</p>}
         <p>
           {CONTEXTS.find((c) => c.value === selected.context)?.label || selected.context}
         </p>

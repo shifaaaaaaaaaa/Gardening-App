@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useUnits } from './UnitsContext';
 import { formatTemp } from './units';
-
-const API = 'http://localhost:3001';
+import API from './api';
 
 const SEVERITY_COLORS = {
   'hard-frost': '#a83434',

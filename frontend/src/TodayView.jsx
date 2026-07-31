@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useUnits } from './UnitsContext';
 import { formatTemp } from './units';
+import API from './api';
 
 // The "Today" home dashboard (feature 40): one glance at what matters now —
 // the weather and any frost/watering alerts, this week's tasks, and recent
 // journal activity for the active garden. Read-only; it stitches together
 // data the app already serves.
 
-const API = 'http://localhost:3001';
 
 function startOfToday() {
   const d = new Date();
@@ -55,7 +55,7 @@ export default function TodayView({ onNavigate }) {
       .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
       .then(({ ok, d }) => (ok ? setWeather(d) : setWeatherErr(d.error || 'Weather unavailable')))
       .catch(() => setWeatherErr('Weather service unavailable'));
-  }, [gardenId]);
+  }, [garden]);
 
   // Tasks for the active season.
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function TodayView({ onNavigate }) {
     fetch(`${API}/api/seasons/${season.id}/tasks`)
       .then((r) => r.json())
       .then((t) => setTasks(Array.isArray(t) ? t : []));
-  }, [season?.id]);
+  }, [season]);
 
   if (loading) return <p>Loading your garden…</p>;
 

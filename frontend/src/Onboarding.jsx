@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import API from './api';
 
 // First-run onboarding. Shown on the home screen when there are no gardens yet:
 // a short guided flow — name the garden, detect the hardiness zone from an
@@ -6,7 +7,6 @@ import { useState } from 'react';
 // hemisphere-aware frost dates), then create the garden + this year's season in
 // one go. Skippable for anyone who just wants to browse the catalog first.
 
-const API = 'http://localhost:3001';
 const CONTEXTS = [
   { value: 'patio', label: 'Patio containers' },
   { value: 'balcony', label: 'Balcony' },

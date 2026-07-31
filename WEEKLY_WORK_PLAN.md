@@ -150,13 +150,13 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 - [x] 7.8 — Build the fertilizer calculator (+ three more: soil volume, pH adjuster, spacing→quantity)
 - [x] 7.9 — Review, test, commit — **usable single-user app reached** 🎉
 
-### Phase 8 — User accounts & login ⏸ deferred (needs a Supabase project)
-- [ ] 8.1 — Set up the Supabase project; understand Supabase Auth
-- [ ] 8.2 — Build the sign-up and login screens
-- [ ] 8.3 — Connect auth to the backend; verified identity per request
-- [ ] 8.4 — Scope every record to its owner
-- [ ] 8.5 — Test that users can't see each other's data
-- [ ] 8.6 — Review, commit
+### Phase 8 — User accounts & login ✅ complete
+- [x] 8.1 — Set up the Supabase project; understand Supabase Auth
+- [x] 8.2 — Build sign-up, login, sign-out, and password-recovery screens
+- [x] 8.3 — Connect auth to the backend; verified identity per request
+- [x] 8.4 — Scope every durable user record to its owner
+- [x] 8.5 — Test that users can't see each other's data
+- [x] 8.6 — Review, commit
 
 ### Phase 9 — Weather intelligence ✅ complete (working sessions)
 *(Plus a bonus **Garden Assistant** scoped-AI feature, stubbed like Perenual — activates when an OpenRouter key is added.)*
@@ -207,12 +207,12 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 - [x] 14.3 — Expanded climate models: NRC, RHS, Australia, AHS heat zones (feature 43)
 - [x] 14.4 — Southern-Hemisphere season handling (feature 43)
 - [x] 14.5 — Shared read-only public garden page (feature 42)
-- [ ] 14.6 — Multi-user collaboration on a garden (feature 42) *(gated on Phase 8 accounts)*
+- [ ] 14.6 — Multi-user collaboration on a garden (feature 42) *(accounts are ready; this is the next feature frontier)*
 - [ ] 14.7 — Review, test, commit — **feature-complete** 🎉 *(pending 14.6)*
 
-### Phase 15 — Deploy (web) ⬜
-- [ ] 15.1 — Make the API base URL a build-time env var
-- [ ] 15.2 — Switch the database to Supabase Postgres
+### Phase 15 — Deploy (web) 🚧 foundations complete
+- [x] 15.1 — Make the API base URL a build-time env var
+- [x] 15.2 — Switch the database to Supabase Postgres
 - [ ] 15.3 — Deploy the backend to Render
 - [ ] 15.4 — Deploy the frontend to Vercel
 - [ ] 15.5 — Test the live site end-to-end
@@ -228,7 +228,7 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 - [ ] 16.5 — Prepare the store listings (screenshots, description, privacy policy)
 - [ ] 16.6 — Submit, and respond to the stores' review — **published** 🎉
 
-**Total: 139 sessions. Completed: 114.** Remaining: 25 — of which 6 are the deferred Phase 8 (accounts). Every feature Claude proposed (30–43) is now built except feature 42's multi-user collaboration (gated on accounts) and feature 32's background-push/email delivery. The active frontier is **Phase 8 (accounts)**, which unblocks the last collaboration piece, then **Phase 15 (deploy)**.
+**Total: 139 sessions. Completed: 122.** Remaining: 17. Every feature Claude proposed (30–43) is now built except feature 42's multi-user collaboration and feature 32's background-push/email delivery. The active frontier is **collaboration and web deployment**.
 
 ---
 
@@ -241,7 +241,7 @@ At **2–3 sessions a week**, and being honest that some weeks will be zero:
 - **The app online** (through Phase 15): **133 sessions** — the next real milestone.
 - **Published to the app stores** (through Phase 16): all **139 sessions**.
 
-The remaining 25 sessions are the final stretch: accounts, deployment, and packaging. The queue-not-calendar design is what makes it sustainable: you move at whatever pace your life allows, and the project waits patiently in between. To go faster, simply do more sessions in the good weeks. *(Phase 8 — accounts — is genuinely optional until you want multi-user; it's required before publishing, not before deploying a single-user preview.)*
+The remaining 17 sessions are the final stretch: collaboration, deployment, and packaging. The queue-not-calendar design is what makes it sustainable: you move at whatever pace your life allows, and the project waits patiently in between. To go faster, simply do more sessions in the good weeks. *(Phase 8 accounts are implemented and the live two-account isolation test has passed.)*
 
 ---
 

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import API from './api';
 
 // Feature 32 — proactive notifications.
 //
@@ -10,7 +11,6 @@ import { useState, useEffect, useRef } from 'react';
 // app is open. Background push (a service worker + VAPID) and email are the
 // documented next step; this ships the valuable, zero-infra part now.
 
-const API = 'http://localhost:3001';
 const DISMISS_KEY = 'notifDismissed.v1';
 const KIND_ICON = { frost: '❄', task: '✓', water: '💧' };
 

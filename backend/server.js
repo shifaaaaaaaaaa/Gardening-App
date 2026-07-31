@@ -1,5 +1,6 @@
 require('dotenv/config');
 const express = require('express');
+const crypto = require('crypto');
 const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
 const zones = require('./data/zones.json');
@@ -22,12 +23,30 @@ const {
 const perenual = require('./perenual');
 const assistant = require('./assistant');
 const rateLimit = require('./ratelimit');
+const { requireAuth } = require('./auth');
+const { createCorsOriginChecker } = require('./cors');
 
 const app = express();
 const prisma = new PrismaClient();
-const PORT = 3001;
+const PORT = Number(process.env.PORT) || 3001;
+const allowedOrigins = (
+  process.env.APP_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173'
+)
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
 
-app.use(cors());
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+
+app.use(cors({
+  origin: createCorsOriginChecker(allowedOrigins),
+}));
 // lets the server read JSON sent in POST/PATCH request bodies. The limit is
 // raised to 10mb because requests can carry a base64-encoded photo (journal
 // entries and the assistant's photo diagnosis) — the 100kb default is too small.
@@ -69,6 +88,49 @@ app.get('/', (req, res) => {
 
 app.get('/api/hello', (req, res) => {
   res.json({ message: 'Hello from the Garden Planner backend!' });
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, service: 'gardening-app-api' });
+});
+
+// Deployment readiness probe: unlike /health, this confirms the API can reach
+// PostgreSQL before a host starts sending it user traffic.
+app.get('/api/ready', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, service: 'gardening-app-api', database: 'ready' });
+  } catch {
+    res.status(503).json({ ok: false, service: 'gardening-app-api', database: 'unavailable' });
+  }
+});
+
+// Token-verification probe used by the frontend and deployment smoke tests.
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ id: req.auth.userId, email: req.auth.email });
+});
+
+const PUBLIC_API_ROUTES = [
+  /^\/hello$/,
+  /^\/health$/,
+  /^\/ready$/,
+  /^\/plants(?:\/[^/]+)?$/,
+  /^\/variety-resistance-legend$/,
+  /^\/suppliers$/,
+  /^\/climate-systems$/,
+  /^\/zones$/,
+  /^\/templates$/,
+  /^\/pest-diseases(?:\/[^/]+)?$/,
+  /^\/share\/[^/]+$/,
+];
+
+// Catalog and public-share reads stay public. Everything else now requires a
+// verified Supabase session; record-level ownership checks are applied below.
+app.use('/api', (req, res, next) => {
+  if (req.method === 'GET' && PUBLIC_API_ROUTES.some((pattern) => pattern.test(req.path))) {
+    return next();
+  }
+  return requireAuth(req, res, next);
 });
 
 // ----- Plants -----
@@ -226,7 +288,9 @@ app.get('/api/zone-from-address', async (req, res) => {
 });
 
 app.patch('/api/gardens/:id/location', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({
+    where: { id: req.params.id, userId: req.auth.userId },
+  });
   if (!garden) return res.status(404).json({ error: 'Garden not found' });
   const { latitude, longitude, locationName } = req.body;
   if (latitude == null || longitude == null) {
@@ -274,7 +338,9 @@ function shapeWeather(raw) {
 }
 
 app.get('/api/gardens/:id/weather', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({
+    where: { id: req.params.id, userId: req.auth.userId },
+  });
   if (!garden) return res.status(404).json({ error: 'Garden not found' });
   if (garden.latitude == null || garden.longitude == null) {
     return res.status(400).json({ error: 'Garden has no location set yet.' });
@@ -289,7 +355,9 @@ app.get('/api/gardens/:id/weather', async (req, res) => {
 
 // Frost-alert-only endpoint, useful for the TasksView banner.
 app.get('/api/gardens/:id/frost-alerts', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({
+    where: { id: req.params.id, userId: req.auth.userId },
+  });
   if (!garden) return res.status(404).json({ error: 'Garden not found' });
   if (garden.latitude == null || garden.longitude == null) {
     return res.json({ alerts: [], hasLocation: false });
@@ -388,8 +456,8 @@ function buildNotifications(garden, weatherRaw) {
 }
 
 app.get('/api/gardens/:id/notifications', async (req, res) => {
-  const garden = await prisma.garden.findUnique({
-    where: { id: req.params.id },
+  const garden = await prisma.garden.findFirst({
+    where: { id: req.params.id, userId: req.auth.userId },
     include: {
       seasons: { include: { plantings: { include: { tasks: true } } } },
       beds: { include: { placements: { include: { plant: true } } } },
@@ -421,6 +489,7 @@ const EXPORT_VERSION = 1;
 
 app.get('/api/export', async (req, res) => {
   const gardens = await prisma.garden.findMany({
+    where: { userId: req.auth.userId },
     orderBy: { createdAt: 'asc' },
     include: {
       seasons: { include: { plantings: { include: { tasks: true } } } },
@@ -430,9 +499,20 @@ app.get('/api/export', async (req, res) => {
       soilTests: true,
     },
   });
-  const seedSowings = await prisma.seedSowing.findMany();
-  const pollinationLogs = await prisma.pollinationLog.findMany();
-  res.json({ version: EXPORT_VERSION, exportedAt: new Date().toISOString(), gardens, seedSowings, pollinationLogs });
+  const seedSowings = await prisma.seedSowing.findMany({ where: { userId: req.auth.userId } });
+  const pollinationLogs = await prisma.pollinationLog.findMany({ where: { userId: req.auth.userId } });
+  const wishlist = await prisma.wishlistPlant.findMany({
+    where: { userId: req.auth.userId },
+    select: { plantId: true },
+  });
+  res.json({
+    version: EXPORT_VERSION,
+    exportedAt: new Date().toISOString(),
+    gardens,
+    seedSowings,
+    pollinationLogs,
+    wishlistedPlantIds: wishlist.map((row) => row.plantId),
+  });
 });
 
 app.post('/api/import', async (req, res) => {
@@ -441,34 +521,54 @@ app.post('/api/import', async (req, res) => {
     return res.status(400).json({ error: 'Not a valid Garden Planner backup (version mismatch).' });
   }
   try {
-    // Wipe current user data in dependency order (the catalog is untouched).
-    await prisma.task.deleteMany({});
-    await prisma.planting.deleteMany({});
-    await prisma.placement.deleteMany({});
-    await prisma.bedHistory.deleteMany({});
-    await prisma.soilTest.deleteMany({});
-    await prisma.seedInventory.deleteMany({});
-    await prisma.journalEntry.deleteMany({});
-    await prisma.gardenBed.deleteMany({});
-    await prisma.season.deleteMany({});
-    await prisma.garden.deleteMany({});
-    await prisma.seedSowing.deleteMany({});
-    await prisma.pollinationLog.deleteMany({});
+    const counts = await prisma.$transaction(async (tx) => {
+    // Wipe only this user's data in dependency order. Never let one account's
+    // restore affect another account. The transaction ensures a malformed
+    // backup cannot leave the account half-erased or half-restored.
+    const existing = await tx.garden.findMany({
+      where: { userId: req.auth.userId },
+      include: { seasons: { include: { plantings: true } }, beds: true },
+    });
+    const gardenIds = existing.map((g) => g.id);
+    const seasonIds = existing.flatMap((g) => g.seasons.map((s) => s.id));
+    const plantingIds = existing.flatMap((g) => g.seasons.flatMap((s) => s.plantings.map((p) => p.id)));
+    const bedIds = existing.flatMap((g) => g.beds.map((b) => b.id));
+    if (plantingIds.length) {
+      await tx.task.deleteMany({ where: { plantingId: { in: plantingIds } } });
+      await tx.planting.deleteMany({ where: { id: { in: plantingIds } } });
+    }
+    if (bedIds.length) {
+      await tx.placement.deleteMany({ where: { bedId: { in: bedIds } } });
+      await tx.bedHistory.deleteMany({ where: { bedId: { in: bedIds } } });
+      await tx.soilTest.updateMany({ where: { bedId: { in: bedIds } }, data: { bedId: null } });
+      await tx.gardenBed.deleteMany({ where: { id: { in: bedIds } } });
+    }
+    if (gardenIds.length) {
+      await tx.soilTest.deleteMany({ where: { gardenId: { in: gardenIds } } });
+      await tx.seedInventory.deleteMany({ where: { gardenId: { in: gardenIds } } });
+      await tx.journalEntry.deleteMany({ where: { gardenId: { in: gardenIds } } });
+    }
+    if (seasonIds.length) await tx.season.deleteMany({ where: { id: { in: seasonIds } } });
+    await tx.garden.deleteMany({ where: { userId: req.auth.userId } });
+    await tx.seedSowing.deleteMany({ where: { userId: req.auth.userId } });
+    await tx.pollinationLog.deleteMany({ where: { userId: req.auth.userId } });
+    await tx.wishlistPlant.deleteMany({ where: { userId: req.auth.userId } });
 
     // Recreate, generating fresh ids and remapping foreign keys.
-    let counts = { gardens: 0, beds: 0, plantings: 0, journal: 0 };
+    const restored = { gardens: 0, beds: 0, plantings: 0, journal: 0 };
     for (const g of data.gardens) {
-      const garden = await prisma.garden.create({
+      const garden = await tx.garden.create({
         data: {
           name: g.name, context: g.context, zone: g.zone ?? null,
           latitude: g.latitude ?? null, longitude: g.longitude ?? null,
-          locationName: g.locationName ?? null, createdAt: g.createdAt ? new Date(g.createdAt) : undefined,
+          locationName: g.locationName ?? null, userId: req.auth.userId,
+          createdAt: g.createdAt ? new Date(g.createdAt) : undefined,
         },
       });
-      counts.gardens++;
+      restored.gardens++;
 
       for (const s of g.seasons || []) {
-        const season = await prisma.season.create({
+        const season = await tx.season.create({
           data: {
             gardenId: garden.id, year: s.year,
             lastSpringFrost: s.lastSpringFrost ?? null,
@@ -478,16 +578,16 @@ app.post('/api/import', async (req, res) => {
           },
         });
         for (const p of s.plantings || []) {
-          const planting = await prisma.planting.create({
+          const planting = await tx.planting.create({
             data: {
               seasonId: season.id, plantId: p.plantId, varietyId: p.varietyId ?? null,
               method: p.method, overrides: p.overrides ?? null,
               createdAt: p.createdAt ? new Date(p.createdAt) : undefined,
             },
           });
-          counts.plantings++;
+          restored.plantings++;
           for (const t of p.tasks || []) {
-            await prisma.task.create({
+            await tx.task.create({
               data: {
                 plantingId: planting.id, type: t.type, label: t.label,
                 dueDate: new Date(t.dueDate), done: !!t.done,
@@ -500,7 +600,7 @@ app.post('/api/import', async (req, res) => {
 
       const bedIdMap = {};
       for (const b of g.beds || []) {
-        const bed = await prisma.gardenBed.create({
+        const bed = await tx.gardenBed.create({
           data: {
             gardenId: garden.id, name: b.name, bedType: b.bedType, sun: b.sun,
             lengthCm: b.lengthCm, widthCm: b.widthCm, sunHours: b.sunHours ?? null,
@@ -508,30 +608,30 @@ app.post('/api/import', async (req, res) => {
           },
         });
         bedIdMap[b.id] = bed.id;
-        counts.beds++;
+        restored.beds++;
         for (const pl of b.placements || []) {
-          await prisma.placement.create({ data: { bedId: bed.id, plantId: pl.plantId, quantity: pl.quantity } });
+          await tx.placement.create({ data: { bedId: bed.id, plantId: pl.plantId, quantity: pl.quantity } });
         }
         for (const h of b.history || []) {
-          await prisma.bedHistory.create({ data: { bedId: bed.id, plantId: h.plantId, year: h.year } });
+          await tx.bedHistory.create({ data: { bedId: bed.id, plantId: h.plantId, year: h.year } });
         }
       }
 
       for (const inv of g.seedInventory || []) {
-        await prisma.seedInventory.create({ data: { gardenId: garden.id, plantId: inv.plantId, packets: inv.packets, notes: inv.notes || '' } });
+        await tx.seedInventory.create({ data: { gardenId: garden.id, plantId: inv.plantId, packets: inv.packets, notes: inv.notes || '' } });
       }
       for (const j of g.journal || []) {
-        await prisma.journalEntry.create({
+        await tx.journalEntry.create({
           data: {
             gardenId: garden.id, plantId: j.plantId ?? null, type: j.type,
             date: new Date(j.date), notes: j.notes || '', amount: j.amount || '', photoUrl: j.photoUrl ?? null,
             createdAt: j.createdAt ? new Date(j.createdAt) : undefined,
           },
         });
-        counts.journal++;
+        restored.journal++;
       }
       for (const st of g.soilTests || []) {
-        await prisma.soilTest.create({
+        await tx.soilTest.create({
           data: {
             gardenId: garden.id, bedId: st.bedId ? (bedIdMap[st.bedId] ?? null) : null,
             date: new Date(st.date), ph: st.ph ?? null, nitrogen: st.nitrogen ?? null,
@@ -544,20 +644,39 @@ app.post('/api/import', async (req, res) => {
     }
 
     for (const sow of data.seedSowings || []) {
-      await prisma.seedSowing.create({
+      await tx.seedSowing.create({
         data: {
           plant: sow.plant, variety: sow.variety || '', tray: sow.tray || '',
-          cellsSown: sow.cellsSown, cellsGerminated: sow.cellsGerminated ?? null, dateSown: sow.dateSown || '',
+          cellsSown: sow.cellsSown, cellsGerminated: sow.cellsGerminated ?? null,
+          dateSown: sow.dateSown || '', userId: req.auth.userId,
         },
       });
     }
     for (const pol of data.pollinationLogs || []) {
-      await prisma.pollinationLog.create({ data: { plant: pol.plant, date: pol.date || '' } });
+      await tx.pollinationLog.create({
+        data: { plant: pol.plant, date: pol.date || '', userId: req.auth.userId },
+      });
     }
+    for (const plantId of data.wishlistedPlantIds || []) {
+      const plant = await tx.plant.findUnique({ where: { id: plantId }, select: { id: true } });
+      if (!plant) throw new Error('Backup contains an unknown wishlist plant.');
+      await tx.wishlistPlant.upsert({
+        where: { userId_plantId: { userId: req.auth.userId, plantId } },
+        update: {},
+        create: { userId: req.auth.userId, plantId },
+      });
+    }
+
+      return restored;
+    }, { maxWait: 10_000, timeout: 120_000 });
 
     res.json({ ok: true, restored: counts });
   } catch (e) {
-    res.status(500).json({ error: 'Import failed', detail: e.message });
+    console.error('Import failed:', e);
+    res.status(422).json({
+      error: 'Import failed. Your existing data was not changed.',
+      detail: 'Check that the backup is complete and was exported by this app.',
+    });
   }
 });
 
@@ -567,9 +686,38 @@ app.post('/api/import', async (req, res) => {
 // budgets, soil tests, or the journal's private notes. Multi-user collaboration
 // on a shared garden waits on Phase 8 accounts; this is the shareable half.
 
-app.get('/api/share/:id', async (req, res) => {
+app.post('/api/gardens/:id/share', async (req, res) => {
+  const garden = await prisma.garden.findFirst({
+    where: { id: req.params.id, userId: req.auth.userId },
+  });
+  if (!garden) return res.status(404).json({ error: 'Garden not found' });
+
+  const shareToken = garden.shareToken || crypto.randomBytes(24).toString('base64url');
+  if (!garden.shareToken) {
+    await prisma.garden.update({ where: { id: garden.id }, data: { shareToken } });
+  }
+  res.json({ shareToken });
+});
+
+// Revoke the current public link. Creating a new link later produces a fresh
+// random token, so anyone holding the old URL immediately loses access.
+app.delete('/api/gardens/:id/share', async (req, res) => {
+  const garden = await prisma.garden.findFirst({
+    where: { id: req.params.id, userId: req.auth.userId },
+    select: { id: true },
+  });
+  if (!garden) return res.status(404).json({ error: 'Garden not found' });
+
+  await prisma.garden.update({
+    where: { id: garden.id },
+    data: { shareToken: null },
+  });
+  res.json({ ok: true });
+});
+
+app.get('/api/share/:token', async (req, res) => {
   const garden = await prisma.garden.findUnique({
-    where: { id: req.params.id },
+    where: { shareToken: req.params.token },
     include: {
       seasons: {
         orderBy: { year: 'desc' },
@@ -658,10 +806,62 @@ app.get('/api/pest-diseases/:id', async (req, res) => {
   res.json(formatPestDisease(entry));
 });
 
+// ----- Account wishlist -----
+
+app.get('/api/wishlist', async (req, res) => {
+  const rows = await prisma.wishlistPlant.findMany({
+    where: { userId: req.auth.userId },
+    select: { plantId: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  res.json(rows.map((row) => row.plantId));
+});
+
+app.post('/api/wishlist/:plantId', async (req, res) => {
+  const plant = await prisma.plant.findUnique({
+    where: { id: req.params.plantId },
+    select: { id: true },
+  });
+  if (!plant) return res.status(404).json({ error: 'Plant not found' });
+
+  const saved = await prisma.wishlistPlant.upsert({
+    where: {
+      userId_plantId: { userId: req.auth.userId, plantId: plant.id },
+    },
+    update: {},
+    create: { userId: req.auth.userId, plantId: plant.id },
+  });
+  res.status(201).json({ plantId: saved.plantId });
+});
+
+app.delete('/api/wishlist/:plantId', async (req, res) => {
+  await prisma.wishlistPlant.deleteMany({
+    where: { userId: req.auth.userId, plantId: req.params.plantId },
+  });
+  res.json({ ok: true });
+});
+
 // ----- Gardens -----
+
+function ownedGardenWhere(req, id) {
+  return { id, userId: req.auth.userId };
+}
+
+function ownedBedWhere(req, id) {
+  return { id, garden: { userId: req.auth.userId } };
+}
+
+function ownedSeasonWhere(req, id) {
+  return { id, garden: { userId: req.auth.userId } };
+}
+
+function ownedPlantingWhere(req, id) {
+  return { id, season: { garden: { userId: req.auth.userId } } };
+}
 
 app.get('/api/gardens', async (req, res) => {
   const gardens = await prisma.garden.findMany({
+    where: { userId: req.auth.userId },
     include: {
       seasons: {
         orderBy: { year: 'desc' },
@@ -692,8 +892,8 @@ app.get('/api/gardens', async (req, res) => {
 });
 
 app.get('/api/gardens/:id', async (req, res) => {
-  const garden = await prisma.garden.findUnique({
-    where: { id: req.params.id },
+  const garden = await prisma.garden.findFirst({
+    where: ownedGardenWhere(req, req.params.id),
     include: {
       seasons: {
         orderBy: { year: 'desc' },
@@ -731,13 +931,13 @@ app.post('/api/gardens', async (req, res) => {
     return res.status(400).json({ error: 'A garden needs a name and a context.' });
   }
   const garden = await prisma.garden.create({
-    data: { name, context, zone: zone || null },
+    data: { name, context, zone: zone || null, userId: req.auth.userId },
   });
   res.status(201).json(garden);
 });
 
 app.patch('/api/gardens/:id', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({ where: ownedGardenWhere(req, req.params.id) });
   if (!garden) {
     return res.status(404).json({ error: 'Garden not found' });
   }
@@ -756,8 +956,8 @@ app.patch('/api/gardens/:id', async (req, res) => {
 // Delete a garden and everything under it. SQLite doesn't cascade
 // automatically, so we walk down the tree by hand.
 app.delete('/api/gardens/:id', async (req, res) => {
-  const garden = await prisma.garden.findUnique({
-    where: { id: req.params.id },
+  const garden = await prisma.garden.findFirst({
+    where: ownedGardenWhere(req, req.params.id),
     include: {
       seasons: { include: { plantings: true } },
       beds: true,
@@ -796,7 +996,7 @@ app.delete('/api/gardens/:id', async (req, res) => {
 // ----- Garden beds -----
 
 app.post('/api/gardens/:id/beds', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({ where: ownedGardenWhere(req, req.params.id) });
   if (!garden) {
     return res.status(404).json({ error: 'Garden not found' });
   }
@@ -818,7 +1018,7 @@ app.post('/api/gardens/:id/beds', async (req, res) => {
 });
 
 app.patch('/api/beds/:id', async (req, res) => {
-  const bed = await prisma.gardenBed.findUnique({ where: { id: req.params.id } });
+  const bed = await prisma.gardenBed.findFirst({ where: ownedBedWhere(req, req.params.id) });
   if (!bed) {
     return res.status(404).json({ error: 'Bed not found' });
   }
@@ -839,7 +1039,10 @@ app.patch('/api/beds/:id', async (req, res) => {
 // ----- Seed-starting sowings & hand-pollination log (feature 39, DB-backed) --
 
 app.get('/api/seed-sowings', async (req, res) => {
-  const rows = await prisma.seedSowing.findMany({ orderBy: { createdAt: 'desc' } });
+  const rows = await prisma.seedSowing.findMany({
+    where: { userId: req.auth.userId },
+    orderBy: { createdAt: 'desc' },
+  });
   res.json(rows);
 });
 
@@ -847,13 +1050,18 @@ app.post('/api/seed-sowings', async (req, res) => {
   const { plant, variety, tray, cellsSown, dateSown } = req.body;
   if (!plant || !cellsSown) return res.status(400).json({ error: 'A sowing needs a crop and the number of cells.' });
   const row = await prisma.seedSowing.create({
-    data: { plant, variety: variety || '', tray: tray || '', cellsSown: Number(cellsSown), dateSown: dateSown || '' },
+    data: {
+      plant, variety: variety || '', tray: tray || '', cellsSown: Number(cellsSown),
+      dateSown: dateSown || '', userId: req.auth.userId,
+    },
   });
   res.status(201).json(row);
 });
 
 app.patch('/api/seed-sowings/:id', async (req, res) => {
-  const row = await prisma.seedSowing.findUnique({ where: { id: req.params.id } });
+  const row = await prisma.seedSowing.findFirst({
+    where: { id: req.params.id, userId: req.auth.userId },
+  });
   if (!row) return res.status(404).json({ error: 'Sowing not found' });
   const data = {};
   if (req.body.cellsGerminated !== undefined) {
@@ -864,30 +1072,35 @@ app.patch('/api/seed-sowings/:id', async (req, res) => {
 });
 
 app.delete('/api/seed-sowings/:id', async (req, res) => {
-  await prisma.seedSowing.deleteMany({ where: { id: req.params.id } });
+  await prisma.seedSowing.deleteMany({ where: { id: req.params.id, userId: req.auth.userId } });
   res.json({ ok: true });
 });
 
 app.get('/api/pollination-logs', async (req, res) => {
-  const rows = await prisma.pollinationLog.findMany({ orderBy: { createdAt: 'desc' } });
+  const rows = await prisma.pollinationLog.findMany({
+    where: { userId: req.auth.userId },
+    orderBy: { createdAt: 'desc' },
+  });
   res.json(rows);
 });
 
 app.post('/api/pollination-logs', async (req, res) => {
   const { plant, date } = req.body;
   if (!plant) return res.status(400).json({ error: 'A pollination record needs a crop.' });
-  const row = await prisma.pollinationLog.create({ data: { plant, date: date || '' } });
+  const row = await prisma.pollinationLog.create({
+    data: { plant, date: date || '', userId: req.auth.userId },
+  });
   res.status(201).json(row);
 });
 
 app.delete('/api/pollination-logs/:id', async (req, res) => {
-  await prisma.pollinationLog.deleteMany({ where: { id: req.params.id } });
+  await prisma.pollinationLog.deleteMany({ where: { id: req.params.id, userId: req.auth.userId } });
   res.json({ ok: true });
 });
 
 app.delete('/api/beds/:id', async (req, res) => {
-  const bed = await prisma.gardenBed.findUnique({
-    where: { id: req.params.id },
+  const bed = await prisma.gardenBed.findFirst({
+    where: ownedBedWhere(req, req.params.id),
     include: { placements: true },
   });
   if (!bed) {
@@ -928,7 +1141,7 @@ app.delete('/api/beds/:id', async (req, res) => {
 // ----- Placements (plants placed on a bed) -----
 
 app.post('/api/beds/:id/placements', async (req, res) => {
-  const bed = await prisma.gardenBed.findUnique({ where: { id: req.params.id } });
+  const bed = await prisma.gardenBed.findFirst({ where: ownedBedWhere(req, req.params.id) });
   if (!bed) {
     return res.status(404).json({ error: 'Bed not found' });
   }
@@ -983,8 +1196,8 @@ app.post('/api/beds/:id/placements', async (req, res) => {
 });
 
 app.delete('/api/placements/:id', async (req, res) => {
-  const placement = await prisma.placement.findUnique({
-    where: { id: req.params.id },
+  const placement = await prisma.placement.findFirst({
+    where: { id: req.params.id, bed: { garden: { userId: req.auth.userId } } },
     include: { bed: true },
   });
   if (!placement) {
@@ -1015,7 +1228,7 @@ app.delete('/api/placements/:id', async (req, res) => {
 
 // Manually record a past crop in a bed (used to seed the first year).
 app.post('/api/beds/:id/history', async (req, res) => {
-  const bed = await prisma.gardenBed.findUnique({ where: { id: req.params.id } });
+  const bed = await prisma.gardenBed.findFirst({ where: ownedBedWhere(req, req.params.id) });
   if (!bed) {
     return res.status(404).json({ error: 'Bed not found' });
   }
@@ -1035,7 +1248,9 @@ app.post('/api/beds/:id/history', async (req, res) => {
 });
 
 app.delete('/api/bed-history/:id', async (req, res) => {
-  const entry = await prisma.bedHistory.findUnique({ where: { id: req.params.id } });
+  const entry = await prisma.bedHistory.findFirst({
+    where: { id: req.params.id, bed: { garden: { userId: req.auth.userId } } },
+  });
   if (!entry) {
     return res.status(404).json({ error: 'History entry not found' });
   }
@@ -1046,8 +1261,8 @@ app.delete('/api/bed-history/:id', async (req, res) => {
 // Archive a bed's current plants into its history under a given year —
 // this is how the app "remembers" each year going forward.
 app.post('/api/beds/:id/archive', async (req, res) => {
-  const bed = await prisma.gardenBed.findUnique({
-    where: { id: req.params.id },
+  const bed = await prisma.gardenBed.findFirst({
+    where: ownedBedWhere(req, req.params.id),
     include: { placements: true },
   });
   if (!bed) {
@@ -1070,13 +1285,17 @@ app.post('/api/beds/:id/archive', async (req, res) => {
 // ----- Journal entries (harvest, spray, bloom...) -----
 
 app.post('/api/gardens/:id/journal', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({ where: ownedGardenWhere(req, req.params.id) });
   if (!garden) {
     return res.status(404).json({ error: 'Garden not found' });
   }
   const { type, date, notes, amount, plantId, photoUrl } = req.body;
   if (!type || !date) {
     return res.status(400).json({ error: 'A journal entry needs a type and a date.' });
+  }
+  if (plantId) {
+    const plant = await prisma.plant.findUnique({ where: { id: plantId }, select: { id: true } });
+    if (!plant) return res.status(404).json({ error: 'Plant not found' });
   }
   const entry = await prisma.journalEntry.create({
     data: {
@@ -1095,7 +1314,9 @@ app.post('/api/gardens/:id/journal', async (req, res) => {
 });
 
 app.delete('/api/journal/:id', async (req, res) => {
-  const entry = await prisma.journalEntry.findUnique({ where: { id: req.params.id } });
+  const entry = await prisma.journalEntry.findFirst({
+    where: { id: req.params.id, garden: { userId: req.auth.userId } },
+  });
   if (!entry) {
     return res.status(404).json({ error: 'Journal entry not found' });
   }
@@ -1109,7 +1330,7 @@ app.delete('/api/journal/:id', async (req, res) => {
 // can record either "low / medium / high" labels or actual numbers / ppm.
 
 app.post('/api/gardens/:id/soil-tests', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({ where: ownedGardenWhere(req, req.params.id) });
   if (!garden) {
     return res.status(404).json({ error: 'Garden not found' });
   }
@@ -1143,7 +1364,9 @@ app.post('/api/gardens/:id/soil-tests', async (req, res) => {
 });
 
 app.delete('/api/soil-tests/:id', async (req, res) => {
-  const test = await prisma.soilTest.findUnique({ where: { id: req.params.id } });
+  const test = await prisma.soilTest.findFirst({
+    where: { id: req.params.id, garden: { userId: req.auth.userId } },
+  });
   if (!test) {
     return res.status(404).json({ error: 'Soil test not found' });
   }
@@ -1154,7 +1377,7 @@ app.delete('/api/soil-tests/:id', async (req, res) => {
 // ----- Seasons -----
 
 app.post('/api/gardens/:id/seasons', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({ where: ownedGardenWhere(req, req.params.id) });
   if (!garden) {
     return res.status(404).json({ error: 'Garden not found' });
   }
@@ -1176,7 +1399,7 @@ app.post('/api/gardens/:id/seasons', async (req, res) => {
 });
 
 app.patch('/api/seasons/:id', async (req, res) => {
-  const season = await prisma.season.findUnique({ where: { id: req.params.id } });
+  const season = await prisma.season.findFirst({ where: ownedSeasonWhere(req, req.params.id) });
   if (!season) {
     return res.status(404).json({ error: 'Season not found' });
   }
@@ -1192,8 +1415,8 @@ app.patch('/api/seasons/:id', async (req, res) => {
 });
 
 app.delete('/api/seasons/:id', async (req, res) => {
-  const season = await prisma.season.findUnique({
-    where: { id: req.params.id },
+  const season = await prisma.season.findFirst({
+    where: ownedSeasonWhere(req, req.params.id),
     include: { plantings: true },
   });
   if (!season) {
@@ -1212,7 +1435,7 @@ app.delete('/api/seasons/:id', async (req, res) => {
 // ----- Seed inventory -----
 
 app.post('/api/gardens/:id/seeds', async (req, res) => {
-  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  const garden = await prisma.garden.findFirst({ where: ownedGardenWhere(req, req.params.id) });
   if (!garden) {
     return res.status(404).json({ error: 'Garden not found' });
   }
@@ -1220,6 +1443,8 @@ app.post('/api/gardens/:id/seeds', async (req, res) => {
   if (!plantId) {
     return res.status(400).json({ error: 'A seed entry needs a plant.' });
   }
+  const plant = await prisma.plant.findUnique({ where: { id: plantId }, select: { id: true } });
+  if (!plant) return res.status(404).json({ error: 'Plant not found' });
   const entry = await prisma.seedInventory.create({
     data: {
       gardenId: garden.id,
@@ -1232,7 +1457,9 @@ app.post('/api/gardens/:id/seeds', async (req, res) => {
 });
 
 app.delete('/api/seeds/:id', async (req, res) => {
-  const entry = await prisma.seedInventory.findUnique({ where: { id: req.params.id } });
+  const entry = await prisma.seedInventory.findFirst({
+    where: { id: req.params.id, garden: { userId: req.auth.userId } },
+  });
   if (!entry) {
     return res.status(404).json({ error: 'Seed entry not found' });
   }
@@ -1245,7 +1472,7 @@ app.delete('/api/seeds/:id', async (req, res) => {
 // ('indoors' | 'direct' | 'seedling'); null means "let the engine decide".
 
 app.post('/api/seasons/:id/plantings', async (req, res) => {
-  const season = await prisma.season.findUnique({ where: { id: req.params.id } });
+  const season = await prisma.season.findFirst({ where: ownedSeasonWhere(req, req.params.id) });
   if (!season) {
     return res.status(404).json({ error: 'Season not found' });
   }
@@ -1265,14 +1492,27 @@ app.post('/api/seasons/:id/plantings', async (req, res) => {
 });
 
 app.patch('/api/plantings/:id', async (req, res) => {
-  const planting = await prisma.planting.findUnique({ where: { id: req.params.id } });
+  const planting = await prisma.planting.findFirst({ where: ownedPlantingWhere(req, req.params.id) });
   if (!planting) {
     return res.status(404).json({ error: 'Planting not found' });
   }
   const { method, overrides, varietyId } = req.body;
   const data = {};
   if (method !== undefined) data.method = method || null;
-  if (varietyId !== undefined) data.varietyId = varietyId || null;
+  if (varietyId !== undefined) {
+    if (!varietyId) {
+      data.varietyId = null;
+    } else {
+      const variety = await prisma.variety.findFirst({
+        where: { id: varietyId, plantId: planting.plantId },
+        select: { id: true },
+      });
+      if (!variety) {
+        return res.status(400).json({ error: 'That variety does not belong to this plant.' });
+      }
+      data.varietyId = variety.id;
+    }
+  }
   if (overrides !== undefined) {
     // Store the overrides object as JSON text; an empty object means none.
     data.overrides =
@@ -1283,8 +1523,8 @@ app.patch('/api/plantings/:id', async (req, res) => {
 });
 
 app.delete('/api/plantings/:id', async (req, res) => {
-  const planting = await prisma.planting.findUnique({
-    where: { id: req.params.id },
+  const planting = await prisma.planting.findFirst({
+    where: ownedPlantingWhere(req, req.params.id),
     include: { season: true },
   });
   if (!planting) {
@@ -1306,7 +1546,7 @@ app.delete('/api/plantings/:id', async (req, res) => {
 // A planting's schedule, built with that planting's own method and
 // any date overrides the gardener has set.
 app.get('/api/plantings/:id/schedule', async (req, res) => {
-  const planting = await prisma.planting.findUnique({ where: { id: req.params.id } });
+  const planting = await prisma.planting.findFirst({ where: ownedPlantingWhere(req, req.params.id) });
   if (!planting) {
     return res.status(404).json({ error: 'Planting not found' });
   }
@@ -1338,8 +1578,8 @@ app.get('/api/plantings/:id/schedule', async (req, res) => {
 // Apply a themed template: add each of its plants to the season as a
 // planting, skipping any that are already there.
 app.post('/api/seasons/:id/apply-template', async (req, res) => {
-  const season = await prisma.season.findUnique({
-    where: { id: req.params.id },
+  const season = await prisma.season.findFirst({
+    where: ownedSeasonWhere(req, req.params.id),
     include: { plantings: true },
   });
   if (!season) {
@@ -1379,8 +1619,8 @@ const CARE_LABELS = {
 // can tick off — schedule events plus care tasks (prune, stake...).
 // Re-running it rebuilds the tasks from scratch.
 app.post('/api/seasons/:id/generate-tasks', async (req, res) => {
-  const season = await prisma.season.findUnique({
-    where: { id: req.params.id },
+  const season = await prisma.season.findFirst({
+    where: ownedSeasonWhere(req, req.params.id),
     include: { plantings: true },
   });
   if (!season) {
@@ -1501,8 +1741,8 @@ app.post('/api/seasons/:id/generate-tasks', async (req, res) => {
 
 // Every task for a season, across all its plantings, soonest first.
 app.get('/api/seasons/:id/tasks', async (req, res) => {
-  const season = await prisma.season.findUnique({
-    where: { id: req.params.id },
+  const season = await prisma.season.findFirst({
+    where: ownedSeasonWhere(req, req.params.id),
     include: { plantings: true },
   });
   if (!season) {
@@ -1518,8 +1758,8 @@ app.get('/api/seasons/:id/tasks', async (req, res) => {
 
 // Download a season's tasks as an .ics calendar file (session 6.5).
 app.get('/api/seasons/:id/tasks.ics', async (req, res) => {
-  const season = await prisma.season.findUnique({
-    where: { id: req.params.id },
+  const season = await prisma.season.findFirst({
+    where: ownedSeasonWhere(req, req.params.id),
     include: { plantings: true },
   });
   if (!season) {
@@ -1542,7 +1782,9 @@ app.get('/api/seasons/:id/tasks.ics', async (req, res) => {
 
 // Toggle (or explicitly set) a task's done flag.
 app.patch('/api/tasks/:id', async (req, res) => {
-  const task = await prisma.task.findUnique({ where: { id: req.params.id } });
+  const task = await prisma.task.findFirst({
+    where: { id: req.params.id, planting: { season: { garden: { userId: req.auth.userId } } } },
+  });
   if (!task) {
     return res.status(404).json({ error: 'Task not found' });
   }
@@ -1570,7 +1812,7 @@ app.get('/api/schedule', async (req, res) => {
     return res.status(404).json({ error: 'Plant not found' });
   }
 
-  const season = await prisma.season.findUnique({ where: { id: seasonId } });
+  const season = await prisma.season.findFirst({ where: ownedSeasonWhere(req, seasonId) });
   if (!season) {
     return res.status(404).json({ error: 'Season not found' });
   }
@@ -1590,16 +1832,24 @@ app.get('/api/schedule', async (req, res) => {
 // rate-limited (backend/ratelimit.js) and, when it can't answer a reasonable
 // question, the gap is logged to AssistantFeedback for the developer.
 
-// Identify the caller for rate-limiting. There's no login yet (Phase 8), so we
-// key on an explicit header the frontend can send, falling back to the IP.
+// Authenticated user id is the durable rate-limit key. The old browser key and
+// IP fallbacks only support local transition data.
 function userKeyFor(req) {
-  return (req.headers['x-user-key'] || '').toString().trim() || req.ip || 'anon';
+  return req.auth?.userId || (req.headers['x-user-key'] || '').toString().trim() || req.ip || 'anon';
+}
+
+function requireAdmin(req, res, next) {
+  const admins = new Set(
+    (process.env.ADMIN_USER_IDS || '').split(',').map((id) => id.trim()).filter(Boolean)
+  );
+  if (!admins.has(req.auth.userId)) return res.status(403).json({ error: 'Admin access required' });
+  return next();
 }
 
 // Build a compact, plain-text summary of the gardener's data so the agent can
 // give personalized, app-aware answers. Kept bounded on purpose — we send the
 // shape of the garden, not every row.
-async function buildAssistantContext(gardenId) {
+async function buildAssistantContext(gardenId, userId) {
   const parts = [];
 
   // The catalog plant names, so the agent can answer "is X in the app?".
@@ -1609,8 +1859,8 @@ async function buildAssistantContext(gardenId) {
   }
 
   if (gardenId) {
-    const g = await prisma.garden.findUnique({
-      where: { id: gardenId },
+    const g = await prisma.garden.findFirst({
+      where: { id: gardenId, userId },
       include: {
         seasons: {
           orderBy: { year: 'desc' },
@@ -1696,7 +1946,7 @@ app.post('/api/assistant/ask', async (req, res) => {
   }
 
   try {
-    const context = await buildAssistantContext(gardenId);
+    const context = await buildAssistantContext(gardenId, req.auth.userId);
     const result = await assistant.ask({ question, imageDataUrl, context });
 
     // Map any suggested pest/disease names to real Reference-tab entries so the
@@ -1772,7 +2022,7 @@ app.post('/api/seed-packet/scan', async (req, res) => {
 });
 
 // Developer view: list logged questions the assistant couldn't answer.
-app.get('/api/assistant/feedback', async (req, res) => {
+app.get('/api/assistant/feedback', requireAdmin, async (req, res) => {
   const status = (req.query.status || '').toString().trim();
   const entries = await prisma.assistantFeedback.findMany({
     where: status ? { status } : undefined,
@@ -1782,7 +2032,7 @@ app.get('/api/assistant/feedback', async (req, res) => {
 });
 
 // Mark a feedback item reviewed (or delete it).
-app.patch('/api/assistant/feedback/:id', async (req, res) => {
+app.patch('/api/assistant/feedback/:id', requireAdmin, async (req, res) => {
   try {
     const updated = await prisma.assistantFeedback.update({
       where: { id: req.params.id },
@@ -1794,7 +2044,7 @@ app.patch('/api/assistant/feedback/:id', async (req, res) => {
   }
 });
 
-app.delete('/api/assistant/feedback/:id', async (req, res) => {
+app.delete('/api/assistant/feedback/:id', requireAdmin, async (req, res) => {
   try {
     await prisma.assistantFeedback.delete({ where: { id: req.params.id } });
     res.json({ ok: true });
@@ -1803,6 +2053,30 @@ app.delete('/api/assistant/feedback/:id', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+// Return predictable JSON for middleware and unexpected route failures. In
+// particular, a blocked browser origin is a client error—not a server crash.
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error?.code === 'CORS_ORIGIN_DENIED') {
+    return res.status(403).json({ error: 'Origin is not allowed by CORS' });
+  }
+
+  console.error(error);
+  return res.status(error?.status || 500).json({ error: 'Internal server error' });
+});
+
+const server = app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}`);
 });
+
+async function shutdown(signal) {
+  console.log(`${signal} received; shutting down.`);
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+}
+
+process.once('SIGINT', () => shutdown('SIGINT'));
+process.once('SIGTERM', () => shutdown('SIGTERM'));
