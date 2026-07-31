@@ -998,3 +998,34 @@ two browser-created test gardens were also removed after verification. This
 closes the live account-isolation gate: sign-up, sign-in, sign-out, recovery,
 session restoration, API authentication, and owner authorization are working
 against Supabase PostgreSQL.
+
+### Phase 14.6–14.7 multi-user collaboration · ✅ Completed
+
+Garden owners can now create single-use editor invitations that expire after
+seven days. A recipient signs in through the existing Supabase flow, reviews
+which garden is being shared, accepts the link, and sees it in My Gardens with a
+clear editor badge. Editors can work with the shared garden's beds, placements,
+seasons, plantings, tasks, journal, soil tests, seed inventory, weather location,
+notifications, schedules, and assistant context. Changes appear for the owner
+through the same PostgreSQL records.
+
+The authorization boundary stays deliberately asymmetric. Only the owner can
+delete the garden, create or revoke a public read-only link, issue invitations,
+or remove collaborators. Editors can leave at any time. Removing a member
+immediately blocks both garden reads and direct child-record access. Public
+share tokens are hidden from collaborators.
+
+Database migration `add_garden_collaboration` adds `GardenMember` and
+short-lived `GardenInvite` records with cascading garden cleanup and unique
+membership/token constraints. The migration is applied to Supabase. A pure
+authorization helper now carries the owner-or-member rule through every nested
+garden resource, backed by five new unit tests; the backend suite is at 37
+passing tests. Frontend lint and the production build pass, the invalid-invite
+state was browser-tested with no console errors, and the database-level access
+smoke test passed.
+
+Most importantly, the private two-account verifier passed the full live flow:
+uninvited access denied → invitation accepted → editor change visible to the
+owner → owner-only sharing/invite/delete controls denied to the editor → member
+removed → garden and child-record isolation restored. The verifier keeps both
+passwords hidden, never stores credentials, and cleans up its temporary garden.

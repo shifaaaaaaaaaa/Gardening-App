@@ -747,6 +747,64 @@ nav button, .chip {
 .share-cta:hover { text-decoration: underline; }
 .share-foot span { font-size: 0.74rem; color: var(--text-faint); }
 
+/* Feature 42 — authenticated garden collaboration */
+.collaboration-panel {
+  margin: 18px 0 22px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+}
+.collaboration-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.collaboration-panel h3 { margin: 1px 0 0; }
+.collaboration-eyebrow {
+  margin: 0;
+  color: var(--green-bright);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.collaboration-role {
+  padding: 4px 10px;
+  border: 1px solid var(--green-bright);
+  border-radius: var(--radius-pill);
+  color: var(--green-bright);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.collaboration-help,
+.collaboration-account {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.collaboration-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.collaboration-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--glass-brd);
+  border-radius: var(--radius-sm);
+}
+.collaboration-list span { display: grid; gap: 2px; }
+.collaboration-list small { color: var(--text-faint); }
+.collaboration-pending { margin-top: 16px; font-size: 0.84rem; }
+.collaboration-leave { margin-top: 14px; color: var(--danger); }
+.collaboration-invite-card h1 { margin-top: 7px; }
+.collaboration-invite-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
 /* Feature 26 — seed-saving guide */
 .seedsave { margin-top: 18px; padding: 14px 16px; border-radius: var(--radius); }
 .seedsave-head { display: flex; align-items: center; gap: 10px; }

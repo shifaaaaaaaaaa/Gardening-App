@@ -207,8 +207,8 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 - [x] 14.3 — Expanded climate models: NRC, RHS, Australia, AHS heat zones (feature 43)
 - [x] 14.4 — Southern-Hemisphere season handling (feature 43)
 - [x] 14.5 — Shared read-only public garden page (feature 42)
-- [ ] 14.6 — Multi-user collaboration on a garden (feature 42) *(accounts are ready; this is the next feature frontier)*
-- [ ] 14.7 — Review, test, commit — **feature-complete** 🎉 *(pending 14.6)*
+- [x] 14.6 — Multi-user collaboration on a garden (feature 42) *(single-use editor invites, shared editing, member removal / leave, owner-only destructive controls)*
+- [x] 14.7 — Review, test, commit — **core feature-complete** 🎉 *(live two-account invite, edit, revoke, and re-isolation test passed)*
 
 ### Phase 15 — Deploy (web) 🚧 foundations complete
 - [x] 15.1 — Make the API base URL a build-time env var
@@ -228,7 +228,7 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 - [ ] 16.5 — Prepare the store listings (screenshots, description, privacy policy)
 - [ ] 16.6 — Submit, and respond to the stores' review — **published** 🎉
 
-**Total: 139 sessions. Completed: 122.** Remaining: 17. Every feature Claude proposed (30–43) is now built except feature 42's multi-user collaboration and feature 32's background-push/email delivery. The active frontier is **collaboration and web deployment**.
+**Total: 139 sessions. Completed: 124.** Remaining: 15. Every feature Claude proposed (30–43) now has its core app experience built. Feature 32's optional background-push/email delivery wiring remains, and the active frontier is **web deployment**.
 
 ---
 
@@ -237,11 +237,11 @@ The project, cut into ~1-hour sessions across **17 phases (0–16)**. Check each
 At **2–3 sessions a week**, and being honest that some weeks will be zero:
 
 - **A usable single-user app** (through Phase 7) — ✅ **reached.**
-- **Feature-complete** (the full best-in-class set, features 30–43) — ✅ **reached** in single-user form; the only feature work left is feature 42's multi-user collaboration and feature 32's background-push/email, both of which want accounts/infra first.
+- **Core feature-complete** (the full best-in-class set, features 30–43) — ✅ **reached**, including authenticated multi-user garden collaboration. Background push/email delivery remains as an infrastructure extension.
 - **The app online** (through Phase 15): **133 sessions** — the next real milestone.
 - **Published to the app stores** (through Phase 16): all **139 sessions**.
 
-The remaining 17 sessions are the final stretch: collaboration, deployment, and packaging. The queue-not-calendar design is what makes it sustainable: you move at whatever pace your life allows, and the project waits patiently in between. To go faster, simply do more sessions in the good weeks. *(Phase 8 accounts are implemented and the live two-account isolation test has passed.)*
+The remaining 15 sessions are the final stretch: delivery wiring, deployment, offline sync, and packaging. The queue-not-calendar design is what makes it sustainable: you move at whatever pace your life allows, and the project waits patiently in between. To go faster, simply do more sessions in the good weeks. *(Phase 8 accounts and Phase 14 collaboration are implemented; both live two-account security checks passed.)*
 
 ---
 
