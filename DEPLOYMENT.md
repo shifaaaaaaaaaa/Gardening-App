@@ -14,8 +14,10 @@ is connected in each provider's dashboard.
 ## 1. Create the Render API
 
 In Render, create a Blueprint from this repository. The root `render.yaml`
-defines the `green-thumb-api` service, runs Prisma migrations before each
-release, seeds the catalog on its first deployment, and checks `/api/ready`.
+defines the `green-thumb-api` service, runs idempotent Prisma migrations before
+each free-instance start, seeds the catalog after its first successful deploy,
+and checks `/api/ready`. Migrations run in the start command because Render's
+separate pre-deploy command is available only to paid web services.
 
 Enter these values when Render prompts for variables marked `sync: false`:
 
@@ -26,11 +28,19 @@ Enter these values when Render prompts for variables marked `sync: false`:
   acceptable until Vercel assigns the production URL.
 - `APP_PUBLIC_URL`: the same production frontend origin.
 
+For the first backend-only deploy, use `https://example.invalid` for both
+`APP_ORIGINS` and `APP_PUBLIC_URL`. Replace both as soon as Vercel assigns the
+real frontend origin.
+
 Never put the Supabase database password or a service-role key in Vercel.
 
 Record the resulting API origin, such as
 `https://green-thumb-api.onrender.com`, and confirm both `/api/health` and
 `/api/ready` return HTTP 200.
+
+The free Render instance sleeps after 15 minutes without inbound traffic and
+can take about a minute to wake. This is acceptable for the deployment test;
+move to a paid instance before treating the app as always-on production.
 
 ## 2. Create the Vercel frontend
 

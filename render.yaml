@@ -5,9 +5,13 @@ services:
     plan: free
     region: ohio
     rootDir: backend
-    buildCommand: npm ci && npm run db:generate
-    preDeployCommand: npm run db:migrate
-    startCommand: npm start
+    # Prisma is a development dependency but its CLI is also used to apply the
+    # production migrations, so keep dev dependencies in the build artifact.
+    buildCommand: npm ci --include=dev && npm run db:generate
+    # Render pre-deploy commands require a paid web service. `migrate deploy`
+    # is idempotent, so running it before each free-instance start/restart gives
+    # us the same safety without requiring a paid plan.
+    startCommand: npm run db:migrate && npm start
     initialDeployHook: npm run db:seed
     healthCheckPath: /api/ready
     maxShutdownDelaySeconds: 15
